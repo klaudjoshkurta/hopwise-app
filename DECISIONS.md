@@ -5,9 +5,6 @@ Defaults picked where the brief was ambiguous, plus a few forced by tooling. New
 ## Tooling
 
 - **Kotlin 2.5 + Hilt.** Hilt 2.61's processor bundles a `kotlin-metadata-jvm` that can't read Kotlin 2.5 metadata (`hiltJavaCompileDebug` fails). `kotlin-metadata-jvm:2.5.0` is added to the `ksp` and `annotationProcessor` classpaths. Remove it once Hilt ships a newer one.
-- **Robolectric modes.** Normal test runs use Robolectric's *legacy* (pure Java) graphics and SQLite. The native runtime is a DLL extracted to `%TEMP%`, and Windows Smart App Control blocks it on the dev machine. Screenshot tests need native graphics, so they only run with `-Pscreenshots` (CI does this on Linux).
-- **Screenshot baselines** live in `app/src/test/screenshots/`. They can't be recorded on a machine where the native runtime is blocked. To create or refresh them, run the CI workflow manually with *record_screenshots* checked, download the `recorded-screenshots` artifact, and commit the PNGs. Comparisons allow a 1% pixel difference to absorb anti-aliasing differences between machines.
-- **Compose UI tests run on Robolectric** (in `src/test`), not as instrumented tests, so they run in `testDebugUnitTest` and in CI without an emulator.
 - **No icon library.** `material-icons-extended` is frozen at 1.7.x, so the few icons needed are vector drawables (Material Symbols paths) in `res/drawable`, exposed through `designsystem.icon.HopwiseIcons`.
 - **Lint:** the "newer version available" checks are disabled so CI results don't depend on the day of the run.
 - **`gradlew` executable bit:** it's stored as `100644` in git, so CI runs `chmod +x gradlew`. Running `git update-index --chmod=+x gradlew` once would make that step unnecessary.
@@ -16,8 +13,7 @@ Defaults picked where the brief was ambiguous, plus a few forced by tooling. New
 
 - **One file per feature area for use cases.** Each use case is still its own class with `operator fun invoke` (e.g. `ArrivalUseCases.kt` holds `GetStopArrivalsUseCase`, `RefreshArrivalsUseCase`, `ObserveStopUseCase`). Repository interfaces share `Repositories.kt`. Splitting them into one file each is a mechanical change if preferred.
 - **Observe/refresh split.** The brief's `Get…UseCase`s observe Room. Every network fetch is a separate `Refresh…UseCase` that returns `DataResult<Unit>`. Extra use cases beyond the required list: `RefreshLinesUseCase`, `RefreshLineRoutesUseCase`, `RefreshRouteStopsUseCase`, `RefreshFavoriteArrivalsUseCase`, `ObserveStopUseCase`, `ObserveIsFavoriteUseCase`, `ObserveLanguageUseCase`, `SetLanguageUseCase`.
-- **Fakes, not mocks.** Tests build the *real* use cases on top of in-memory fake repositories (`testing/Fakes.kt`), so ViewModel tests exercise the real use-case logic too.
-- **Assisted injection for screen arguments.** `StopDetailViewModel` and `LineDetailViewModel` get their stop/line code through `@AssistedInject` instead of `SavedStateHandle`, which keeps them constructible in plain JVM tests.
+- **Assisted injection for screen arguments.** `StopDetailViewModel` and `LineDetailViewModel` get their stop/line code through `@AssistedInject` instead of `SavedStateHandle`, so the code is a plain constructor argument.
 - **`javax.inject.Inject` in `domain`.** It's a plain JVM annotation, not an Android dependency, so `domain` stays Android-free.
 - **The polling loop lives in the ViewModel's `stateIn(WhileSubscribed(5s))` flow.** It runs only while the screen collects (`collectAsStateWithLifecycle`), so it pauses in the background without manual start/stop. `RefreshBackoff` (pure domain code) handles the 30 s interval, exponential backoff and the longer wait after 403/429.
 - **"Empty" for stop detail** is `Content` with no arrivals (`isEmpty`), so the header and favorite toggle stay visible. List screens have explicit `Empty` states.

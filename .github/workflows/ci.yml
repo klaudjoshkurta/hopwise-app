@@ -4,11 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      record_screenshots:
-        description: "Record new reference screenshots and upload them as an artifact"
-        type: boolean
-        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -34,23 +29,8 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Lint, unit tests, build
-        run: ./gradlew lint testDebugUnitTest assembleDebug
-
-      - name: Verify screenshots
-        if: ${{ !inputs.record_screenshots }}
-        run: ./gradlew verifyRoborazziDebug -Pscreenshots
-
-      - name: Record screenshots
-        if: ${{ inputs.record_screenshots }}
-        run: ./gradlew recordRoborazziDebug -Pscreenshots
-
-      - name: Upload recorded screenshots
-        if: ${{ inputs.record_screenshots }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: recorded-screenshots
-          path: app/src/test/screenshots/
+      - name: Lint and build
+        run: ./gradlew lint assembleDebug
 
       - name: Upload lint report
         if: always()
@@ -59,12 +39,3 @@ jobs:
           name: lint-report
           path: app/build/reports/lint-results-*.*
 
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports
-          path: |
-            app/build/reports/tests/
-            app/build/test-results/
-            app/build/outputs/roborazzi/

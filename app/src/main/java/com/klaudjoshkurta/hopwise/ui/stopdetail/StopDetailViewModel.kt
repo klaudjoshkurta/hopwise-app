@@ -55,8 +55,8 @@ sealed interface StopDetailUiState {
 }
 
 /**
- * Stop detail. The stop code comes in through assisted injection, so the ViewModel can be built
- * in tests with a plain constructor call (no SavedStateHandle needed).
+ * Stop detail. The stop code comes in through assisted injection, so the ViewModel takes it as a
+ * plain constructor argument (no SavedStateHandle needed).
  */
 @HiltViewModel(assistedFactory = StopDetailViewModel.Factory::class)
 class StopDetailViewModel @AssistedInject constructor(

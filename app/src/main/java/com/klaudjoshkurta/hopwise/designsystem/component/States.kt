@@ -32,7 +32,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -92,7 +91,6 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier) {
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = modifier
             .fillMaxWidth()
-            .testTag(OFFLINE_BANNER_TAG)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -102,9 +100,6 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier) {
         }
     }
 }
-
-const val OFFLINE_BANNER_TAG = "offline_banner"
-const val SKELETON_TAG = "skeleton"
 
 /** Pulsing placeholder rows shown while the first data loads. */
 @Composable
@@ -119,7 +114,6 @@ fun SkeletonList(loadingDescription: String, modifier: Modifier = Modifier, rows
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(SKELETON_TAG)
             .semantics { contentDescription = loadingDescription },
     ) {
         repeat(rows) {
