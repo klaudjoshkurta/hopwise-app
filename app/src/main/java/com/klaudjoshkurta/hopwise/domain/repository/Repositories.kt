@@ -35,9 +35,6 @@ interface StopsRepository {
     /** Stops near [point]: from the network when possible, otherwise from cached stops. */
     suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops>
 
-    /** Cached stops within [radiusMeters] of [point], nearest first. No network. */
-    suspend fun getCachedStopsNear(point: GeoPoint, radiusMeters: Double): List<Stop>
-
     /** Cached stops whose names match the already-normalized [normalizedQuery]. */
     fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>>
 

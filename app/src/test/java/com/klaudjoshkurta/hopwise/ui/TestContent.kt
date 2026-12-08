@@ -1,23 +1,16 @@
 package com.klaudjoshkurta.hopwise.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import com.klaudjoshkurta.hopwise.designsystem.component.LocalFixedTime
 import com.klaudjoshkurta.hopwise.designsystem.theme.HopwiseTheme
-import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.FavoriteStop
 import com.klaudjoshkurta.hopwise.domain.model.Line
-import com.klaudjoshkurta.hopwise.domain.model.MapBusStop
 import com.klaudjoshkurta.hopwise.testing.NOW
 import com.klaudjoshkurta.hopwise.testing.arrival
 import com.klaudjoshkurta.hopwise.testing.stop
-import com.klaudjoshkurta.hopwise.ui.home.StopSheetState
 import com.klaudjoshkurta.hopwise.ui.stopdetail.StopDetailUiState
 
 /** Wraps test content in the app theme with a fixed clock and optional dark mode / font scale. */
@@ -32,12 +25,6 @@ fun TestTheme(darkTheme: Boolean = false, fontScale: Float = 1f, content: @Compo
     }
 }
 
-/** Stands in for the native MapLibre view, which cannot render under Robolectric. */
-@Composable
-fun MapPlaceholder() {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
-}
-
 object SampleStates {
     val syntagma = stop("400075", "ΣΥΝΤΑΓΜΑ", "SYNTAGMA")
 
@@ -49,10 +36,9 @@ object SampleStates {
         lastUpdatedMillis = NOW,
     )
 
-    /** The sheet for the Syntagma stop, tapped on the map and matched to OASA. */
-    val stopSheet = StopSheetState.Found(
-        mapStop = MapBusStop(GeoPoint(37.9755, 23.7348), name = "Σύνταγμα", nameLatin = "Syntagma"),
-        stop = stopDetail,
+    val favorites = listOf(
+        FavoriteStop(syntagma, listOf(arrival(2), arrival(9, lineId = "Α1")), NOW),
+        FavoriteStop(stop("60010", "ΒΟΥΛΗ", null), emptyList(), NOW),
     )
 
     val lines = listOf(

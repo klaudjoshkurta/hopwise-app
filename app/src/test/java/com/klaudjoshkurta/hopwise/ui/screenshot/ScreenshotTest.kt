@@ -2,17 +2,21 @@ package com.klaudjoshkurta.hopwise.ui.screenshot
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RoborazziOptions
-import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.klaudjoshkurta.hopwise.domain.model.NearbyStop
 import com.klaudjoshkurta.hopwise.testing.NOW
 import com.klaudjoshkurta.hopwise.ui.SampleStates
 import com.klaudjoshkurta.hopwise.ui.TestTheme
-import com.klaudjoshkurta.hopwise.ui.MapPlaceholder
-import com.klaudjoshkurta.hopwise.ui.home.HomeContent
-import com.klaudjoshkurta.hopwise.ui.home.HomeUiState
 import com.klaudjoshkurta.hopwise.ui.lines.LinesContent
 import com.klaudjoshkurta.hopwise.ui.lines.LinesUiState
 import com.klaudjoshkurta.hopwise.ui.stopdetail.StopDetailContent
+import com.klaudjoshkurta.hopwise.ui.stops.FavoritesState
+import com.klaudjoshkurta.hopwise.ui.stops.HomeContent
+import com.klaudjoshkurta.hopwise.ui.stops.HomeUiState
+import com.klaudjoshkurta.hopwise.ui.stops.NearbyState
+import com.klaudjoshkurta.hopwise.testing.stop
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,21 +50,13 @@ class ScreenshotTest {
     @Test fun stopDetailOffline_light() =
         single("stop_detail_offline", false, 1f) { StopDetailContent(SampleStates.stopDetail.copy(isOffline = true), {}, {}, {}, {}) }
 
-    @Test fun home_light() = single("home", false, 1f) { Home(HomeUiState()) }
-    @Test fun home_dark() = single("home", true, 1f) { Home(HomeUiState()) }
-    @Test fun home_largeFont() = single("home", false, 2f) { Home(HomeUiState()) }
+    @Test fun home_light() = single("home", false, 1f) { HomeContent(homeState, {}, {}, {}, {}) }
+    @Test fun home_dark() = single("home", true, 1f) { HomeContent(homeState, {}, {}, {}, {}) }
+    @Test fun home_largeFont() = single("home", false, 2f) { HomeContent(homeState, {}, {}, {}, {}) }
 
-    @Test fun stopSheet_light() = single("stop_sheet", false, 1f) { Home(HomeUiState(stopSheet = SampleStates.stopSheet)) }
-    @Test fun stopSheet_dark() = single("stop_sheet", true, 1f) { Home(HomeUiState(stopSheet = SampleStates.stopSheet)) }
-    @Test fun stopSheet_largeFont() = single("stop_sheet", false, 2f) { Home(HomeUiState(stopSheet = SampleStates.stopSheet)) }
-
-    @Test fun lines_light() = single("lines", false, 1f) { LinesContent(linesState, {}, {}, {}) }
-    @Test fun lines_dark() = single("lines", true, 1f) { LinesContent(linesState, {}, {}, {}) }
-    @Test fun lines_largeFont() = single("lines", false, 2f) { LinesContent(linesState, {}, {}, {}) }
-
-    @Composable
-    private fun Home(state: HomeUiState) =
-        HomeContent(state, {}, {}, {}, {}, {}, {}, {}, map = { MapPlaceholder() })
+    @Test fun lines_light() = single("lines", false, 1f) { LinesContent(linesState, {}, {}) }
+    @Test fun lines_dark() = single("lines", true, 1f) { LinesContent(linesState, {}, {}) }
+    @Test fun lines_largeFont() = single("lines", false, 2f) { LinesContent(linesState, {}, {}) }
 
     private fun single(name: String, dark: Boolean, fontScale: Float, content: @Composable () -> Unit) {
         val variant = when {
@@ -69,10 +65,17 @@ class ScreenshotTest {
             else -> "light"
         }
         composeRule.setContent { TestTheme(darkTheme = dark, fontScale = fontScale, content = content) }
-        // The whole screen, not just the Compose root, so popups such as the stop sheet are captured too.
-        composeRule.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/${name}_$variant.png", roborazziOptions = options)
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/${name}_$variant.png", roborazziOptions = options)
     }
+
+    private val homeState = HomeUiState(
+        favorites = FavoritesState.Content(SampleStates.favorites),
+        nearby = NearbyState.Content(
+            listOf(NearbyStop(stop("60010", "ΒΟΥΛΗ", null), 140), NearbyStop(stop("60011", "ΠΛ. ΣΥΝΤΑΓΜΑΤΟΣ", "PL. SYNTAGMATOS"), 1250)),
+            isFromCache = false,
+        ),
+        lastUpdatedMillis = NOW,
+    )
 
     private val linesState = LinesUiState.Content(SampleStates.lines, NOW, isOffline = false)
 }

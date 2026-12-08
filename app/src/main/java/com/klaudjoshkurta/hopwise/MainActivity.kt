@@ -1,10 +1,7 @@
 package com.klaudjoshkurta.hopwise
 
 import android.content.Intent
-import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -38,10 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Fully transparent navigation bar, also in 3-button mode, so the map reaches the bottom edge.
-        // Screens with lists pad themselves with the system-bar insets.
-        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        enableEdgeToEdge()
 
         lifecycleScope.launch {
             observeLanguage().distinctUntilChanged().collect(::applyLanguage)

@@ -23,4 +23,3 @@ data class GeoPoint(
         const val EARTH_RADIUS_METERS = 6_371_000.0
     }
 }
-

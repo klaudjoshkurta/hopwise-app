@@ -72,7 +72,6 @@ class FakeStopsRepository : StopsRepository {
     override suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit> = DataResult.Success(Unit)
     override suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops> {
         lastNearbyPoint = point
-        nearbyRequestCount++
         return nearbyResult
     }
 
@@ -84,12 +83,6 @@ class FakeStopsRepository : StopsRepository {
         routeStops.map { it[routeCode] ?: Cached(emptyList(), null) }
 
     override suspend fun refreshRouteStops(routeCode: String, force: Boolean): DataResult<Unit> = routeStopsRefreshResult
-
-    var nearbyRequestCount = 0
-
-    override suspend fun getCachedStopsNear(point: GeoPoint, radiusMeters: Double): List<Stop> =
-        stops.value.values.filter { stop -> stop.location?.let { it.distanceTo(point) <= radiusMeters } == true }
-            .sortedBy { it.location!!.distanceTo(point) }
 }
 
 class FakeLinesRepository : LinesRepository {

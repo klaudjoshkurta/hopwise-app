@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml/badge.svg)](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml)
 
-**When's my bus?** Hopwise shows live bus and trolley arrivals at Athens stops. It opens on a map of Athens. You can star the stops you use every day and check their next arrivals from your home screen. It works offline with the last data it fetched, in English and Greek.
+**When's my bus?** Hopwise shows live bus and trolley arrivals at Athens stops. You can star the stops you use every day, find the ones around you, and check the next arrivals from your home screen. It works offline with the last data it fetched, in English and Greek.
 
 A native Android app built with Kotlin and Jetpack Compose. It's offline-first, follows a clean architecture, and is covered by tests.
 
@@ -15,11 +15,11 @@ A native Android app built with Kotlin and Jetpack Compose. It's offline-first, 
 
 ## Features (v1)
 
-- **Home:** an edge-to-edge map of Athens (MapLibre + OpenFreeMap tiles, light and dark styles). Search, Lines and Settings are round buttons stacked in the bottom-right corner.
-- **Bus stops on the map:** OpenStreetMap bus stops (from the map tiles, so they sit where they really are) drawn with the Hopwise bus icon from zoom 14 up; a "zoom in" hint shows below that. Tap one: it is matched to its OASA stop, and a bottom sheet shows the name, code, next arrivals (refreshed live), a favorite star and a link to the full stop screen.
+- **Home:** favorite stops with their next arrivals, plus a *Nearby stops* section.
 - **Search:** stops and lines in one field. Matches Greek, accent-less Greek and Latin spellings (`Σύνταγμα` = `συνταγμα` = `Syntagma` = `sintagma`) and works offline.
 - **Stop detail:** live arrivals (line, direction, minutes), a favorite toggle and "updated X ago". It refreshes every 30 s while visible and backs off on errors.
 - **Lines:** every bus and trolley line, then each line's directions and ordered stops.
+- **Nearby stops:** uses approximate (coarse) location only, and asks only when you tap *Use my location*. Explains what happens if you deny, and links to settings if you deny permanently.
 - **Home-screen widget:** the first favorite stop and its next arrivals. Tap it to open the stop.
 - **Background refresh:** WorkManager refreshes favorites every 15 minutes while online and updates the widget.
 - **Offline everywhere:** cached data with an *Offline · updated X min ago* banner.
@@ -51,9 +51,7 @@ com.klaudjoshkurta.hopwise
 │   ├── search/       SearchNormalizer (Greek/Latin/accent-insensitive matching)
 │   └── usecase/      One class per use case, `operator fun invoke`
 ├── ui/               One ViewModel + StateFlow<UiState> per screen
-│   ├── home/         Map home screen
-│   ├── map/          MapLibre map wrapper (OpenFreeMap styles)
-│   ├── stops/        Search
+│   ├── stops/        Home, Search
 │   ├── stopdetail/
 │   ├── lines/        Lines list, line/route view
 │   ├── settings/
@@ -117,7 +115,7 @@ Requirements: Android Studio (recent stable), JDK 17 (Gradle downloads it via to
 | Mappers | `data/mapper/` | String/number codes, null English names, empty arrivals |
 | Repositories | `data/repository/` | MockWebServer + recorded JSON fixtures (`src/test/resources/fixtures`) + in-memory Room |
 | ViewModels | `ui/` | Loading → content/empty/error/offline with Turbine and a test dispatcher |
-| Compose UI | `ui/StopDetailScreenTest`, `ui/HomeScreenTest` | Robolectric: arrivals render, favorite toggle, offline banner, map buttons, zoom hint, stop sheet |
+| Compose UI | `ui/StopDetailScreenTest` | Robolectric: arrivals render, favorite toggle, offline banner |
 | Worker | `work/` | `TestListenableWorkerBuilder` |
 | Screenshots | `ui/screenshot/` | Roborazzi: light, dark and 2x font |
 
@@ -132,4 +130,4 @@ See [DECISIONS.md](DECISIONS.md) for the defaults and trade-offs behind the code
 
 ## Tech stack
 
-Kotlin · Jetpack Compose · Material 3 · Navigation Compose (type-safe routes) · Coroutines & Flow · Hilt · Retrofit + OkHttp + Kotlinx Serialization · Room · DataStore · WorkManager · Glance · MapLibre (OpenFreeMap tiles) · Fused Location · JUnit · Turbine · MockWebServer · Robolectric · Roborazzi · GitHub Actions
+Kotlin · Jetpack Compose · Material 3 · Navigation Compose (type-safe routes) · Coroutines & Flow · Hilt · Retrofit + OkHttp + Kotlinx Serialization · Room · DataStore · WorkManager · Glance · Fused Location · JUnit · Turbine · MockWebServer · Robolectric · Roborazzi · GitHub Actions
