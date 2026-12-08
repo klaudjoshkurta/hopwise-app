@@ -69,8 +69,16 @@ class OfflineFirstStopsRepository @Inject constructor(
         }
     }
 
-    private suspend fun cachedStopsAround(point: GeoPoint): List<NearbyStop> {
-        val latDelta = NEARBY_RADIUS_METERS / METERS_PER_DEGREE
+    override suspend fun getCachedStopsNear(point: GeoPoint, radiusMeters: Double): List<Stop> =
+        withContext(ioDispatcher) {
+            cachedStopsAround(point, radiusMeters).filter { it.distanceMeters <= radiusMeters }.map { it.stop }
+        }
+
+    private suspend fun cachedStopsAround(
+        point: GeoPoint,
+        radiusMeters: Double = NEARBY_RADIUS_METERS,
+    ): List<NearbyStop> {
+        val latDelta = radiusMeters / METERS_PER_DEGREE
         val lngDelta = latDelta / cos(Math.toRadians(point.latitude))
         return stopDao.inBounds(
             point.latitude - latDelta, point.latitude + latDelta,

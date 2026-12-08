@@ -6,6 +6,7 @@ import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.model.LineIdComparator
+import com.klaudjoshkurta.hopwise.domain.model.MapBusStop
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStop
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.testing.FakeArrivalsRepository
@@ -211,5 +212,56 @@ class RefreshBackoffTest {
         val omonoia = GeoPoint(37.9841, 23.7280)
         val distance = syntagma.distanceTo(omonoia)
         assertTrue("was $distance", distance in 1_000.0..1_300.0)
+    }
+}
+
+
+class ResolveMapStopUseCaseTest {
+    private val stops = FakeStopsRepository()
+    private val resolve = ResolveMapStopUseCase(stops)
+
+    // OSM position of a stop at Syntagma; ~0.0001° ≈ 11 m north–south, ≈ 9 m east–west here.
+    private val osmSyntagma = MapBusStop(GeoPoint(37.9755, 23.7348), name = "Σύνταγμα", nameLatin = "Syntagma")
+
+    private fun near(code: String, name: String, dLat: Double, english: String? = null) =
+        stop(code, greek = name, english = english, location = GeoPoint(37.9755 + dLat, 23.7348))
+
+    @Test
+    fun `a cached stop with the same name nearby wins over a closer stop with another name`() = runTest {
+        stops.stops.value = listOf(
+            near("1", "ΒΟΥΛΗ", dLat = 0.0001),
+            // Different case ending, ~45 m away: still the same stop name.
+            near("2", "ΠΛ. ΣΥΝΤΑΓΜΑΤΟΣ", dLat = 0.0004),
+        ).associateBy { it.code }
+
+        assertEquals("2", (resolve(osmSyntagma) as DataResult.Success).data?.code)
+        assertEquals(0, stops.nearbyRequestCount)
+    }
+
+    @Test
+    fun `without a name match the nearest stop within 30 m is used`() = runTest {
+        stops.stops.value = listOf(near("1", "ΒΟΥΛΗ", dLat = 0.0002), near("2", "ΑΜΑΛΙΑΣ", dLat = 0.0001)).associateBy { it.code }
+        val unnamed = osmSyntagma.copy(name = null, nameLatin = null)
+        assertEquals("2", (resolve(unnamed) as DataResult.Success).data?.code)
+    }
+
+    @Test
+    fun `nothing cached nearby asks OASA for the closest stops`() = runTest {
+        stops.nearbyResult = DataResult.Success(
+            NearbyStops(listOf(NearbyStop(near("400075", "ΣΥΝΤΑΓΜΑ", dLat = 0.0), 0)), isFromCache = false),
+        )
+        assertEquals("400075", (resolve(osmSyntagma) as DataResult.Success).data?.code)
+        assertEquals(GeoPoint(37.9755, 23.7348), stops.lastNearbyPoint)
+    }
+
+    @Test
+    fun `no OASA stop close enough is a successful empty result, and errors are passed on`() = runTest {
+        stops.nearbyResult = DataResult.Success(
+            NearbyStops(listOf(NearbyStop(near("9", "ΑΛΛΗ", dLat = 0.002), 220)), isFromCache = false),
+        )
+        assertEquals(DataResult.Success(null), resolve(osmSyntagma))
+
+        stops.nearbyResult = DataResult.Failure(DataError.Network)
+        assertEquals(DataResult.Failure(DataError.Network), resolve(osmSyntagma))
     }
 }

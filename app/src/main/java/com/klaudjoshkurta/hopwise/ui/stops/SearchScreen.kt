@@ -29,11 +29,12 @@ import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
 fun SearchScreen(
     onOpenStop: (String) -> Unit,
     onOpenLine: (String) -> Unit,
+    onBack: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SearchContent(query, state, viewModel::onQueryChange, onOpenStop, onOpenLine)
+    SearchContent(query, state, viewModel::onQueryChange, onOpenStop, onOpenLine, onBack)
 }
 
 @Composable
@@ -43,10 +44,14 @@ fun SearchContent(
     onQueryChange: (String) -> Unit,
     onOpenStop: (String) -> Unit,
     onOpenLine: (String) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val preferGreek = preferGreekNames()
-    AppScreen(modifier = modifier, topBar = { AppTopBar(stringResource(R.string.nav_search)) }) { padding ->
+    AppScreen(
+        modifier = modifier,
+        topBar = { AppTopBar(stringResource(R.string.nav_search), onBack = onBack, backContentDescription = stringResource(R.string.cd_back)) },
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             AppSearchField(
                 value = query,

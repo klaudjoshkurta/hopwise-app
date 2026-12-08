@@ -2,13 +2,10 @@ package com.klaudjoshkurta.hopwise.designsystem.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -20,7 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 
-/** Screen skeleton: top bar + content. Bottom navigation lives in the app shell, not here. */
+/** Screen skeleton: top bar + content. */
 @Composable
 fun AppScreen(
     topBar: @Composable () -> Unit,
@@ -70,33 +67,3 @@ fun AppIconButton(
     }
 }
 
-data class AppNavItem(
-    val label: String,
-    @param:DrawableRes val icon: Int,
-    val selected: Boolean,
-    val onClick: () -> Unit,
-)
-
-@Composable
-fun AppNavigationBar(items: List<AppNavItem>, modifier: Modifier = Modifier) {
-    NavigationBar(modifier = modifier) {
-        items.forEach { item ->
-            NavigationBarItem(
-                selected = item.selected,
-                onClick = item.onClick,
-                icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                label = { Text(item.label, maxLines = 1) },
-            )
-        }
-    }
-}
-
-/** Root scaffold for the app shell; screens inside bring their own [AppScreen]. */
-@Composable
-fun AppRootScaffold(
-    bottomBar: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    Scaffold(modifier = modifier, bottomBar = bottomBar, contentWindowInsets = WindowInsets(0), content = content)
-}

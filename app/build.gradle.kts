@@ -121,6 +121,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.play.services.location)
+    implementation(libs.maplibre.android.sdk)
     implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)

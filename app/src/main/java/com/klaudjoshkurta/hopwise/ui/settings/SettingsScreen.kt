@@ -27,13 +27,13 @@ import com.klaudjoshkurta.hopwise.designsystem.component.TextEmphasis
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val versionName = remember(context) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
-    SettingsContent(state, versionName, viewModel::onSelectLanguage)
+    SettingsContent(state, versionName, viewModel::onSelectLanguage, onBack)
 }
 
 @Composable
@@ -41,9 +41,13 @@ fun SettingsContent(
     state: SettingsUiState,
     versionName: String,
     onSelectLanguage: (AppLanguage) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AppScreen(modifier = modifier, topBar = { AppTopBar(stringResource(R.string.nav_settings)) }) { padding ->
+    AppScreen(
+        modifier = modifier,
+        topBar = { AppTopBar(stringResource(R.string.nav_settings), onBack = onBack, backContentDescription = stringResource(R.string.cd_back)) },
+    ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
             item { SectionHeader(stringResource(R.string.settings_language)) }
             when (state) {

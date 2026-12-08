@@ -5,7 +5,6 @@
     <string name="cd_back">Back</string>
 
     <!-- Navigation -->
-    <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>
     <string name="nav_lines">Lines</string>
     <string name="nav_settings">Settings</string>
@@ -44,20 +43,8 @@
     <string name="unknown_line">Unknown line</string>
 
     <!-- Home -->
-    <string name="home_favorites">Favorite stops</string>
-    <string name="home_favorites_empty_title">No favorite stops yet</string>
-    <string name="home_favorites_empty_body">Open a stop and tap the star to see its next buses here.</string>
-    <string name="home_nearby">Nearby stops</string>
-    <string name="home_no_arrivals_short">No buses expected</string>
-    <string name="nearby_use_location">Use my location</string>
-    <string name="nearby_explanation">See the stops around you. Hopwise only uses your approximate location, and only when you ask.</string>
-    <string name="nearby_denied_title">Location permission denied</string>
     <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow approximate location.</string>
-    <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
-    <string name="nearby_open_settings">Open app settings</string>
-    <string name="nearby_empty">No stops found nearby</string>
     <string name="nearby_location_unavailable">Couldn\'t get your location. Check that location is turned on and try again.</string>
-    <string name="nearby_cached">Offline · showing saved stops near you</string>
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$s km</string>
 
@@ -74,6 +61,10 @@
     <!-- Stop detail -->
     <string name="stop_fallback_title">Stop %1$s</string>
     <string name="stop_code">Stop code %1$s</string>
+    <string name="stop_sheet_open">All arrivals and lines</string>
+    <string name="map_zoom_in_hint">Zoom in to see bus stops</string>
+    <string name="stop_sheet_unnamed">Bus stop</string>
+    <string name="stop_sheet_not_found">OASA has no live arrivals for this stop.</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
 

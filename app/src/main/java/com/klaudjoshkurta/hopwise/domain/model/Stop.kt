@@ -32,3 +32,16 @@ data class NearbyStops(
     val stops: List<NearbyStop>,
     val isFromCache: Boolean,
 )
+
+/**
+ * A bus stop as drawn on the map from OpenStreetMap data: its position and OSM names. OSM data
+ * carries no OASA stop code, so it is matched to an OASA [Stop] when tapped.
+ */
+data class MapBusStop(
+    val location: GeoPoint,
+    val name: String?,
+    val nameLatin: String?,
+) {
+    fun localizedName(preferGreek: Boolean): String? =
+        if (preferGreek) name ?: nameLatin else nameLatin ?: name
+}

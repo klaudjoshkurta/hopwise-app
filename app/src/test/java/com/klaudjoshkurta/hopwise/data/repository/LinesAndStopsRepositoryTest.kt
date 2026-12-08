@@ -123,6 +123,16 @@ class StopsRepositoryTest : RepositoryTestBase() {
     }
 
     @Test
+    fun `cached stops near a point stay within the radius, nearest first`() = runTest {
+        val repo = repository()
+        enqueueFixture("closest_stops.json")
+        repo.getNearbyStops(syntagma)
+        // 400075 is at the point itself; 60010 is ~210 m east.
+        assertEquals(listOf("400075"), repo.getCachedStopsNear(syntagma, radiusMeters = 100.0).map { it.code })
+        assertEquals(listOf("400075", "60010"), repo.getCachedStopsNear(syntagma, radiusMeters = 500.0).map { it.code })
+    }
+
+    @Test
     fun `stop name is fetched only when missing`() = runTest {
         val repo = repository()
         enqueueFixture("stop_name_400075.json")

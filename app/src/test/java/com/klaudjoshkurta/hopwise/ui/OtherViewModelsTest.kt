@@ -6,8 +6,6 @@ import com.klaudjoshkurta.hopwise.domain.model.Cached
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.Line
-import com.klaudjoshkurta.hopwise.domain.model.NearbyStop
-import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Route
 import com.klaudjoshkurta.hopwise.domain.usecase.GetLineRoutesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetLinesUseCase
@@ -22,15 +20,11 @@ import com.klaudjoshkurta.hopwise.domain.usecase.RefreshLinesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshRouteStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SearchStopsAndLinesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SetLanguageUseCase
-import com.klaudjoshkurta.hopwise.testing.FakeArrivalsRepository
-import com.klaudjoshkurta.hopwise.testing.FakeFavoritesRepository
 import com.klaudjoshkurta.hopwise.testing.FakeLinesRepository
-import com.klaudjoshkurta.hopwise.testing.FakeLocationRepository
 import com.klaudjoshkurta.hopwise.testing.FakeSettingsRepository
 import com.klaudjoshkurta.hopwise.testing.FakeStopsRepository
 import com.klaudjoshkurta.hopwise.testing.MainDispatcherRule
 import com.klaudjoshkurta.hopwise.testing.NOW
-import com.klaudjoshkurta.hopwise.testing.arrival
 import com.klaudjoshkurta.hopwise.testing.awaitItemMatching
 import com.klaudjoshkurta.hopwise.testing.awaitItemOfType
 import com.klaudjoshkurta.hopwise.testing.stop
@@ -41,9 +35,6 @@ import com.klaudjoshkurta.hopwise.ui.lines.LinesViewModel
 import com.klaudjoshkurta.hopwise.ui.lines.RouteStopsState
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsUiState
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsViewModel
-import com.klaudjoshkurta.hopwise.ui.stops.FavoritesState
-import com.klaudjoshkurta.hopwise.ui.stops.HomeViewModel
-import com.klaudjoshkurta.hopwise.ui.stops.NearbyState
 import com.klaudjoshkurta.hopwise.ui.stops.SearchResultsState
 import com.klaudjoshkurta.hopwise.ui.stops.SearchViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,81 +44,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-
-@OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModelTest {
-    @get:Rule val mainDispatcherRule = MainDispatcherRule()
-
-    private val arrivals = FakeArrivalsRepository()
-    private val stops = FakeStopsRepository()
-    private val favorites = FakeFavoritesRepository()
-    private val location = FakeLocationRepository()
-
-    private fun viewModel() = HomeViewModel(
-        observeFavoriteStops = ObserveFavoriteStopsUseCase(favorites, arrivals),
-        refreshFavoriteArrivals = RefreshFavoriteArrivalsUseCase(favorites, RefreshArrivalsUseCase(arrivals, stops)),
-        getNearbyStops = GetNearbyStopsUseCase(location, stops),
-    )
-
-    @Test
-    fun `no favorites shows the empty state and idle nearby`() = runTest {
-        viewModel().uiState.test {
-            val state = awaitItemMatching { it.favorites != FavoritesState.Loading }
-            assertEquals(FavoritesState.Empty, state.favorites)
-            assertEquals(NearbyState.Idle, state.nearby)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `favorites show next arrivals and offline flag when refresh fails offline`() = runTest {
-        favorites.favorites.value = listOf(stop("1"))
-        arrivals.setCached("1", listOf(arrival(3)))
-        arrivals.defaultRefreshResult = DataResult.Failure(DataError.Network)
-        viewModel().uiState.test {
-            val state = awaitItemMatching { it.isOffline }
-            val content = state.favorites as FavoritesState.Content
-            assertEquals(listOf(3), content.favorites.single().nextArrivals.map { it.minutesUntilArrival })
-            assertEquals(NOW, state.lastUpdatedMillis)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `nearby stops load after permission is granted`() = runTest {
-        stops.nearbyResult = DataResult.Success(NearbyStops(listOf(NearbyStop(stop("9"), 80)), isFromCache = false))
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            viewModel.onLoadNearby()
-            val nearby = awaitItemMatching { it.nearby is NearbyState.Content }.nearby as NearbyState.Content
-            assertEquals("9", nearby.stops.single().stop.code)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `nearby errors and denials are explicit states`() = runTest {
-        location.result = DataResult.Failure(DataError.LocationUnavailable)
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            viewModel.onLoadNearby()
-            assertEquals(NearbyState.Error(DataError.LocationUnavailable), awaitItemMatching { it.nearby is NearbyState.Error }.nearby)
-            viewModel.onLocationPermissionDenied(permanently = true)
-            assertEquals(NearbyState.PermissionDenied(true), awaitItemMatching { it.nearby is NearbyState.PermissionDenied }.nearby)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `no stops nearby is the empty state`() = runTest {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            viewModel.onLoadNearby()
-            assertEquals(NearbyState.Empty, awaitItemMatching { it.nearby == NearbyState.Empty }.nearby)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
