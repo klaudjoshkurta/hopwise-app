@@ -1,0 +1,113 @@
+package com.klaudjoshkurta.hopwise.location
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+
+/** Where the coarse location permission stands, as far as the UI needs to know. */
+enum class LocationPermissionStatus {
+    /** Granted: we can ask for a location. */
+    Granted,
+
+    /** Not asked yet (or the user dismissed the dialog without deciding). */
+    NotRequested,
+
+    /** Denied once; Android will still show the dialog again. */
+    Denied,
+
+    /** Denied with "don't ask again": only app settings can change it now. */
+    PermanentlyDenied,
+}
+
+@Stable
+class LocationPermissionState internal constructor(
+    status: LocationPermissionStatus,
+    private val onRequest: () -> Unit,
+    private val currentStatus: () -> LocationPermissionStatus,
+) {
+    var status by mutableStateOf(status)
+        internal set
+
+    /** Shows the system dialog. Only ever called from a user action (never on screen open). */
+    fun request() = onRequest()
+
+    /** Re-reads the status, e.g. when returning from app settings. */
+    fun refresh() {
+        status = currentStatus()
+    }
+}
+
+/**
+ * Compose state for the coarse location permission. Android doesn't tell us directly whether a
+ * denial is permanent, so we infer it: denied *and* no rationale to show *after* we've asked.
+ */
+@Composable
+fun rememberLocationPermissionState(onResult: (LocationPermissionStatus) -> Unit = {}): LocationPermissionState {
+    val context = LocalContext.current
+    var hasRequested by rememberSaveable { mutableStateOf(false) }
+    lateinit var state: LocationPermissionState
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasRequested = true
+        val status = when {
+            granted -> LocationPermissionStatus.Granted
+            context.findActivity()?.let {
+                ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.ACCESS_COARSE_LOCATION)
+            } == true -> LocationPermissionStatus.Denied
+            else -> LocationPermissionStatus.PermanentlyDenied
+        }
+        state.status = status
+        onResult(status)
+    }
+    state = remember(launcher) {
+        LocationPermissionState(
+            status = context.currentLocationPermissionStatus(hasRequested),
+            onRequest = { launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+            currentStatus = { context.currentLocationPermissionStatus(hasRequested) },
+        )
+    }
+    return state
+}
+
+private fun Context.currentLocationPermissionStatus(hasRequested: Boolean): LocationPermissionStatus {
+    val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+    return when {
+        granted -> LocationPermissionStatus.Granted
+        !hasRequested -> LocationPermissionStatus.NotRequested
+        findActivity()?.let {
+            ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.ACCESS_COARSE_LOCATION)
+        } == true -> LocationPermissionStatus.Denied
+        else -> LocationPermissionStatus.PermanentlyDenied
+    }
+}
+
+/** Opens this app's page in system settings, where a permanently denied permission can be granted. */
+fun Context.openAppSettings() {
+    startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

@@ -1,0 +1,51 @@
+package com.klaudjoshkurta.hopwise.di
+
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import android.content.Context
+import com.klaudjoshkurta.hopwise.data.repository.DataStoreSettingsRepository
+import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstArrivalsRepository
+import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstLinesRepository
+import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstStopsRepository
+import com.klaudjoshkurta.hopwise.data.repository.RoomFavoritesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
+import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
+import com.klaudjoshkurta.hopwise.location.FusedLocationRepository
+import com.klaudjoshkurta.hopwise.widget.GlanceWidgetUpdater
+import com.klaudjoshkurta.hopwise.work.WidgetUpdater
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+
+/**
+ * Wires domain interfaces to their implementations. `@Binds` is like registering a provider
+ * for an interface token in a DI container: whoever asks for ArrivalsRepository gets the impl.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class BindingsModule {
+    @Binds abstract fun bindsArrivalsRepository(impl: OfflineFirstArrivalsRepository): ArrivalsRepository
+    @Binds abstract fun bindsStopsRepository(impl: OfflineFirstStopsRepository): StopsRepository
+    @Binds abstract fun bindsLinesRepository(impl: OfflineFirstLinesRepository): LinesRepository
+    @Binds abstract fun bindsFavoritesRepository(impl: RoomFavoritesRepository): FavoritesRepository
+    @Binds abstract fun bindsSettingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+    @Binds abstract fun bindsLocationRepository(impl: FusedLocationRepository): LocationRepository
+    @Binds abstract fun bindsWidgetUpdater(impl: GlanceWidgetUpdater): WidgetUpdater
+
+    companion object {
+        @Provides
+        fun providesTimeProvider(): TimeProvider = TimeProvider { System.currentTimeMillis() }
+
+        @Provides
+        fun providesFusedLocationClient(@ApplicationContext context: Context): FusedLocationProviderClient =
+            LocationServices.getFusedLocationProviderClient(context)
+    }
+}

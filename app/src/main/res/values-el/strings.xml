@@ -1,0 +1,97 @@
+<resources>
+    <string name="loading">Φόρτωση…</string>
+    <string name="retry">Δοκιμάστε ξανά</string>
+    <string name="cd_back">Πίσω</string>
+
+    <string name="nav_home">Αρχική</string>
+    <string name="nav_search">Αναζήτηση</string>
+    <string name="nav_lines">Γραμμές</string>
+    <string name="nav_settings">Ρυθμίσεις</string>
+
+    <string name="ago_just_now">μόλις τώρα</string>
+    <plurals name="ago_minutes">
+        <item quantity="one">πριν από %d λεπτό</item>
+        <item quantity="other">πριν από %d λεπτά</item>
+    </plurals>
+    <plurals name="ago_hours">
+        <item quantity="one">πριν από %d ώρα</item>
+        <item quantity="other">πριν από %d ώρες</item>
+    </plurals>
+    <string name="updated_ago">Ενημέρωση %1$s</string>
+    <string name="updated_never">Δεν έχει ενημερωθεί ακόμα</string>
+    <string name="updated_just_now">Ενημερώθηκε μόλις τώρα</string>
+    <plurals name="updated_minutes_ago">
+        <item quantity="one">Ενημέρωση πριν από %d λεπτό</item>
+        <item quantity="other">Ενημέρωση πριν από %d λεπτά</item>
+    </plurals>
+    <string name="offline_updated_ago">Εκτός σύνδεσης · ενημέρωση %1$s</string>
+    <string name="offline_no_data">Εκτός σύνδεσης · αποθηκευμένα δεδομένα</string>
+
+    <string name="arrival_now">Τώρα</string>
+    <plurals name="minutes_short">
+        <item quantity="one">%d λεπτό</item>
+        <item quantity="other">%d λεπτά</item>
+    </plurals>
+    <string name="cd_arrival">Γραμμή %1$s, %2$s</string>
+    <string name="cd_arrival_with_direction">Γραμμή %1$s προς %2$s, %3$s</string>
+    <string name="arrivals_header">Επόμενες αφίξεις</string>
+    <string name="arrivals_empty_title">Δεν αναμένονται λεωφορεία</string>
+    <string name="arrivals_empty_body">Δεν αναμένεται λεωφορείο ή τρόλεϊ σε αυτή τη στάση αυτή τη στιγμή.</string>
+    <string name="unknown_line">Άγνωστη γραμμή</string>
+
+    <string name="home_favorites">Αγαπημένες στάσεις</string>
+    <string name="home_favorites_empty_title">Δεν έχετε αγαπημένες στάσεις</string>
+    <string name="home_favorites_empty_body">Ανοίξτε μια στάση και πατήστε το αστέρι για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
+    <string name="home_nearby">Κοντινές στάσεις</string>
+    <string name="home_no_arrivals_short">Δεν αναμένονται λεωφορεία</string>
+    <string name="nearby_use_location">Χρήση της τοποθεσίας μου</string>
+    <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί μόνο την κατά προσέγγιση τοποθεσία σας και μόνο όταν το ζητήσετε.</string>
+    <string name="nearby_denied_title">Η άδεια τοποθεσίας απορρίφθηκε</string>
+    <string name="nearby_denied_body">Κανένα πρόβλημα: μπορείτε ακόμα να αναζητάτε στάσεις. Για κοντινές στάσεις, επιτρέψτε την κατά προσέγγιση τοποθεσία.</string>
+    <string name="nearby_permanently_denied_body">Η πρόσβαση στην τοποθεσία είναι απενεργοποιημένη για το Hopwise. Μπορείτε να την ενεργοποιήσετε από τις ρυθμίσεις της εφαρμογής.</string>
+    <string name="nearby_open_settings">Ρυθμίσεις εφαρμογής</string>
+    <string name="nearby_empty">Δεν βρέθηκαν κοντινές στάσεις</string>
+    <string name="nearby_location_unavailable">Δεν ήταν δυνατός ο εντοπισμός σας. Ελέγξτε ότι η τοποθεσία είναι ενεργή και δοκιμάστε ξανά.</string>
+    <string name="nearby_cached">Εκτός σύνδεσης · αποθηκευμένες κοντινές στάσεις</string>
+    <string name="distance_meters">%1$d μ.</string>
+    <string name="distance_kilometers">%1$s χλμ.</string>
+
+    <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα ή 040</string>
+    <string name="search_clear">Καθαρισμός αναζήτησης</string>
+    <string name="search_idle_title">Αναζήτηση στάσεων και γραμμών</string>
+    <string name="search_idle_body">Γράψτε με ελληνικούς ή λατινικούς χαρακτήρες, με ή χωρίς τόνους. Όλες οι γραμμές και οι στάσεις που έχετε δει λειτουργούν και χωρίς σύνδεση.</string>
+    <string name="search_no_results">Κανένα αποτέλεσμα για «%1$s»</string>
+    <string name="search_no_results_body">Οι στάσεις εμφανίζονται στην αναζήτηση αφού τις δείτε στις κοντινές ή σε μια γραμμή.</string>
+    <string name="search_stops">Στάσεις</string>
+    <string name="search_lines">Γραμμές</string>
+
+    <string name="stop_fallback_title">Στάση %1$s</string>
+    <string name="stop_code">Κωδικός στάσης %1$s</string>
+    <string name="favorite_add">Προσθήκη στα αγαπημένα</string>
+    <string name="favorite_remove">Αφαίρεση από τα αγαπημένα</string>
+
+    <string name="lines_empty">Δεν υπάρχουν διαθέσιμες γραμμές ακόμα</string>
+    <string name="line_title">Γραμμή %1$s</string>
+    <string name="line_directions">Κατεύθυνση</string>
+    <string name="line_routes_empty">Δεν βρέθηκαν κατευθύνσεις για αυτή τη γραμμή</string>
+    <string name="line_stops_empty">Δεν βρέθηκαν στάσεις για αυτή την κατεύθυνση</string>
+    <string name="cd_line">Γραμμή %1$s, %2$s</string>
+
+    <string name="error_title">Κάτι πήγε στραβά</string>
+    <string name="error_network">Είστε εκτός σύνδεσης. Συνδεθείτε στο διαδίκτυο και δοκιμάστε ξανά.</string>
+    <string name="error_rate_limited">Η υπηρεσία συγκοινωνιών είναι φορτωμένη. Δοκιμάστε ξανά σε ένα λεπτό.</string>
+    <string name="error_server">Η υπηρεσία συγκοινωνιών δεν απάντησε σωστά (σφάλμα %1$d).</string>
+    <string name="error_parse">Η υπηρεσία συγκοινωνιών έστειλε δεδομένα που δεν μπορέσαμε να διαβάσουμε.</string>
+    <string name="error_unknown">Παρουσιάστηκε απρόσμενο σφάλμα.</string>
+
+    <string name="settings_language">Γλώσσα</string>
+    <string name="language_system">Προεπιλογή συστήματος</string>
+    <string name="settings_about">Σχετικά</string>
+    <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
+    <string name="about_data_source">Πηγή δεδομένων: OASA Telematics (ανεπίσημο), τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_version">Έκδοση %1$s</string>
+
+    <string name="widget_description">Επόμενες αφίξεις στην πρώτη αγαπημένη σας στάση</string>
+    <string name="widget_empty_title">Προσθέστε μια αγαπημένη στάση</string>
+    <string name="widget_empty_body">Πατήστε το αστέρι σε μια στάση στο Hopwise για να τη βλέπετε εδώ.</string>
+</resources>

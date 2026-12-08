@@ -1,0 +1,86 @@
+package com.klaudjoshkurta.hopwise.domain.repository
+
+import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
+import com.klaudjoshkurta.hopwise.domain.model.Arrival
+import com.klaudjoshkurta.hopwise.domain.model.Cached
+import com.klaudjoshkurta.hopwise.domain.model.DataResult
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.Line
+import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
+import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
+import com.klaudjoshkurta.hopwise.domain.model.Stop
+import kotlinx.coroutines.flow.Flow
+
+/*
+ * Repository contracts. The data layer implements them; the rest of the app only sees these.
+ *
+ * Convention: `observe…` returns a cache-backed Flow that never fails, and `refresh…` fetches from
+ * the network into the cache and reports the outcome as a DataResult.
+ */
+
+interface ArrivalsRepository {
+    /** Cached arrivals for the stop, re-emitted whenever the cache changes. */
+    fun observeArrivals(stopCode: String): Flow<Cached<List<Arrival>>>
+
+    /** Fetches live arrivals (and, at most daily, the routes serving the stop) into the cache. */
+    suspend fun refreshArrivals(stopCode: String): DataResult<Unit>
+}
+
+interface StopsRepository {
+    fun observeStop(stopCode: String): Flow<Stop?>
+
+    /** Fetches the stop's name and position if they aren't cached yet. */
+    suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit>
+
+    /** Stops near [point]: from the network when possible, otherwise from cached stops. */
+    suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops>
+
+    /** Cached stops whose names match the already-normalized [normalizedQuery]. */
+    fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>>
+
+    /** Ordered stops of a route (direction), from the cache. */
+    fun observeRouteStops(routeCode: String): Flow<Cached<List<Stop>>>
+
+    /** Fetches a route's stops; skipped if refreshed in the last day unless [force]. */
+    suspend fun refreshRouteStops(routeCode: String, force: Boolean = false): DataResult<Unit>
+}
+
+interface LinesRepository {
+    fun observeLines(): Flow<Cached<List<Line>>>
+
+    /** Fetches all lines; skipped if refreshed in the last day unless [force]. */
+    suspend fun refreshLines(force: Boolean = false): DataResult<Unit>
+
+    fun searchLines(normalizedQuery: String, limit: Int): Flow<List<Line>>
+
+    fun observeLineWithRoutes(lineCode: String): Flow<LineWithRoutes>
+
+    /** Fetches a line's directions; skipped if refreshed in the last day unless [force]. */
+    suspend fun refreshRoutes(lineCode: String, force: Boolean = false): DataResult<Unit>
+}
+
+interface FavoritesRepository {
+    /** Favorite stops in the order they were added. */
+    fun observeFavoriteStops(): Flow<List<Stop>>
+
+    fun observeIsFavorite(stopCode: String): Flow<Boolean>
+
+    /** Adds or removes the stop; returns true if it is now a favorite. */
+    suspend fun toggleFavorite(stopCode: String): Boolean
+}
+
+interface SettingsRepository {
+    val language: Flow<AppLanguage>
+
+    suspend fun setLanguage(language: AppLanguage)
+}
+
+/** The device's location, behind an interface so the domain never touches Android location APIs. */
+interface LocationRepository {
+    suspend fun currentLocation(): DataResult<GeoPoint>
+}
+
+/** Wall-clock time, injectable so tests can control "now". */
+fun interface TimeProvider {
+    fun nowMillis(): Long
+}

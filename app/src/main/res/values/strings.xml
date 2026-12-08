@@ -1,3 +1,110 @@
 <resources>
-    <string name="app_name">Hopwise</string>
+    <string name="app_name" translatable="false">Hopwise</string>
+    <string name="loading">Loading…</string>
+    <string name="retry">Try again</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_lines">Lines</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Relative time -->
+    <string name="ago_just_now">just now</string>
+    <plurals name="ago_minutes">
+        <item quantity="one">%d min ago</item>
+        <item quantity="other">%d min ago</item>
+    </plurals>
+    <plurals name="ago_hours">
+        <item quantity="one">%d hour ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <string name="updated_ago">Updated %1$s</string>
+    <string name="updated_never">Not updated yet</string>
+    <string name="updated_just_now">Updated just now</string>
+    <plurals name="updated_minutes_ago">
+        <item quantity="one">Updated %d min ago</item>
+        <item quantity="other">Updated %d min ago</item>
+    </plurals>
+    <string name="offline_updated_ago">Offline · updated %1$s</string>
+    <string name="offline_no_data">Offline · showing saved data</string>
+
+    <!-- Arrivals -->
+    <string name="arrival_now">Now</string>
+    <plurals name="minutes_short">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <string name="cd_arrival">Line %1$s, %2$s</string>
+    <string name="cd_arrival_with_direction">Line %1$s towards %2$s, %3$s</string>
+    <string name="arrivals_header">Next arrivals</string>
+    <string name="arrivals_empty_title">No upcoming buses</string>
+    <string name="arrivals_empty_body">No buses or trolleys are expected at this stop right now.</string>
+    <string name="unknown_line">Unknown line</string>
+
+    <!-- Home -->
+    <string name="home_favorites">Favorite stops</string>
+    <string name="home_favorites_empty_title">No favorite stops yet</string>
+    <string name="home_favorites_empty_body">Open a stop and tap the star to see its next buses here.</string>
+    <string name="home_nearby">Nearby stops</string>
+    <string name="home_no_arrivals_short">No buses expected</string>
+    <string name="nearby_use_location">Use my location</string>
+    <string name="nearby_explanation">See the stops around you. Hopwise only uses your approximate location, and only when you ask.</string>
+    <string name="nearby_denied_title">Location permission denied</string>
+    <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow approximate location.</string>
+    <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
+    <string name="nearby_open_settings">Open app settings</string>
+    <string name="nearby_empty">No stops found nearby</string>
+    <string name="nearby_location_unavailable">Couldn\'t get your location. Check that location is turned on and try again.</string>
+    <string name="nearby_cached">Offline · showing saved stops near you</string>
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_kilometers">%1$s km</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Stop or line, e.g. Σύνταγμα or 040</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_idle_title">Search stops and lines</string>
+    <string name="search_idle_body">Type in Greek or Latin letters, with or without accents. All lines and the stops you\'ve seen before work offline.</string>
+    <string name="search_no_results">No results for “%1$s”</string>
+    <string name="search_no_results_body">Stops appear in search once you\'ve seen them nearby or on a line.</string>
+    <string name="search_stops">Stops</string>
+    <string name="search_lines">Lines</string>
+
+    <!-- Stop detail -->
+    <string name="stop_fallback_title">Stop %1$s</string>
+    <string name="stop_code">Stop code %1$s</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+
+    <!-- Lines -->
+    <string name="lines_empty">No lines available yet</string>
+    <string name="line_title">Line %1$s</string>
+    <string name="line_directions">Direction</string>
+    <string name="line_routes_empty">No directions found for this line</string>
+    <string name="line_stops_empty">No stops found for this direction</string>
+    <string name="cd_line">Line %1$s, %2$s</string>
+
+    <!-- Errors -->
+    <string name="error_title">Something went wrong</string>
+    <string name="error_network">You\'re offline. Connect to the internet and try again.</string>
+    <string name="error_rate_limited">The transit service is busy right now. Please try again in a minute.</string>
+    <string name="error_server">The transit service didn\'t respond correctly (error %1$d).</string>
+    <string name="error_parse">The transit service sent data we couldn\'t read.</string>
+    <string name="error_unknown">An unexpected error occurred.</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_greek" translatable="false">Ελληνικά</string>
+    <string name="settings_about">About</string>
+    <string name="about_body">Hopwise shows live bus and trolley arrivals at Athens stops.</string>
+    <string name="about_data_source">Data source: OASA Telematics (unofficial), data provided as-is.</string>
+    <string name="about_version">Version %1$s</string>
+
+    <!-- Widget -->
+    <string name="widget_description">Next arrivals at your first favorite stop</string>
+    <string name="widget_empty_title">Add a favorite stop</string>
+    <string name="widget_empty_body">Star a stop in Hopwise to see its next buses here.</string>
 </resources>

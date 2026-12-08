@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.Hopwise" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- AppCompat theme so AppCompatDelegate can apply the per-app language on Android 12 and lower. -->
+    <style name="Theme.Hopwise" parent="Theme.AppCompat.DayNight.NoActionBar" />
 </resources>

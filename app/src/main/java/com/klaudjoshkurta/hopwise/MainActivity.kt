@@ -1,71 +1,66 @@
 package com.klaudjoshkurta.hopwise
 
+import android.content.Intent
 import android.os.Bundle
-import android.util.Log
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import com.klaudjoshkurta.hopwise.data.mapper.toDomain
-import com.klaudjoshkurta.hopwise.data.remote.OasaApi
-import com.klaudjoshkurta.hopwise.data.repository.ArrivalsRepositoryImpl
-import com.klaudjoshkurta.hopwise.domain.usecase.GetStopArrivalsUseCase
-import com.klaudjoshkurta.hopwise.domain.usecase.ObserveStopArrivalsUseCase
-import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
-import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.Retrofit
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import retrofit2.create
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.klaudjoshkurta.hopwise.designsystem.theme.HopwiseTheme
+import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLanguageUseCase
+import com.klaudjoshkurta.hopwise.ui.navigation.HopwiseApp
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MainActivity : ComponentActivity() {
+/**
+ * The single Activity. Every screen is a Compose destination inside [HopwiseApp], much like a
+ * single-page app with a client-side router.
+ *
+ * It extends AppCompatActivity (not ComponentActivity) only so AppCompatDelegate can switch the
+ * per-app language on Android 12 and lower too.
+ */
+@AndroidEntryPoint
+class MainActivity : AppCompatActivity() {
+
+    @Inject lateinit var observeLanguage: ObserveLanguageUseCase
+
+    private var navController: NavHostController? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // TEMPORARY SPIKE: moves into a repository with Hilt.
-        val json = Json {
-            ignoreUnknownKeys = true
-            isLenient = true // lets unquoted numbers decode into the DTO's String fields
+        lifecycleScope.launch {
+            observeLanguage().distinctUntilChanged().collect(::applyLanguage)
         }
-        val api = Retrofit.Builder()
-            .baseUrl(OasaApi.BASE_URL)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create<OasaApi>()
-
-        // TEMPORARY: Hilt will build these for us soon.
-        val repository = ArrivalsRepositoryImpl(api)
-        val observeArrivals = ObserveStopArrivalsUseCase(
-            getStopArrivals = GetStopArrivalsUseCase(repository),
-        )
 
         setContent {
             HopwiseTheme {
-                ArrivalsSpike(observeArrivals)
+                val controller = rememberNavController()
+                navController = controller
+                HopwiseApp(controller)
             }
         }
     }
-}
 
-@Composable
-private fun ArrivalsSpike(
-    observeArrivals: ObserveStopArrivalsUseCase
-) {
-    LaunchedEffect(Unit) {
-        try {
-            observeArrivals(stopCode = "400075").collect { arrivals ->
-                Log.d("Hopwise", "Update: ${arrivals.size} arrivals")
-                arrivals.forEach {
-                    Log.d("Hopwise", it.toString())
-                }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e("Hopwise", "Request failed: $e", e)
+    /** singleTop: a widget tap while the app is open arrives here instead of a new Activity. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        navController?.handleDeepLink(intent)
+    }
+
+    private fun applyLanguage(language: AppLanguage) {
+        val desired = language.languageTag?.let { LocaleListCompat.forLanguageTags(it) } ?: LocaleListCompat.getEmptyLocaleList()
+        // Only apply real changes: setting the locale recreates the Activity.
+        if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != desired.toLanguageTags()) {
+            AppCompatDelegate.setApplicationLocales(desired)
         }
     }
 }
