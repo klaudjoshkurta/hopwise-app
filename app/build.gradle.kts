@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "com.klaudjoshkurta.hopwise"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -52,6 +54,7 @@ dependencies {
     implementation(libs.retrofit.converter.kotlinx.serialization)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
