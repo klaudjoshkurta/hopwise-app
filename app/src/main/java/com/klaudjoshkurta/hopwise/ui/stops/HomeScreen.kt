@@ -63,11 +63,13 @@ fun HomeScreen(
             LocationPermissionStatus.NotRequested -> Unit
         }
     }
+
     // Permission may change in system settings while we're in the background.
     LifecycleResumeEffect(permission) {
         permission.refresh()
         onPauseOrDispose { }
     }
+
     // Already granted earlier → show nearby stops straight away (we never ask on screen open).
     LaunchedEffect(permission.status) {
         if (permission.status == LocationPermissionStatus.Granted && state.nearby is NearbyState.Idle) {
@@ -119,7 +121,10 @@ fun HomeContent(
     }
 }
 
-private fun LazyListScope.favoritesSection(state: FavoritesState, onOpenStop: (String) -> Unit) {
+private fun LazyListScope.favoritesSection(
+    state: FavoritesState,
+    onOpenStop: (String) -> Unit
+) {
     when (state) {
         FavoritesState.Loading -> item { SkeletonList(stringResource(R.string.loading), rows = 2) }
         FavoritesState.Empty -> item {

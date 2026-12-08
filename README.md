@@ -7,11 +7,7 @@
 A native Android app built with Kotlin and Jetpack Compose. It's offline-first and follows a clean architecture.
 
 <!-- Demo GIF: record and replace -->
-<p align="center"><img src="docs/demo.gif" alt="Hopwise demo" width="300"/></p>
-
-| Home | Stop detail | Line | Widget |
-|---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Stop detail](docs/screenshots/stop_detail.png) | ![Line](docs/screenshots/line.png) | ![Widget](docs/screenshots/widget.png) |
+<!--<p align="center"><img src="docs/demo.gif" alt="Hopwise demo" width="300"/></p>-->
 
 ## Features (v1)
 
@@ -105,8 +101,6 @@ Requirements: Android Studio (recent stable), JDK 17 (Gradle downloads it via to
 ./gradlew installDebug           # install on a device/emulator
 ./gradlew lint assembleDebug     # what CI runs
 ```
-
-See [DECISIONS.md](DECISIONS.md) for the defaults and trade-offs behind the code.
 
 ## Tech stack
 
