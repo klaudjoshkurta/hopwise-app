@@ -1,60 +1,13 @@
 package com.klaudjoshkurta.hopwise.ui.common.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import com.klaudjoshkurta.hopwise.R
 
-/** Screen skeleton: a top bar above the content. */
-@Composable
-fun AppScreen(
-    topBar: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    Scaffold(modifier = modifier, topBar = topBar, content = content)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AppTopBar(
-    title: String,
-    modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null,
-    backContentDescription: String? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
-    TopAppBar(
-        modifier = modifier,
-        title = {
-            Text(
-                text = title,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
-        },
-        navigationIcon = {
-            if (onBack != null) {
-                AppIconButton(icon = R.drawable.ic_arrow_left, contentDescription = backContentDescription, onClick = onBack)
-            }
-        },
-        actions = actions,
-    )
-}
-
+/** An icon button showing a drawable [icon]. */
 @Composable
 fun AppIconButton(
     @DrawableRes icon: Int,

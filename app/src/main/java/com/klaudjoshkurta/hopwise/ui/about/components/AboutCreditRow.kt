@@ -1,42 +1,90 @@
 package com.klaudjoshkurta.hopwise.ui.about.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 
-/** One credit: what is used ([title]) and who made it, with its licence ([detail]). */
-data class AboutCredit(@StringRes val title: Int, @StringRes val detail: Int)
+/** One credit: what is used ([title]), who made it and its licence ([detail]), and an [icon]. */
+data class AboutCredit(@StringRes val title: Int, @StringRes val detail: Int, @DrawableRes val icon: Int)
 
 /** Everything Hopwise credits, in the order the About screen lists them. */
 val AboutCredits: List<AboutCredit> = listOf(
-    AboutCredit(R.string.about_credit_data, R.string.about_data_source),
-    AboutCredit(R.string.about_credit_map, R.string.about_credit_map_detail),
-    AboutCredit(R.string.about_credit_avatars, R.string.about_credit_avatars_detail),
-    AboutCredit(R.string.about_credit_icons, R.string.about_credit_icons_detail),
-    AboutCredit(R.string.about_credit_font, R.string.about_credit_font_detail),
+    AboutCredit(R.string.about_credit_data, R.string.about_data_source, R.drawable.ic_bus),
+    AboutCredit(R.string.about_credit_map, R.string.about_credit_map_detail, R.drawable.ic_location),
+    AboutCredit(R.string.about_credit_avatars, R.string.about_credit_avatars_detail, R.drawable.ic_shuffle),
+    AboutCredit(R.string.about_credit_icons, R.string.about_credit_icons_detail, R.drawable.ic_star),
+    AboutCredit(R.string.about_credit_font, R.string.about_credit_font_detail, R.drawable.ic_type),
 )
 
-/** A credit's title with its detail underneath in a muted colour. */
+/** A rounded card holding the [AboutCreditRow]s, with dashed dividers between them. */
 @Composable
-fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier) {
+fun AboutCreditsCard(credits: List<AboutCredit>, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, shape),
     ) {
-        Text(stringResource(credit.title), style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = stringResource(credit.detail),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        credits.forEachIndexed { index, credit ->
+            if (index > 0) DashedDivider(Modifier.padding(start = 56.dp), inset = 16.dp)
+            AboutCreditRow(credit)
+        }
+    }
+}
+
+/** A credit: its icon on a soft blue square, the title, and the detail underneath in a muted colour. */
+@Composable
+fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .background(colors.primaryContainer, RoundedCornerShape(12.dp)),
+        ) {
+            Icon(
+                painter = painterResource(credit.icon),
+                contentDescription = null,
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(credit.title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(credit.detail),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
     }
 }

@@ -8,25 +8,34 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
-import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
-import com.klaudjoshkurta.hopwise.ui.about.components.AboutCreditRow
 import com.klaudjoshkurta.hopwise.ui.about.components.AboutCredits
+import com.klaudjoshkurta.hopwise.ui.about.components.AboutCreditsCard
 import com.klaudjoshkurta.hopwise.ui.about.components.AboutHeader
-import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
-import com.klaudjoshkurta.hopwise.ui.common.components.ListSectionHeader
 
 /**
- * What Hopwise is, its version, where the data comes from, and credits for what it's built on.
- * Static content: no ViewModel, the version is read from the installed package.
+ * What Hopwise is and its version, in a yellow card, then the credits (data, map, avatars, icons,
+ * font) in a rounded card. Static content: no ViewModel, the version is read from the installed
+ * package.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -34,13 +43,21 @@ fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
 
-    AppScreen(
+    Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            AppTopBar(
-                title = stringResource(R.string.nav_about),
-                onBack = onBack,
-                backContentDescription = stringResource(R.string.cd_back),
+            TopAppBar(
+                title = { Text(stringResource(R.string.nav_about)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                ),
             )
         },
     ) { padding ->
@@ -50,15 +67,19 @@ fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
         ) {
             AboutHeader(versionName)
-            Spacer(Modifier.height(8.dp))
-            ListSectionHeader(stringResource(R.string.about_credits))
-            AboutCredits.forEachIndexed { index, credit ->
-                if (index > 0) DashedDivider(thickness = 2.dp, inset = 0.dp)
-                AboutCreditRow(credit)
-            }
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.about_credits),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(start = 4.dp, bottom = 10.dp)
+                    .semantics { heading() },
+            )
+            AboutCreditsCard(AboutCredits)
         }
     }
 }

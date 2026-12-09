@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,6 +30,19 @@ import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 
 /** Which palette colour a menu icon sits on. */
 enum class MenuItemTint { Yellow, Blue, Coral }
+
+/** A rounded card that groups [MenuItem]s; put a [MenuDivider] between them. */
+@Composable
+fun MenuGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, shape),
+        content = content,
+    )
+}
 
 /** An icon on a soft coloured square, a title with a one-line subtitle, and a chevron. */
 @Composable
@@ -49,17 +64,17 @@ fun MenuItem(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 72.dp)
+            .heightIn(min = 76.dp)
             .clickable(onClick = onClick, role = Role.Button)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(44.dp)
-                .background(container, RoundedCornerShape(14.dp)),
+                .size(48.dp)
+                .background(container, RoundedCornerShape(16.dp)),
         ) {
-            Icon(painter = painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
+            Icon(painter = painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
@@ -82,8 +97,8 @@ fun MenuItem(
     }
 }
 
-/** Edge to edge, 2dp, dashed: only ever placed between menu items. */
+/** A dashed line between items inside a [MenuGroup], starting under the text, not the icon. */
 @Composable
 fun MenuDivider(modifier: Modifier = Modifier) {
-    DashedDivider(modifier, thickness = 2.dp, inset = 0.dp)
+    DashedDivider(modifier.padding(start = 64.dp), inset = 16.dp)
 }
