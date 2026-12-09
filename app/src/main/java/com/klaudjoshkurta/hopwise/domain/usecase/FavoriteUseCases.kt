@@ -3,8 +3,10 @@ package com.klaudjoshkurta.hopwise.domain.usecase
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.FavoriteStop
+import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
 import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -51,11 +53,18 @@ class ObserveIsFavoriteUseCase @Inject constructor(
     operator fun invoke(stopCode: String): Flow<Boolean> = favoritesRepository.observeIsFavorite(stopCode)
 }
 
-/** Stars or un-stars a stop. Returns true if the stop is now a favorite. */
+/**
+ * Stars or un-stars a stop. Returns true if the stop is now a favorite. Starring logs a bare
+ * "favorite_added" event (which stop is never sent), and only if usage statistics are allowed.
+ */
 class ToggleFavoriteStopUseCase @Inject constructor(
     private val favoritesRepository: FavoritesRepository,
+    private val telemetry: Telemetry,
 ) {
-    suspend operator fun invoke(stopCode: String): Boolean = favoritesRepository.toggleFavorite(stopCode)
+    suspend operator fun invoke(stopCode: String): Boolean =
+        favoritesRepository.toggleFavorite(stopCode).also { added ->
+            if (added) telemetry.logEvent(TelemetryEvent.FavoriteAdded)
+        }
 }
 
 /**

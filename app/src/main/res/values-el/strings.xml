@@ -134,13 +134,35 @@
     <string name="settings_language_description">Ορίζει επίσης αν τα ονόματα στάσεων και γραμμών εμφανίζονται στα ελληνικά ή στα αγγλικά.</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
     <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
-    <string name="about_data_source">Από το OASA Telematics. Το Hopwise είναι ανεξάρτητη εφαρμογή, δεν συνδέεται με τον ΟΑΣΑ ούτε έχει την έγκρισή του. Τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_data_source">Από το OASA Telematics. Τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_disclaimer">Το Hopwise είναι ανεξάρτητη εφαρμογή και δεν σχετίζεται, δεν έχει την έγκριση ούτε συνδέεται με τον ΟΑΣΑ ή την ΟΣΥ. Οι ώρες άφιξης προέρχονται από ανεπίσημη πηγή και μπορεί να μην είναι ακριβείς.</string>
+    <string name="privacy_policy_url">https://tryhopwise.app/gr/privacy</string>
+    <string name="terms_url">https://tryhopwise.app/gr/terms</string>
     <string name="about_privacy_policy">Πολιτική απορρήτου</string>
     <string name="about_privacy_policy_detail">Τι αποθηκεύει και τι στέλνει το Hopwise</string>
     <string name="about_version">Έκδοση %1$s</string>
     <string name="nav_about">Σχετικά</string>
     <string name="menu_lines_subtitle">Όλες οι γραμμές λεωφορείων και τρόλεϊ της Αθήνας</string>
-    <string name="menu_settings_subtitle">Γλώσσα και εμφάνιση</string>
+    <string name="menu_settings_subtitle">Γλώσσα, εμφάνιση και απόρρητο</string>
+
+    <!-- Privacy consent (first launch, Settings → Privacy) -->
+    <string name="consent_title">Βοηθήστε να βελτιωθεί το Hopwise</string>
+    <string name="consent_body">Με τη συγκατάθεσή σας, το Hopwise μπορεί να στέλνει ανώνυμα στατιστικά χρήσης (Google Analytics for Firebase) και αναφορές σφαλμάτων (Firebase Crashlytics). Μας βοηθούν να δούμε ποιες λειτουργίες χρησιμοποιούνται και να διορθώνουμε σφάλματα. Τίποτα δεν χρησιμοποιείται για διαφημίσεις, και το όνομα, το άβαταρ, οι αγαπημένες στάσεις και η τοποθεσία σας δεν στέλνονται ποτέ. Μπορείτε να το αλλάξετε οποτεδήποτε από τις Ρυθμίσεις.</string>
+    <string name="consent_usage_title">Στατιστικά χρήσης</string>
+    <string name="consent_usage_body">Ανώνυμες μετρήσεις για το ποιες οθόνες και λειτουργίες χρησιμοποιούνται.</string>
+    <string name="consent_crash_title">Αναφορές σφαλμάτων</string>
+    <string name="consent_crash_body">Τεχνικές λεπτομέρειες που στέλνονται όταν η εφαρμογή κλείνει απροσδόκητα, ώστε να το διορθώσουμε.</string>
+    <string name="consent_no_effect">Το Hopwise λειτουργεί ακριβώς το ίδιο ό,τι κι αν επιλέξετε.</string>
+    <string name="consent_privacy_link">Διαβάστε την πολιτική απορρήτου</string>
+    <string name="consent_save">Αποθήκευση επιλογών</string>
+    <string name="consent_reject_all">Απόρριψη όλων</string>
+    <string name="consent_accept_all">Αποδοχή όλων</string>
+    <string name="settings_privacy">Απόρρητο</string>
+    <string name="settings_privacy_description">Επιλέξτε τι μπορεί να στέλνει το Hopwise για τη βελτίωση της εφαρμογής.</string>
+    <string name="settings_terms">Όροι χρήσης</string>
+    <string name="settings_app_id_label">Το ανώνυμο αναγνωριστικό της εφαρμογής σας (αναφέρετέ το αν μας ζητήσετε να διαγράψουμε τα δεδομένα σας)</string>
+    <string name="settings_app_id_unavailable">Μη διαθέσιμο</string>
+    <string name="settings_app_id_copy">Αντιγραφή αναγνωριστικού</string>
     <string name="menu_about_subtitle">Έκδοση, πηγές δεδομένων και ευχαριστίες</string>
     <string name="about_credits">Ευχαριστίες</string>
     <string name="about_credit_data">Αφίξεις σε πραγματικό χρόνο</string>

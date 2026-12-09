@@ -3,7 +3,11 @@ package com.klaudjoshkurta.hopwise.di
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import android.content.Context
+import com.klaudjoshkurta.hopwise.data.repository.DataStoreConsentRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreProfileRepository
+import com.klaudjoshkurta.hopwise.data.telemetry.FirebaseTelemetry
+import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
+import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreRecentStopsRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreSettingsRepository
 import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstArrivalsRepository
@@ -45,6 +49,8 @@ abstract class BindingsModule {
     @Binds abstract fun bindsRecentStopsRepository(impl: DataStoreRecentStopsRepository): RecentStopsRepository
     @Binds abstract fun bindsLocationRepository(impl: FusedLocationRepository): LocationRepository
     @Binds abstract fun bindsWidgetUpdater(impl: GlanceWidgetUpdater): WidgetUpdater
+    @Binds abstract fun bindsConsentRepository(impl: DataStoreConsentRepository): ConsentRepository
+    @Binds abstract fun bindsTelemetry(impl: FirebaseTelemetry): Telemetry
 
     companion object {
         @Provides

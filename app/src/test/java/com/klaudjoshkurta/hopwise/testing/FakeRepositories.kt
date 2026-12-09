@@ -9,10 +9,15 @@ import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
+import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
+import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
+import com.klaudjoshkurta.hopwise.domain.model.TelemetryScreen
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
+import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
@@ -94,6 +99,32 @@ class FakeArrivalsRepository : ArrivalsRepository {
 class FakeLocationRepository : LocationRepository {
     override suspend fun currentLocation(): DataResult<GeoPoint> = DataResult.Failure(DataError.LocationPermissionMissing)
     override fun locationUpdates(): Flow<GeoPoint> = emptyFlow()
+}
+
+/** Records what would have been sent, honouring consent like the real implementation. */
+class FakeTelemetry : Telemetry {
+    var consent: PrivacyConsent? = null
+    val events = mutableListOf<TelemetryEvent>()
+    val screens = mutableListOf<TelemetryScreen>()
+    private val usageStatistics get() = consent?.takeIf { it.isCurrent }?.usageStatistics == true
+
+    override fun applyConsent(consent: PrivacyConsent?) {
+        this.consent = consent
+    }
+    override fun logEvent(event: TelemetryEvent) {
+        if (usageStatistics) events += event
+    }
+    override fun logScreenView(screen: TelemetryScreen) {
+        if (usageStatistics) screens += screen
+    }
+    override suspend fun appInstanceId(): String? = if (usageStatistics) "test-instance-id" else null
+}
+
+class FakeConsentRepository : ConsentRepository {
+    override val consent = MutableStateFlow<PrivacyConsent?>(null)
+    override suspend fun saveConsent(consent: PrivacyConsent) {
+        this.consent.value = consent
+    }
 }
 
 class FakeProfileRepository : ProfileRepository {

@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -39,14 +40,18 @@ import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
+import com.klaudjoshkurta.hopwise.ui.consent.components.ConsentSwitchRow
+import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsAppIdRow
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsLanguageOption
+import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsLinkRow
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsSection
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsThemeOption
 
 /**
- * Appearance and language. The theme is three tiles side by side (follow the system, light, dark);
- * languages are a card of rows with a check mark on the chosen one. Changes are saved straight
- * away and applied app-wide by MainActivity.
+ * Appearance, language and privacy. The theme is three tiles side by side (follow the system,
+ * light, dark); languages are a card of rows with a check mark on the chosen one. Changes are saved
+ * straight away and applied app-wide by MainActivity. Privacy has the same two opt-ins as the
+ * consent screen, the anonymous app ID, and links to the privacy policy and terms of use.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,6 +134,47 @@ fun SettingsScreen(
                                 onClick = { viewModel.onSelectLanguage(language) },
                             )
                         }
+                    }
+                }
+                SettingsSection(
+                    title = stringResource(R.string.settings_privacy),
+                    description = stringResource(R.string.settings_privacy_description),
+                ) {
+                    val uriHandler = LocalUriHandler.current
+                    val privacyUrl = stringResource(R.string.privacy_policy_url)
+                    val termsUrl = stringResource(R.string.terms_url)
+                    val shape = RoundedCornerShape(16.dp)
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow, shape),
+                    ) {
+                        ConsentSwitchRow(
+                            title = stringResource(R.string.consent_usage_title),
+                            description = stringResource(R.string.consent_usage_body),
+                            checked = current.usageStatistics,
+                            onCheckedChange = viewModel::onUsageStatisticsChange,
+                        )
+                        DashedDivider()
+                        ConsentSwitchRow(
+                            title = stringResource(R.string.consent_crash_title),
+                            description = stringResource(R.string.consent_crash_body),
+                            checked = current.crashReports,
+                            onCheckedChange = viewModel::onCrashReportsChange,
+                        )
+                        DashedDivider()
+                        SettingsAppIdRow(current.appInstanceId)
+                        DashedDivider()
+                        SettingsLinkRow(
+                            label = stringResource(R.string.about_privacy_policy),
+                            onClick = { uriHandler.openUri(privacyUrl) },
+                        )
+                        DashedDivider()
+                        SettingsLinkRow(
+                            label = stringResource(R.string.settings_terms),
+                            onClick = { uriHandler.openUri(termsUrl) },
+                        )
                     }
                 }
             }

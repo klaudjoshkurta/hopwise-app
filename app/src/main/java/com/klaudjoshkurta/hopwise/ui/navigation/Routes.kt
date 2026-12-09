@@ -2,6 +2,7 @@ package com.klaudjoshkurta.hopwise.ui.navigation
 
 import android.net.Uri
 import androidx.navigation3.runtime.NavKey
+import com.klaudjoshkurta.hopwise.domain.model.TelemetryScreen
 import kotlinx.serialization.Serializable
 
 /*
@@ -20,6 +21,21 @@ import kotlinx.serialization.Serializable
 @Serializable data object AboutRoute : NavKey
 @Serializable data class StopRoute(val stopCode: String) : NavKey
 @Serializable data class LineRoute(val lineCode: String) : NavKey
+
+/** The generic name a destination is reported under. Route arguments (stop/line codes) never are. */
+fun NavKey.telemetryScreen(): TelemetryScreen? = when (this) {
+    HomeRoute -> TelemetryScreen.Home
+    SearchRoute -> TelemetryScreen.Search
+    LinesRoute -> TelemetryScreen.Lines
+    SettingsRoute -> TelemetryScreen.Settings
+    OnboardingRoute -> TelemetryScreen.Onboarding
+    MenuRoute -> TelemetryScreen.Menu
+    ProfileRoute -> TelemetryScreen.Profile
+    AboutRoute -> TelemetryScreen.About
+    is StopRoute -> TelemetryScreen.Stop
+    is LineRoute -> TelemetryScreen.Line
+    else -> null
+}
 
 const val STOP_DEEP_LINK_BASE = "hopwise://stop"
 

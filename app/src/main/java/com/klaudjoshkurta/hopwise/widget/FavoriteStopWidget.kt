@@ -46,7 +46,10 @@ import com.klaudjoshkurta.hopwise.MainActivity
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.domain.model.FavoriteStop
+import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
+import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveFavoriteStopsUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObservePrivacyConsentUseCase
 import com.klaudjoshkurta.hopwise.ui.navigation.stopDeepLinkUri
 import com.klaudjoshkurta.hopwise.ui.theme.DarkOnPrimary
 import com.klaudjoshkurta.hopwise.ui.theme.DarkOnPrimaryContainer
@@ -73,6 +76,10 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** Arrivals this close are shown in the accent colour, as in the app. */
 private const val SOON_MINUTES = 2
@@ -119,6 +126,8 @@ class FavoriteStopWidget : GlanceAppWidget() {
     @InstallIn(SingletonComponent::class)
     interface WidgetEntryPoint {
         fun observeFavoriteStops(): ObserveFavoriteStopsUseCase
+        fun observePrivacyConsent(): ObservePrivacyConsentUseCase
+        fun telemetry(): Telemetry
     }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -400,6 +409,26 @@ private fun formatUpdatedAgo(context: Context, lastUpdatedMillis: Long?, nowMill
 
 class FavoriteStopWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = FavoriteStopWidget()
+
+    /**
+     * The first Hopwise widget was placed: log a bare "widget_added" (only if usage statistics are
+     * allowed). The process may have just been started for this broadcast, so the stored consent
+     * is applied first rather than racing the Application's own apply.
+     */
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        val entryPoint = EntryPointAccessors.fromApplication(context, FavoriteStopWidget.WidgetEntryPoint::class.java)
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                val telemetry = entryPoint.telemetry()
+                telemetry.applyConsent(entryPoint.observePrivacyConsent()().first())
+                telemetry.logEvent(TelemetryEvent.WidgetAdded)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
 }
 
 class GlanceWidgetUpdater @Inject constructor(

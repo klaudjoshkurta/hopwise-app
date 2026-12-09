@@ -21,6 +21,7 @@ import com.klaudjoshkurta.hopwise.testing.FakeLocationRepository
 import com.klaudjoshkurta.hopwise.testing.FakeProfileRepository
 import com.klaudjoshkurta.hopwise.testing.FakeRecentStopsRepository
 import com.klaudjoshkurta.hopwise.testing.FakeStopsRepository
+import com.klaudjoshkurta.hopwise.testing.FakeTelemetry
 import com.klaudjoshkurta.hopwise.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -57,7 +58,7 @@ class HomeViewModelTest {
             getStopsInBounds = GetStopsInBoundsUseCase(stops),
             getStopArrivals = GetStopArrivalsUseCase(arrivals),
             refreshArrivals = refreshArrivals,
-            toggleFavoriteStop = ToggleFavoriteStopUseCase(favorites),
+            toggleFavoriteStop = ToggleFavoriteStopUseCase(favorites, FakeTelemetry()),
             addRecentStop = AddRecentStopUseCase(FakeRecentStopsRepository()),
             observeLocation = ObserveLocationUseCase(location),
             observeProfile = ObserveProfileUseCase(FakeProfileRepository()),

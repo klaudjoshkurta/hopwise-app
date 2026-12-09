@@ -128,7 +128,9 @@ Kotlin · Jetpack Compose · Material 3 · Navigation 3 (type-safe routes) · Co
 
 ## Privacy
 
-Hopwise has no accounts, ads, analytics or tracking, and uses approximate location only. See [PRIVACY.md](PRIVACY.md) (English and Greek).
+Hopwise has no accounts or ads and uses approximate location only. Anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics) are opt-in: both are off until the user agrees on the first-launch consent screen, and can be changed in Settings → Privacy. See the [privacy policy](https://tryhopwise.app/en/privacy).
+
+Firebase needs `app/google-services.json` from the Firebase console. Without it the Firebase Gradle plugins are skipped and the app builds and runs with Firebase absent.
 
 ## License
 

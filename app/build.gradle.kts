@@ -9,6 +9,14 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Firebase is configured by app/google-services.json (downloaded from the Firebase console).
+// Without it (CI, fresh clones) the two plugins are skipped and the app still builds and runs, with
+// Firebase simply absent: FirebaseTelemetry checks that a FirebaseApp exists before using the SDKs.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+}
+
 android {
     namespace = "com.klaudjoshkurta.hopwise"
     compileSdk {
@@ -116,6 +124,11 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
+
+    /** Firebase: nothing is collected until the user opts in (see FirebaseTelemetry) */
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

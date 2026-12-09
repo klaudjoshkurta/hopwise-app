@@ -2,9 +2,13 @@ package com.klaudjoshkurta.hopwise.data.local
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
+import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
@@ -65,7 +69,31 @@ class SettingsDataSource @Inject constructor(
         dataStore.edit { it.remove(RECENT_STOPS) }
     }
 
+    /** The privacy choices, or null if the user has never answered the consent screen. */
+    val privacyConsent: Flow<PrivacyConsent?> = dataStore.data.map { prefs ->
+        val version = prefs[CONSENT_POLICY_VERSION] ?: return@map null
+        PrivacyConsent(
+            usageStatistics = prefs[CONSENT_USAGE_STATISTICS] ?: false,
+            crashReports = prefs[CONSENT_CRASH_REPORTS] ?: false,
+            decidedAtMillis = prefs[CONSENT_DECIDED_AT] ?: 0L,
+            policyVersion = version,
+        )
+    }
+
+    suspend fun savePrivacyConsent(consent: PrivacyConsent) {
+        dataStore.edit {
+            it[CONSENT_USAGE_STATISTICS] = consent.usageStatistics
+            it[CONSENT_CRASH_REPORTS] = consent.crashReports
+            it[CONSENT_DECIDED_AT] = consent.decidedAtMillis
+            it[CONSENT_POLICY_VERSION] = consent.policyVersion
+        }
+    }
+
     private companion object {
+        val CONSENT_USAGE_STATISTICS = booleanPreferencesKey("consent_usage_statistics")
+        val CONSENT_CRASH_REPORTS = booleanPreferencesKey("consent_crash_reports")
+        val CONSENT_DECIDED_AT = longPreferencesKey("consent_decided_at")
+        val CONSENT_POLICY_VERSION = intPreferencesKey("consent_policy_version")
         val LANGUAGE = stringPreferencesKey("language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PROFILE_NAME = stringPreferencesKey("profile_name")

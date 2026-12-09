@@ -77,6 +77,13 @@ fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
         ) {
             AboutHeader(versionName)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.about_disclaimer),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
             Spacer(Modifier.height(24.dp))
             Text(
                 text = stringResource(R.string.about_credits),

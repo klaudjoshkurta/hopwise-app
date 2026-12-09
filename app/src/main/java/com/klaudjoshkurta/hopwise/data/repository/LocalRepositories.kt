@@ -6,8 +6,10 @@ import com.klaudjoshkurta.hopwise.data.local.entity.FavoriteStopEntity
 import com.klaudjoshkurta.hopwise.data.mapper.toDomain
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
+import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
+import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
 import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
 import com.klaudjoshkurta.hopwise.domain.repository.RecentStopsRepository
@@ -58,4 +60,11 @@ class DataStoreRecentStopsRepository @Inject constructor(
     override val recentStopCodes: Flow<List<String>> = dataSource.recentStopCodes
     override suspend fun addRecentStop(stopCode: String, limit: Int) = dataSource.addRecentStop(stopCode, limit)
     override suspend fun clearRecentStops() = dataSource.clearRecentStops()
+}
+
+class DataStoreConsentRepository @Inject constructor(
+    private val dataSource: SettingsDataSource,
+) : ConsentRepository {
+    override val consent: Flow<PrivacyConsent?> = dataSource.privacyConsent
+    override suspend fun saveConsent(consent: PrivacyConsent) = dataSource.savePrivacyConsent(consent)
 }
