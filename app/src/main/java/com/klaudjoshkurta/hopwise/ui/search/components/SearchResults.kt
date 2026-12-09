@@ -13,9 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.EmptyState
-import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
@@ -48,7 +47,7 @@ fun SearchResults(
                 EmptyState(
                     title = stringResource(R.string.search_idle_title),
                     message = stringResource(R.string.search_idle_body),
-                    icon = HopwiseIcons.Search,
+                    icon = R.drawable.ic_search,
                 )
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
@@ -66,7 +65,7 @@ fun SearchResults(
             is SearchResultsState.Empty -> EmptyState(
                 title = stringResource(R.string.search_no_results, results.query),
                 message = stringResource(R.string.search_no_results_body),
-                icon = HopwiseIcons.Search,
+                icon = R.drawable.ic_search,
             )
             is SearchResultsState.Content -> LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding) {
                 if (results.lines.isNotEmpty()) {

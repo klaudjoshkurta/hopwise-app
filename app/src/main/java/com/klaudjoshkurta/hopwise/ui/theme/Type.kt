@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.designsystem.theme
+package com.klaudjoshkurta.hopwise.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.ExperimentalTextApi

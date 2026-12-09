@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.R
 
 /*
  * List rows in the same style as the nearby list: a muted icon in a 24dp column on the left, the
@@ -45,7 +45,7 @@ fun StopRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListRow(onClick = onClick, modifier = modifier, leading = { RowIcon(HopwiseIcons.Lines) }) {
+    ListRow(onClick = onClick, modifier = modifier, leading = { RowIcon(R.drawable.ic_bus) }) {
         Text(
             text = name,
             style = MaterialTheme.typography.titleMedium,
@@ -130,7 +130,7 @@ private fun ListRow(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f), content = content)
         Spacer(Modifier.width(8.dp))
         Icon(
-            painter = painterResource(HopwiseIcons.ChevronRight),
+            painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),

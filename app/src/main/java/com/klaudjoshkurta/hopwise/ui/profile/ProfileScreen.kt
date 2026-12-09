@@ -17,8 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
-import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
+import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
+import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
 import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileForm
 
 /**

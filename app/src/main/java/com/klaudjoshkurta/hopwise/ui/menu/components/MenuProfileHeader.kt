@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileAvatarImage
 
@@ -52,7 +51,7 @@ fun MenuProfileHeader(profile: UserProfile?, onEditProfile: () -> Unit, modifier
         Spacer(Modifier.height(16.dp))
         OutlinedButton(onClick = onEditProfile, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
             Icon(
-                painter = painterResource(HopwiseIcons.Pencil),
+                painter = painterResource(R.drawable.ic_pencil),
                 contentDescription = null,
                 modifier = Modifier.size(ButtonDefaults.IconSize),
             )

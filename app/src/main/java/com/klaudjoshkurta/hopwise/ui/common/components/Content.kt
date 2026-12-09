@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.designsystem.component
+package com.klaudjoshkurta.hopwise.ui.common.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
@@ -42,7 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.R
 
 @Composable
 fun AppCard(
@@ -208,7 +208,7 @@ fun FavoriteToggle(
 ) {
     IconToggleButton(checked = isFavorite, onCheckedChange = { onToggle() }, modifier = modifier) {
         Icon(
-            painter = painterResource(if (isFavorite) HopwiseIcons.Star else HopwiseIcons.StarOutline),
+            painter = painterResource(if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline),
             contentDescription = if (isFavorite) removeDescription else addDescription,
             tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -229,10 +229,10 @@ fun AppSearchField(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         singleLine = true,
         placeholder = { Text(placeholder) },
-        leadingIcon = { Icon(painterResource(HopwiseIcons.Search), contentDescription = null) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                AppIconButton(icon = HopwiseIcons.Close, contentDescription = clearDescription, onClick = { onValueChange("") })
+                AppIconButton(icon = R.drawable.ic_close, contentDescription = clearDescription, onClick = { onValueChange("") })
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

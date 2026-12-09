@@ -21,8 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppIconButton
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.AppIconButton
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingStep
 import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileForm
 
@@ -48,7 +47,7 @@ fun OnboardingProfileStep(
             .imePadding(),
     ) {
         AppIconButton(
-            icon = HopwiseIcons.Back,
+            icon = R.drawable.ic_arrow_back,
             contentDescription = stringResource(R.string.cd_back),
             onClick = onBack,
             modifier = Modifier.padding(4.dp),

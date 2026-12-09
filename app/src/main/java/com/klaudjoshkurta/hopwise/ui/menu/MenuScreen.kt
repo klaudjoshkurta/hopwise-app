@@ -15,9 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
-import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
+import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
 import com.klaudjoshkurta.hopwise.ui.menu.components.MenuDivider
 import com.klaudjoshkurta.hopwise.ui.menu.components.MenuItem
 import com.klaudjoshkurta.hopwise.ui.menu.components.MenuItemTint
@@ -58,7 +57,7 @@ fun MenuScreen(
             MenuProfileHeader(profile, onEditProfile)
             Spacer(Modifier.height(16.dp))
             MenuItem(
-                icon = HopwiseIcons.BusFront,
+                icon = R.drawable.ic_bus_front,
                 label = stringResource(R.string.nav_lines),
                 subtitle = stringResource(R.string.menu_lines_subtitle),
                 tint = MenuItemTint.Yellow,
@@ -66,7 +65,7 @@ fun MenuScreen(
             )
             MenuDivider()
             MenuItem(
-                icon = HopwiseIcons.Settings,
+                icon = R.drawable.ic_settings,
                 label = stringResource(R.string.nav_settings),
                 subtitle = stringResource(R.string.menu_settings_subtitle),
                 tint = MenuItemTint.Blue,
@@ -74,7 +73,7 @@ fun MenuScreen(
             )
             MenuDivider()
             MenuItem(
-                icon = HopwiseIcons.Info,
+                icon = R.drawable.ic_info,
                 label = stringResource(R.string.nav_about),
                 subtitle = stringResource(R.string.menu_about_subtitle),
                 tint = MenuItemTint.Coral,

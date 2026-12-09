@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.designsystem.component
+package com.klaudjoshkurta.hopwise.ui.common.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.R
 
 /** Screen skeleton: top bar + content. Bottom navigation lives in the app shell, not here. */
 @Composable
@@ -51,7 +51,7 @@ fun AppTopBar(
         },
         navigationIcon = {
             if (onBack != null) {
-                AppIconButton(icon = HopwiseIcons.Back, contentDescription = backContentDescription, onClick = onBack)
+                AppIconButton(icon = R.drawable.ic_arrow_back, contentDescription = backContentDescription, onClick = onBack)
             }
         },
         actions = actions,

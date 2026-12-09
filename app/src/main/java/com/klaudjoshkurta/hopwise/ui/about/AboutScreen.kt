@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
-import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
+import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
+import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
 import com.klaudjoshkurta.hopwise.ui.about.components.AboutCreditRow
 import com.klaudjoshkurta.hopwise.ui.about.components.AboutCredits
 import com.klaudjoshkurta.hopwise.ui.about.components.AboutHeader

@@ -24,10 +24,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.EmptyState
-import com.klaudjoshkurta.hopwise.designsystem.component.ErrorState
-import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
 import com.klaudjoshkurta.hopwise.ui.common.errorMessage
 import com.klaudjoshkurta.hopwise.ui.lines.components.LinesList
@@ -75,7 +74,7 @@ fun LinesScreen(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(painterResource(HopwiseIcons.ArrowLeft), contentDescription = stringResource(R.string.cd_back))
+                            Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
                         }
                     }
                 },
@@ -93,7 +92,7 @@ fun LinesScreen(
                     retryLabel = stringResource(R.string.retry),
                     onRetry = viewModel::onRetry,
                 )
-                LinesUiState.Empty -> EmptyState(stringResource(R.string.lines_empty), icon = HopwiseIcons.Lines)
+                LinesUiState.Empty -> EmptyState(stringResource(R.string.lines_empty), icon = R.drawable.ic_bus)
                 is LinesUiState.Content -> {
                     FreshnessIndicator(current.lastUpdatedMillis, current.isOffline)
                     LinesList(current.lines, onOpenLine)

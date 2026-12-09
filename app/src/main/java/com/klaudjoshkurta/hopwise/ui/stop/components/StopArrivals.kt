@@ -12,15 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppDivider
-import com.klaudjoshkurta.hopwise.designsystem.component.AppText
-import com.klaudjoshkurta.hopwise.designsystem.component.ArrivalRow
-import com.klaudjoshkurta.hopwise.designsystem.component.EmptyState
-import com.klaudjoshkurta.hopwise.designsystem.component.ErrorState
-import com.klaudjoshkurta.hopwise.designsystem.component.SectionHeader
-import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
-import com.klaudjoshkurta.hopwise.designsystem.component.TextEmphasis
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.AppDivider
+import com.klaudjoshkurta.hopwise.ui.common.components.AppText
+import com.klaudjoshkurta.hopwise.ui.common.components.ArrivalRow
+import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.SectionHeader
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
+import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
 import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
 import com.klaudjoshkurta.hopwise.ui.common.arrivalContentDescription
 import com.klaudjoshkurta.hopwise.ui.common.errorMessage
@@ -70,7 +69,7 @@ fun StopArrivals(
                             EmptyState(
                                 title = stringResource(R.string.arrivals_empty_title),
                                 message = stringResource(R.string.arrivals_empty_body),
-                                icon = HopwiseIcons.Lines,
+                                icon = R.drawable.ic_bus,
                             )
                         }
                     }

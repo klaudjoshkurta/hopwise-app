@@ -15,13 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppButton
-import com.klaudjoshkurta.hopwise.designsystem.component.AppOutlinedButton
-import com.klaudjoshkurta.hopwise.designsystem.component.EmptyState
-import com.klaudjoshkurta.hopwise.designsystem.component.ErrorState
-import com.klaudjoshkurta.hopwise.designsystem.component.OfflineBanner
-import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.AppButton
+import com.klaudjoshkurta.hopwise.ui.common.components.AppOutlinedButton
+import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.OfflineBanner
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
@@ -77,7 +76,7 @@ private fun LazyListScope.favoritesSection(
             EmptyState(
                 title = stringResource(R.string.home_favorites_empty_title),
                 message = stringResource(R.string.home_favorites_empty_body),
-                icon = HopwiseIcons.HeartOutline,
+                icon = R.drawable.ic_favorite_outline,
             )
         }
         is FavoritesState.Content -> {
@@ -114,8 +113,8 @@ private fun LazyListScope.nearbySection(
             EmptyState(
                 title = stringResource(R.string.nearby_use_location),
                 message = stringResource(R.string.nearby_explanation),
-                icon = HopwiseIcons.Location,
-                action = { AppButton(stringResource(R.string.nearby_use_location), onUseLocation, icon = HopwiseIcons.Location) },
+                icon = R.drawable.ic_location,
+                action = { AppButton(stringResource(R.string.nearby_use_location), onUseLocation, icon = R.drawable.ic_location) },
             )
         }
         NearbyState.Loading -> item { SkeletonList(stringResource(R.string.loading), rows = 3) }
@@ -125,7 +124,7 @@ private fun LazyListScope.nearbySection(
                 message = stringResource(
                     if (state.permanently) R.string.nearby_permanently_denied_body else R.string.nearby_denied_body,
                 ),
-                icon = HopwiseIcons.Location,
+                icon = R.drawable.ic_location,
                 action = {
                     if (state.permanently) AppOutlinedButton(stringResource(R.string.nearby_open_settings), onOpenAppSettings)
                     else AppOutlinedButton(stringResource(R.string.nearby_use_location), onUseLocation)
@@ -140,7 +139,7 @@ private fun LazyListScope.nearbySection(
                 onRetry = onUseLocation,
             )
         }
-        NearbyState.Empty -> item { EmptyState(title = stringResource(R.string.nearby_empty), icon = HopwiseIcons.Location) }
+        NearbyState.Empty -> item { EmptyState(title = stringResource(R.string.nearby_empty), icon = R.drawable.ic_location) }
         is NearbyState.Content -> {
             if (state.isFromCache) item { OfflineBanner(stringResource(R.string.nearby_cached)) }
             itemsIndexed(state.stops, key = { _, it -> "nearby-${it.stop.code}" }) { index, nearby ->

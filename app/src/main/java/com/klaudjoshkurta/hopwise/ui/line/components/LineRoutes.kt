@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.klaudjoshkurta.hopwise.designsystem.component.AppChoiceChip
+import com.klaudjoshkurta.hopwise.ui.common.components.AppChoiceChip
 import com.klaudjoshkurta.hopwise.domain.model.Route
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
 

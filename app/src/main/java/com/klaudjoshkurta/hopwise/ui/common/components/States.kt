@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.designsystem.component
+package com.klaudjoshkurta.hopwise.ui.common.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.RepeatMode
@@ -39,8 +39,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import kotlinx.coroutines.delay
+import com.klaudjoshkurta.hopwise.R
 
 @Composable
 fun EmptyState(
@@ -77,9 +77,9 @@ fun ErrorState(
     EmptyState(
         title = title,
         message = message,
-        icon = HopwiseIcons.Error,
+        icon = R.drawable.ic_error,
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        action = { AppButton(text = retryLabel, onClick = onRetry, icon = HopwiseIcons.Refresh) },
+        action = { AppButton(text = retryLabel, onClick = onRetry, icon = R.drawable.ic_refresh) },
     )
 }
 
@@ -94,7 +94,7 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier) {
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Icon(painterResource(HopwiseIcons.Offline), contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.ic_cloud_off), contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(text, style = MaterialTheme.typography.labelLarge)
         }

@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.navigation
+package com.klaudjoshkurta.hopwise.ui.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,9 +10,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
-/** Decides where the app opens: onboarding until a profile exists, then Home. */
+/**
+ * App-level state for [HopwiseApp]: decides where the app opens, onboarding until a profile
+ * exists, then Home.
+ */
 @HiltViewModel
-class StartViewModel @Inject constructor(
+class HopwiseViewModel @Inject constructor(
     observeProfile: ObserveProfileUseCase,
 ) : ViewModel() {
     /** Null until the stored profile has been read. */

@@ -12,15 +12,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
-import com.klaudjoshkurta.hopwise.designsystem.component.AppText
-import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
-import com.klaudjoshkurta.hopwise.designsystem.component.EmptyState
-import com.klaudjoshkurta.hopwise.designsystem.component.ErrorState
-import com.klaudjoshkurta.hopwise.designsystem.component.SectionHeader
-import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
-import com.klaudjoshkurta.hopwise.designsystem.component.TextEmphasis
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
+import com.klaudjoshkurta.hopwise.ui.common.components.AppText
+import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
+import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.SectionHeader
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
+import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
 import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
 import com.klaudjoshkurta.hopwise.ui.common.errorMessage
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
@@ -70,7 +69,7 @@ fun LineScreen(
                         )
                     }
                     if (current.routes.isEmpty()) {
-                        EmptyState(stringResource(R.string.line_routes_empty), icon = HopwiseIcons.Lines)
+                        EmptyState(stringResource(R.string.line_routes_empty), icon = R.drawable.ic_bus)
                     } else {
                         SectionHeader(stringResource(R.string.line_directions))
                         LineRoutes(

@@ -50,7 +50,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.location.LocationPermissionStatus
@@ -235,7 +234,7 @@ fun HomeScreen(
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Icon(
-                    painter = painterResource(HopwiseIcons.Search),
+                    painter = painterResource(R.drawable.ic_search),
                     contentDescription = stringResource(R.string.nav_search),
                 )
             }
@@ -257,7 +256,7 @@ fun HomeScreen(
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
-                    painter = painterResource(HopwiseIcons.LocateFixed),
+                    painter = painterResource(R.drawable.ic_locate_fixed),
                     contentDescription = stringResource(R.string.nearby_use_location),
                 )
             }

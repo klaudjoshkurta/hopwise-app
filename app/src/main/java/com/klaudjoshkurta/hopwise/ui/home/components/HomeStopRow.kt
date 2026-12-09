@@ -38,7 +38,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.ui.common.arrivalContentDescription
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
@@ -81,7 +80,7 @@ fun HomeStopRow(
         ) {
             Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
                 Icon(
-                    painter = painterResource(HopwiseIcons.Lines),
+                    painter = painterResource(R.drawable.ic_bus),
                     contentDescription = null,
                     tint = muted,
                     modifier = Modifier.size(22.dp),
@@ -112,7 +111,7 @@ fun HomeStopRow(
                 }
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
-                        painter = painterResource(if (isFavorite) HopwiseIcons.Heart else HopwiseIcons.HeartOutline),
+                        painter = painterResource(if (isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_outline),
                         contentDescription = stringResource(
                             if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
                         ),
@@ -122,7 +121,7 @@ fun HomeStopRow(
                 if (onDirections != null) {
                     IconButton(onClick = onDirections) {
                         Icon(
-                            painter = painterResource(HopwiseIcons.Directions),
+                            painter = painterResource(R.drawable.ic_directions),
                             contentDescription = stringResource(R.string.stop_directions),
                             tint = accent,
                         )

@@ -12,11 +12,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppRadioRow
-import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
-import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
-import com.klaudjoshkurta.hopwise.designsystem.component.SectionHeader
-import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
+import com.klaudjoshkurta.hopwise.ui.common.components.AppRadioRow
+import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
+import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
+import com.klaudjoshkurta.hopwise.ui.common.components.SectionHeader
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 

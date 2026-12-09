@@ -1,0 +1,51 @@
+package com.klaudjoshkurta.hopwise.ui.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.rememberNavBackStack
+import com.klaudjoshkurta.hopwise.ui.navigation.HomeRoute
+import com.klaudjoshkurta.hopwise.ui.navigation.HopwiseNavigation
+import com.klaudjoshkurta.hopwise.ui.navigation.OnboardingRoute
+import com.klaudjoshkurta.hopwise.ui.navigation.StopRoute
+
+/**
+ * The app's root: picks the first screen (onboarding until a profile exists, then the Home map),
+ * owns the back stack, and hands it to [HopwiseNavigation].
+ *
+ * [pendingStopCode] is a stop the widget asked to open (`hopwise://stop/{code}`); it is pushed on
+ * top of the back stack, so back returns to where the user was, then [onPendingStopHandled] is
+ * called so it is opened only once.
+ */
+@Composable
+fun HopwiseApp(
+    pendingStopCode: String?,
+    onPendingStopHandled: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: HopwiseViewModel = hiltViewModel(),
+) {
+    val hasProfile by viewModel.hasProfile.collectAsStateWithLifecycle()
+    // Blank for the moment it takes to read the profile, so Home never flashes before onboarding.
+    val profileExists = hasProfile ?: run {
+        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
+        return
+    }
+    // Created once with the right first screen, then saved across rotation and process death.
+    val backStack = rememberNavBackStack(if (profileExists) HomeRoute else OnboardingRoute)
+
+    LaunchedEffect(pendingStopCode) {
+        val stopCode = pendingStopCode ?: return@LaunchedEffect
+        // A stop link means nothing before onboarding is finished: drop it.
+        if (backStack.lastOrNull() != OnboardingRoute) backStack.add(StopRoute(stopCode))
+        onPendingStopHandled()
+    }
+
+    HopwiseNavigation(backStack = backStack, modifier = modifier)
+}

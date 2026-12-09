@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.ui.search.components.SearchResults
 
 /**
@@ -75,13 +74,13 @@ fun SearchScreen(
                 placeholder = { Text(stringResource(R.string.search_hint)) },
                 leadingIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(HopwiseIcons.ArrowLeft), contentDescription = stringResource(R.string.cd_back))
+                        Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 trailingIcon = {
                     if (textFieldState.text.isNotEmpty()) {
                         IconButton(onClick = { textFieldState.clearText() }) {
-                            Icon(painterResource(HopwiseIcons.X), contentDescription = stringResource(R.string.search_clear))
+                            Icon(painterResource(R.drawable.ic_x), contentDescription = stringResource(R.string.search_clear))
                         }
                     }
                 },

@@ -23,7 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 
 /** Which palette colour a menu icon sits on. */
@@ -74,7 +74,7 @@ fun MenuItem(
         }
         Spacer(Modifier.width(8.dp))
         Icon(
-            painter = painterResource(HopwiseIcons.ChevronRight),
+            painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(20.dp),

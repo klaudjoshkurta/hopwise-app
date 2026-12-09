@@ -9,10 +9,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppText
-import com.klaudjoshkurta.hopwise.designsystem.component.OfflineBanner
-import com.klaudjoshkurta.hopwise.designsystem.component.TextEmphasis
-import com.klaudjoshkurta.hopwise.designsystem.component.WithCurrentTime
+import com.klaudjoshkurta.hopwise.ui.common.components.AppText
+import com.klaudjoshkurta.hopwise.ui.common.components.OfflineBanner
+import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
+import com.klaudjoshkurta.hopwise.ui.common.components.WithCurrentTime
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 

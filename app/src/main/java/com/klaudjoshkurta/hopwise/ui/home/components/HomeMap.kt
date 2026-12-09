@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.ui.theme.MapStopLabel
 import kotlinx.coroutines.launch
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
@@ -207,7 +208,7 @@ fun HomeMap(
             textField = feature["name"].asString().cast(),
             textFont = const(listOf(BOLD_FONT)),
             textSize = const(11.sp),
-            textColor = const(Color(0xFF1F1F1F)),
+            textColor = const(MapStopLabel),
             textHaloColor = const(Color.White),
             textHaloWidth = const(2.dp),
             textHaloBlur = const(0.5.dp),
