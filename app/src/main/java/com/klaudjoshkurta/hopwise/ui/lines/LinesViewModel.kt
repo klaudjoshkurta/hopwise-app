@@ -2,8 +2,6 @@ package com.klaudjoshkurta.hopwise.ui.lines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.klaudjoshkurta.hopwise.domain.model.DataError
-import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.usecase.GetLinesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshLinesUseCase
 import com.klaudjoshkurta.hopwise.ui.common.RefreshStatus
@@ -18,13 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed interface LinesUiState {
-    data object Loading : LinesUiState
-    data class Error(val error: DataError) : LinesUiState
-    data object Empty : LinesUiState
-    data class Content(val lines: List<Line>, val lastUpdatedMillis: Long?, val isOffline: Boolean) : LinesUiState
-}
-
+/** All OASA lines: read from the cache, refreshed when the screen opens and again on retry. */
 @HiltViewModel
 class LinesViewModel @Inject constructor(
     getLines: GetLinesUseCase,

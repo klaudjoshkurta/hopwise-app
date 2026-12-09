@@ -27,8 +27,12 @@ data class NearbyStop(
     val distanceMeters: Int,
 )
 
-/** The result of a nearby-stops lookup; [isFromCache] is true when the network was unreachable. */
+/**
+ * The result of a nearby-stops lookup; [isFromCache] is true when the network was unreachable.
+ * [origin] is the user's location the lookup was made from.
+ */
 data class NearbyStops(
     val stops: List<NearbyStop>,
     val isFromCache: Boolean,
+    val origin: GeoPoint? = null,
 )

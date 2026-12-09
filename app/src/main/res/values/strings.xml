@@ -3,6 +3,21 @@
     <string name="loading">Loading…</string>
     <string name="retry">Try again</string>
     <string name="cd_back">Back</string>
+    <string name="cd_menu">Menu</string>
+
+    <!-- Onboarding and profile -->
+    <string name="onboarding_intro_title">Welcome to Hopwise</string>
+    <string name="onboarding_intro_body">Live bus arrivals for Athens, the stops around you on a map, and your favorite stops one tap away.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="profile_create_title">Create your profile</string>
+    <string name="profile_create_body">Just a name and an avatar. Your profile stays on this phone.</string>
+    <string name="profile_name_label">Your name</string>
+    <string name="profile_avatar_label">Pick an avatar</string>
+    <string name="cd_avatar">Avatar %1$d</string>
+    <string name="profile_done">Done</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_edit">Edit profile</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -44,13 +59,17 @@
     <string name="unknown_line">Unknown line</string>
 
     <!-- Home -->
+    <string name="map_bus_stops">Map of bus stops</string>
+    <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
     <string name="home_favorites">Favorite stops</string>
     <string name="home_favorites_empty_title">No favorite stops yet</string>
-    <string name="home_favorites_empty_body">Open a stop and tap the star to see its next buses here.</string>
+    <string name="home_favorites_empty_body">Tap the heart on a stop to see its next buses here.</string>
     <string name="home_nearby">Nearby stops</string>
+    <string name="tab_nearby">Nearby</string>
+    <string name="tab_favorites">Favorites</string>
     <string name="home_no_arrivals_short">No buses expected</string>
     <string name="nearby_use_location">Use my location</string>
-    <string name="nearby_explanation">See the stops around you. Hopwise only uses your approximate location, and only when you ask.</string>
+    <string name="nearby_explanation">See the stops around you. Hopwise only uses your location while the app is open, and only when you ask.</string>
     <string name="nearby_denied_title">Location permission denied</string>
     <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow approximate location.</string>
     <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
@@ -63,6 +82,9 @@
 
     <!-- Search -->
     <string name="search_placeholder">Stop or line, e.g. Σύνταγμα or 040</string>
+    <string name="search_hint">Search stops and lines</string>
+    <string name="search_recent">Recent</string>
+    <string name="search_recent_clear">Clear</string>
     <string name="search_clear">Clear search</string>
     <string name="search_idle_title">Search stops and lines</string>
     <string name="search_idle_body">Type in Greek or Latin letters, with or without accents. All lines and the stops you\'ve seen before work offline.</string>
@@ -76,9 +98,14 @@
     <string name="stop_code">Stop code %1$s</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
+    <string name="stop_directions">Walking directions</string>
 
     <!-- Lines -->
     <string name="lines_empty">No lines available yet</string>
+    <plurals name="lines_count">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
     <string name="line_title">Line %1$s</string>
     <string name="line_directions">Direction</string>
     <string name="line_routes_empty">No directions found for this line</string>
@@ -98,10 +125,27 @@
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
-    <string name="settings_about">About</string>
     <string name="about_body">Hopwise shows live bus and trolley arrivals at Athens stops.</string>
-    <string name="about_data_source">Data source: OASA Telematics (unofficial), data provided as-is.</string>
+    <string name="about_data_source">OASA Telematics (unofficial). Data is provided as-is.</string>
     <string name="about_version">Version %1$s</string>
+    <string name="nav_about">About</string>
+    <string name="menu_lines_subtitle">Every bus and trolley line in Athens</string>
+    <string name="menu_settings_subtitle">Language and appearance</string>
+    <string name="menu_about_subtitle">Version, data sources and credits</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_credit_data">Live arrivals</string>
+    <string name="about_credit_map">Map</string>
+    <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © OpenStreetMap contributors.</string>
+    <string name="about_credit_avatars">Avatars</string>
+    <string name="about_credit_avatars_detail">Lorelei by Lisa Wischofsky, via DiceBear. CC0 1.0.</string>
+    <string name="about_credit_icons">Icons</string>
+    <string name="about_credit_icons_detail">Lucide. ISC License.</string>
+    <string name="about_credit_font">Font</string>
+    <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">Auto (match system)</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 
     <!-- Widget -->
     <string name="widget_description">Next arrivals at your first favorite stop</string>

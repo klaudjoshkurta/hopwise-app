@@ -13,7 +13,7 @@ import com.klaudjoshkurta.hopwise.data.remote.dto.RouteDto
 import com.klaudjoshkurta.hopwise.data.remote.dto.RouteForStopDto
 import com.klaudjoshkurta.hopwise.data.remote.dto.RouteStopDto
 import com.klaudjoshkurta.hopwise.data.remote.dto.StopNameDto
-import com.klaudjoshkurta.hopwise.domain.search.SearchNormalizer
+import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
 
 /*
  * DTO → entity mappers. They are the defensive-parsing layer: every function returns null for an

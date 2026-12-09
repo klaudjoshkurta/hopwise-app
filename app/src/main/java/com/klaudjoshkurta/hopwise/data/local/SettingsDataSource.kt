@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
+import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
+import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -25,7 +27,50 @@ class SettingsDataSource @Inject constructor(
         dataStore.edit { it[LANGUAGE] = language.name }
     }
 
+    val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
+        prefs[THEME_MODE]?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } } ?: ThemeMode.SYSTEM
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
+    val profile: Flow<UserProfile?> = dataStore.data.map { prefs ->
+        val name = prefs[PROFILE_NAME] ?: return@map null
+        val avatar = prefs[PROFILE_AVATAR] ?: return@map null
+        UserProfile(name = name, avatarId = avatar)
+    }
+
+    suspend fun saveProfile(profile: UserProfile) {
+        dataStore.edit {
+            it[PROFILE_NAME] = profile.name
+            it[PROFILE_AVATAR] = profile.avatarId
+        }
+    }
+
+    /** Stop codes opened from search, newest first. */
+    val recentStopCodes: Flow<List<String>> = dataStore.data.map { prefs ->
+        prefs[RECENT_STOPS]?.split(RECENT_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty()
+    }
+
+    /** Moves [stopCode] to the front of the recents, keeping at most [limit]. */
+    suspend fun addRecentStop(stopCode: String, limit: Int) {
+        dataStore.edit { prefs ->
+            val current = prefs[RECENT_STOPS]?.split(RECENT_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty()
+            prefs[RECENT_STOPS] = (listOf(stopCode) + (current - stopCode)).take(limit).joinToString(RECENT_SEPARATOR)
+        }
+    }
+
+    suspend fun clearRecentStops() {
+        dataStore.edit { it.remove(RECENT_STOPS) }
+    }
+
     private companion object {
         val LANGUAGE = stringPreferencesKey("language")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val PROFILE_NAME = stringPreferencesKey("profile_name")
+        val PROFILE_AVATAR = stringPreferencesKey("profile_avatar")
+        val RECENT_STOPS = stringPreferencesKey("recent_stops")
+        const val RECENT_SEPARATOR = ","
     }
 }

@@ -5,7 +5,7 @@ import com.klaudjoshkurta.hopwise.domain.model.LineIdComparator
 import com.klaudjoshkurta.hopwise.domain.model.SearchResults
 import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
-import com.klaudjoshkurta.hopwise.domain.search.SearchNormalizer
+import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf

@@ -2,6 +2,21 @@
     <string name="loading">Φόρτωση…</string>
     <string name="retry">Δοκιμάστε ξανά</string>
     <string name="cd_back">Πίσω</string>
+    <string name="cd_menu">Μενού</string>
+
+    <!-- Onboarding and profile -->
+    <string name="onboarding_intro_title">Καλώς ήρθατε στο Hopwise</string>
+    <string name="onboarding_intro_body">Ζωντανές αφίξεις λεωφορείων στην Αθήνα, οι στάσεις γύρω σας στον χάρτη και οι αγαπημένες σας στάσεις με ένα πάτημα.</string>
+    <string name="onboarding_get_started">Ας ξεκινήσουμε</string>
+    <string name="onboarding_step">Βήμα %1$d από %2$d</string>
+    <string name="profile_create_title">Δημιουργήστε το προφίλ σας</string>
+    <string name="profile_create_body">Μόνο ένα όνομα και ένα avatar. Το προφίλ σας μένει σε αυτό το κινητό.</string>
+    <string name="profile_name_label">Το όνομά σας</string>
+    <string name="profile_avatar_label">Διαλέξτε avatar</string>
+    <string name="cd_avatar">Avatar %1$d</string>
+    <string name="profile_done">Τέλος</string>
+    <string name="profile_save">Αποθήκευση</string>
+    <string name="profile_edit">Επεξεργασία προφίλ</string>
 
     <string name="nav_home">Αρχική</string>
     <string name="nav_search">Αναζήτηση</string>
@@ -39,13 +54,16 @@
     <string name="arrivals_empty_body">Δεν αναμένεται λεωφορείο ή τρόλεϊ σε αυτή τη στάση αυτή τη στιγμή.</string>
     <string name="unknown_line">Άγνωστη γραμμή</string>
 
+    <string name="map_bus_stops">Χάρτης στάσεων</string>
     <string name="home_favorites">Αγαπημένες στάσεις</string>
     <string name="home_favorites_empty_title">Δεν έχετε αγαπημένες στάσεις</string>
-    <string name="home_favorites_empty_body">Ανοίξτε μια στάση και πατήστε το αστέρι για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
+    <string name="home_favorites_empty_body">Πατήστε την καρδιά σε μια στάση για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
     <string name="home_nearby">Κοντινές στάσεις</string>
+    <string name="tab_nearby">Κοντινά</string>
+    <string name="tab_favorites">Αγαπημένα</string>
     <string name="home_no_arrivals_short">Δεν αναμένονται λεωφορεία</string>
     <string name="nearby_use_location">Χρήση της τοποθεσίας μου</string>
-    <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί μόνο την κατά προσέγγιση τοποθεσία σας και μόνο όταν το ζητήσετε.</string>
+    <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί την τοποθεσία σας μόνο όσο η εφαρμογή είναι ανοιχτή και μόνο όταν το ζητήσετε.</string>
     <string name="nearby_denied_title">Η άδεια τοποθεσίας απορρίφθηκε</string>
     <string name="nearby_denied_body">Κανένα πρόβλημα: μπορείτε ακόμα να αναζητάτε στάσεις. Για κοντινές στάσεις, επιτρέψτε την κατά προσέγγιση τοποθεσία.</string>
     <string name="nearby_permanently_denied_body">Η πρόσβαση στην τοποθεσία είναι απενεργοποιημένη για το Hopwise. Μπορείτε να την ενεργοποιήσετε από τις ρυθμίσεις της εφαρμογής.</string>
@@ -57,6 +75,9 @@
     <string name="distance_kilometers">%1$s χλμ.</string>
 
     <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα ή 040</string>
+    <string name="search_hint">Αναζήτηση στάσεων και γραμμών</string>
+    <string name="search_recent">Πρόσφατα</string>
+    <string name="search_recent_clear">Διαγραφή</string>
     <string name="search_clear">Καθαρισμός αναζήτησης</string>
     <string name="search_idle_title">Αναζήτηση στάσεων και γραμμών</string>
     <string name="search_idle_body">Γράψτε με ελληνικούς ή λατινικούς χαρακτήρες, με ή χωρίς τόνους. Όλες οι γραμμές και οι στάσεις που έχετε δει λειτουργούν και χωρίς σύνδεση.</string>
@@ -69,8 +90,13 @@
     <string name="stop_code">Κωδικός στάσης %1$s</string>
     <string name="favorite_add">Προσθήκη στα αγαπημένα</string>
     <string name="favorite_remove">Αφαίρεση από τα αγαπημένα</string>
+    <string name="stop_directions">Οδηγίες πεζή</string>
 
     <string name="lines_empty">Δεν υπάρχουν διαθέσιμες γραμμές ακόμα</string>
+    <plurals name="lines_count">
+        <item quantity="one">%d γραμμή</item>
+        <item quantity="other">%d γραμμές</item>
+    </plurals>
     <string name="line_title">Γραμμή %1$s</string>
     <string name="line_directions">Κατεύθυνση</string>
     <string name="line_routes_empty">Δεν βρέθηκαν κατευθύνσεις για αυτή τη γραμμή</string>
@@ -86,10 +112,27 @@
 
     <string name="settings_language">Γλώσσα</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
-    <string name="settings_about">Σχετικά</string>
     <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
-    <string name="about_data_source">Πηγή δεδομένων: OASA Telematics (ανεπίσημο), τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_data_source">OASA Telematics (ανεπίσημο). Τα δεδομένα παρέχονται ως έχουν.</string>
     <string name="about_version">Έκδοση %1$s</string>
+    <string name="nav_about">Σχετικά</string>
+    <string name="menu_lines_subtitle">Όλες οι γραμμές λεωφορείων και τρόλεϊ της Αθήνας</string>
+    <string name="menu_settings_subtitle">Γλώσσα και εμφάνιση</string>
+    <string name="menu_about_subtitle">Έκδοση, πηγές δεδομένων και ευχαριστίες</string>
+    <string name="about_credits">Ευχαριστίες</string>
+    <string name="about_credit_data">Αφίξεις σε πραγματικό χρόνο</string>
+    <string name="about_credit_map">Χάρτης</string>
+    <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © συντελεστές του OpenStreetMap.</string>
+    <string name="about_credit_avatars">Άβαταρ</string>
+    <string name="about_credit_avatars_detail">Lorelei της Lisa Wischofsky, μέσω DiceBear. CC0 1.0.</string>
+    <string name="about_credit_icons">Εικονίδια</string>
+    <string name="about_credit_icons_detail">Lucide. Άδεια ISC.</string>
+    <string name="about_credit_font">Γραμματοσειρά</string>
+    <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
+    <string name="settings_appearance">Εμφάνιση</string>
+    <string name="theme_system">Αυτόματα (όπως το σύστημα)</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
 
     <string name="widget_description">Επόμενες αφίξεις στην πρώτη αγαπημένη σας στάση</string>
     <string name="widget_empty_title">Προσθέστε μια αγαπημένη στάση</string>
