@@ -34,7 +34,9 @@ fun OnboardingProfileStep(
     name: String,
     onNameChange: (String) -> Unit,
     avatarId: String,
+    avatarChoices: List<String>,
     onAvatarSelected: (String) -> Unit,
+    onShuffleAvatars: () -> Unit,
     canFinish: Boolean,
     onBack: () -> Unit,
     onFinish: () -> Unit,
@@ -74,7 +76,9 @@ fun OnboardingProfileStep(
                 name = name,
                 onNameChange = onNameChange,
                 avatarId = avatarId,
+                avatarChoices = avatarChoices,
                 onAvatarSelected = onAvatarSelected,
+                onShuffleAvatars = onShuffleAvatars,
             )
             Spacer(Modifier.height(24.dp))
         }

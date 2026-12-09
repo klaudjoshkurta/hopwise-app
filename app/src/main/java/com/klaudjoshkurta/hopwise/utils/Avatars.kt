@@ -1,29 +1,33 @@
 package com.klaudjoshkurta.hopwise.utils
 
-import androidx.annotation.DrawableRes
-import com.klaudjoshkurta.hopwise.R
-
-/** One avatar the user can pick. [id] is what the profile stores. */
-data class Avatar(val id: String, @param:DrawableRes val image: Int)
+import android.net.Uri
+import kotlin.random.Random
 
 /**
- * The avatars to pick from: DiceBear's "Lorelei" style by Lisa Wischofsky (CC0 1.0), rendered once
- * from the DiceBear API and bundled, so picking one needs no network and sends nothing anywhere.
+ * Avatars come from DiceBear's "Lorelei" style by Lisa Wischofsky (CC0 1.0). An avatar is just a
+ * seed: the profile stores it, and the same seed always draws the same face. Images are fetched
+ * from the DiceBear API and kept in the image cache, so a seen avatar also shows offline.
+ *
+ * Only the seed is sent, never the user's name. Seeds from older versions of the app ("felix",
+ * "luna", …) are ordinary seeds and still draw the same faces.
  */
-val Avatars: List<Avatar> = listOf(
-    Avatar("felix", R.drawable.avatar_lorelei_felix),
-    Avatar("aneka", R.drawable.avatar_lorelei_aneka),
-    Avatar("milo", R.drawable.avatar_lorelei_milo),
-    Avatar("luna", R.drawable.avatar_lorelei_luna),
-    Avatar("nova", R.drawable.avatar_lorelei_nova),
-    Avatar("leo", R.drawable.avatar_lorelei_leo),
-    Avatar("zoe", R.drawable.avatar_lorelei_zoe),
-    Avatar("max", R.drawable.avatar_lorelei_max),
-    Avatar("iris", R.drawable.avatar_lorelei_iris),
-    Avatar("theo", R.drawable.avatar_lorelei_theo),
-    Avatar("mila", R.drawable.avatar_lorelei_mila),
-    Avatar("kai", R.drawable.avatar_lorelei_kai),
-)
+object Avatars {
 
-/** The avatar for [id], falling back to the first one for an unknown id. */
-fun avatarFor(id: String?): Avatar = Avatars.firstOrNull { it.id == id } ?: Avatars.first()
+    /** How many avatars the picker offers at a time. */
+    const val CHOICES = 12
+
+    private const val SEED_LENGTH = 10
+    private const val SEED_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+
+    /** The PNG for [seed], [sizePx] pixels square. */
+    fun url(seed: String, sizePx: Int = 256): String =
+        "https://api.dicebear.com/9.x/lorelei/png?seed=${Uri.encode(seed)}&size=$sizePx"
+
+    /** A new random seed. */
+    fun randomSeed(): String = buildString(SEED_LENGTH) {
+        repeat(SEED_LENGTH) { append(SEED_ALPHABET[Random.nextInt(SEED_ALPHABET.length)]) }
+    }
+
+    /** [count] new random seeds. */
+    fun randomSeeds(count: Int): List<String> = List(count) { randomSeed() }
+}

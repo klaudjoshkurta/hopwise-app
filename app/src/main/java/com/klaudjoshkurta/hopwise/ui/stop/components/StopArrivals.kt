@@ -3,34 +3,31 @@ package com.klaudjoshkurta.hopwise.ui.stop.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.AppDivider
-import com.klaudjoshkurta.hopwise.ui.common.components.AppText
-import com.klaudjoshkurta.hopwise.ui.common.components.ArrivalRow
+import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
-import com.klaudjoshkurta.hopwise.ui.common.components.SectionHeader
+import com.klaudjoshkurta.hopwise.ui.common.components.OfflineBanner
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
-import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
-import com.klaudjoshkurta.hopwise.ui.common.components.FreshnessIndicator
-import com.klaudjoshkurta.hopwise.utils.arrivalContentDescription
-import com.klaudjoshkurta.hopwise.utils.errorMessage
-import com.klaudjoshkurta.hopwise.utils.minutesText
-import com.klaudjoshkurta.hopwise.utils.preferGreekNames
+import com.klaudjoshkurta.hopwise.ui.common.components.WithCurrentTime
 import com.klaudjoshkurta.hopwise.ui.stop.StopUiState
+import com.klaudjoshkurta.hopwise.utils.agoText
+import com.klaudjoshkurta.hopwise.utils.errorMessage
 
 /**
- * A stop's code, freshness and upcoming arrivals, or its loading and error states. Shared by the
- * full stop screen and the stop sheet on Home; [contentPadding] lets the sheet clear the
- * navigation bar.
+ * A stop's upcoming arrivals as [StopArrivalRow]s with dashed dividers, or its loading, error and
+ * empty states. An offline banner sits on top when the latest refresh had no connection. Shared by
+ * the stop screen and the stop sheet on Home; [contentPadding] lets the list clear the navigation
+ * bar.
  */
 @Composable
 fun StopArrivals(
@@ -40,10 +37,9 @@ fun StopArrivals(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
-    val preferGreek = preferGreekNames()
     Column(modifier.fillMaxSize()) {
         when (state) {
-            is StopUiState.Loading -> SkeletonList(loadingDescription = stringResource(R.string.loading))
+            is StopUiState.Loading -> SkeletonList(stringResource(R.string.loading), rows = 3)
             is StopUiState.Error -> ErrorState(
                 title = stringResource(R.string.error_title),
                 message = errorMessage(state.error),
@@ -51,19 +47,25 @@ fun StopArrivals(
                 onRetry = onRetry,
             )
             is StopUiState.Content -> {
-                FreshnessIndicator(lastUpdatedMillis = state.lastUpdatedMillis, isOffline = state.isOffline)
+                val offlineSince = state.lastUpdatedMillis
+                if (state.isOffline && offlineSince != null) {
+                    WithCurrentTime { now ->
+                        OfflineBanner(stringResource(R.string.offline_updated_ago, agoText(offlineSince, now)))
+                    }
+                } else if (state.isOffline) {
+                    OfflineBanner(stringResource(R.string.offline_no_data))
+                }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-                    item {
-                        AppText(
-                            text = stringResource(R.string.stop_code, state.stopCode),
-                            emphasis = TextEmphasis.Secondary,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                        )
+                    state.refreshError?.let { error ->
+                        item {
+                            Text(
+                                text = errorMessage(error),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                            )
+                        }
                     }
-                    if (state.refreshError != null) {
-                        item { AppText(errorMessage(state.refreshError), Modifier.padding(16.dp), TextEmphasis.Secondary) }
-                    }
-                    item { SectionHeader(stringResource(R.string.arrivals_header)) }
                     if (state.isEmpty) {
                         item {
                             EmptyState(
@@ -73,16 +75,10 @@ fun StopArrivals(
                             )
                         }
                     }
-                    items(state.arrivals) { arrival ->
+                    itemsIndexed(state.arrivals) { index, arrival ->
+                        if (index > 0) DashedDivider(inset = 24.dp)
                         val lineCode = arrival.lineCode
-                        ArrivalRow(
-                            lineId = arrival.lineId,
-                            direction = arrival.localizedRouteName(preferGreek),
-                            minutesText = minutesText(arrival.minutesUntilArrival),
-                            contentDescription = arrivalContentDescription(arrival, preferGreek),
-                            onClick = lineCode?.let { { onOpenLine(it) } },
-                        )
-                        AppDivider()
+                        StopArrivalRow(arrival = arrival, onClick = lineCode?.let { { onOpenLine(it) } })
                     }
                 }
             }

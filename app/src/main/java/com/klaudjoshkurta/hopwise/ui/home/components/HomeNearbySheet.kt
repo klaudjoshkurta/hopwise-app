@@ -1,5 +1,6 @@
 package com.klaudjoshkurta.hopwise.ui.home.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -47,19 +48,21 @@ fun HomeNearbySheet(
     onUseLocation: () -> Unit,
     onOpenAppSettings: () -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxWidth().fillMaxHeight()) {
-        item {
-            HomeSheetTabs(
-                selected = selectedTab,
-                onSelect = onSelectTab,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            )
+    Column(Modifier.fillMaxWidth().fillMaxHeight()) {
+        // Outside the list, so the tabs stay pinned at the top while the stops scroll under them
+        // (which only happens once the sheet is dragged full screen).
+        HomeSheetTabs(
+            selected = selectedTab,
+            onSelect = onSelectTab,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        )
+        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            when (selectedTab) {
+                HomeSheetTab.Nearby -> nearbySection(state, onOpenStop, onToggleFavorite, onDirections, onUseLocation, onOpenAppSettings)
+                HomeSheetTab.Favorites -> favoritesSection(state, onOpenStop, onToggleFavorite, onDirections)
+            }
+            item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
         }
-        when (selectedTab) {
-            HomeSheetTab.Nearby -> nearbySection(state, onOpenStop, onToggleFavorite, onDirections, onUseLocation, onOpenAppSettings)
-            HomeSheetTab.Favorites -> favoritesSection(state, onOpenStop, onToggleFavorite, onDirections)
-        }
-        item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
     }
 }
 

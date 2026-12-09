@@ -1,16 +1,17 @@
 package com.klaudjoshkurta.hopwise.ui.home
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,15 +19,11 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,35 +56,36 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeAvatarButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeNearbySheet
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeSearchButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetHandle
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetTab
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeStopSheet
+import com.klaudjoshkurta.hopwise.utils.openWalkingDirections
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import androidx.core.net.toUri
 
 /** Height of the sheet when collapsed: handle, header and about two stop rows. */
 private val SheetPeekHeight = 240.dp
 
 /** A bit taller while a stop's arrivals are shown, so a few of them fit without dragging. */
-private val DetailSheetPeekHeight = 340.dp
+private val DetailSheetPeekHeight = 400.dp
 
-private val MapButtonSize = 40.dp
-
-/** Gap between the stacked map buttons. */
+/** Gap between the search and avatar buttons. */
 private val MapButtonSpacing = 12.dp
 
-/** Distance of the map buttons from the screen edge and from the sheet's top. */
+/** Distance of the map buttons from the screen edges and from the sheet's top. */
 private val MapButtonMargin = 16.dp
 
 /**
  * The start screen: the map edge to edge, with a permanent sheet that can be dragged up but not
  * hidden. The sheet lists nearby or favourite stops; tapping a pin or a stop shows that stop's
- * arrivals in its place. Search and "my location" buttons ride just above the sheet, and the
- * avatar in the top corner opens the menu.
+ * arrivals in its place. Search and the avatar (which opens the menu) sit in the top corner, and a
+ * "back to my location" pill rides just above the sheet once the user pans away from their pin.
  *
- * Location permission is never asked on open: only when the user taps "Use my location" (or the
- * locate button). If it was granted earlier, nearby stops load straight away.
+ * Location permission is never asked on open: only when the user taps "Use my location". If it was
+ * granted earlier, nearby stops load straight away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,6 +137,8 @@ fun HomeScreen(
     var selectedTab by rememberSaveable { mutableStateOf(HomeSheetTab.Nearby) }
     // Where to fly the camera when a stop is picked from the list.
     var mapFocus by remember { mutableStateOf<HomeMapFocus?>(null) }
+    // True while the camera has drifted away from the user pin; shows "back to my location".
+    var awayFromUser by remember { mutableStateOf(false) }
 
     val mapDescription = stringResource(R.string.map_bus_stops)
     val sheetState = rememberStandardBottomSheetState(skipHiddenState = true)
@@ -187,7 +186,12 @@ fun HomeScreen(
                 label = "sheetContent",
             ) { stopCode ->
                 if (stopCode != null) {
-                    HomeStopSheet(stopCode = stopCode, onBack = closeStop, onOpenLine = onOpenLine)
+                    HomeStopSheet(
+                        stopCode = stopCode,
+                        onClose = closeStop,
+                        onOpenLine = onOpenLine,
+                        onDirections = { context.openWalkingDirections(it) },
+                    )
                 } else {
                     HomeNearbySheet(
                         state = state,
@@ -216,75 +220,44 @@ fun HomeScreen(
                     openStop(code)
                 },
                 onVisibleBounds = viewModel::onVisibleBounds,
+                onAwayFromUserChange = { awayFromUser = it },
                 // Centre the camera in the part of the map the collapsed sheet leaves visible.
                 viewportInsets = PaddingValues(bottom = targetPeekHeight),
                 modifier = Modifier
                     .fillMaxSize()
                     .semantics { contentDescription = mapDescription },
             )
-            // Search sits directly above the locate button and rides with it.
-            SmallFloatingActionButton(
-                onClick = onOpenSearch,
+            // Centred just above the sheet's top edge, following it as the sheet is dragged. Only
+            // there once the user has panned away from their own pin.
+            AnimatedVisibility(
+                visible = awayFromUser,
+                enter = fadeIn() + scaleIn(initialScale = 0.8f),
+                exit = fadeOut() + scaleOut(targetScale = 0.8f),
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(Alignment.TopCenter)
                     .offset {
                         val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
                             ?: (mapHeightPx - targetPeekHeight.toPx())
                         IntOffset(
-                            x = -MapButtonMargin.roundToPx(),
-                            y = (sheetTop - MapButtonSize.toPx() * 2 - MapButtonMargin.toPx() - MapButtonSpacing.toPx()).roundToInt(),
+                            x = 0,
+                            y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx()).roundToInt(),
                         )
                     },
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search),
-                    contentDescription = stringResource(R.string.nav_search),
-                )
+                HomeRecenterButton(onClick = recenter)
             }
-            // Rides just above the sheet's top edge, following it as the sheet is dragged.
-            SmallFloatingActionButton(
-                onClick = recenter,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset {
-                        val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
-                            ?: (mapHeightPx - targetPeekHeight.toPx())
-                        IntOffset(
-                            x = -MapButtonMargin.roundToPx(),
-                            y = (sheetTop - MapButtonSize.toPx() - MapButtonMargin.toPx()).roundToInt(),
-                        )
-                    },
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                contentColor = MaterialTheme.colorScheme.primary,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_locate_fixed),
-                    contentDescription = stringResource(R.string.nearby_use_location),
-                )
-            }
-            HomeAvatarButton(
-                avatarId = state.avatarId,
-                onClick = onOpenMenu,
+            // Search, then the avatar, in the top corner.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MapButtonSpacing),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
                     .padding(MapButtonMargin),
-            )
+            ) {
+                HomeSearchButton(onClick = onOpenSearch)
+                HomeAvatarButton(avatarId = state.avatarId, onClick = onOpenMenu)
+            }
         }
-    }
-}
-
-/** Opens walking directions to [destination] in a maps app. */
-private fun Context.openWalkingDirections(destination: GeoPoint) {
-    val uri = "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=walking".toUri()
-    try {
-        startActivity(Intent(Intent.ACTION_VIEW, uri))
-    } catch (_: ActivityNotFoundException) {
-        // No browser or maps app to handle it; nothing useful to do.
     }
 }
 

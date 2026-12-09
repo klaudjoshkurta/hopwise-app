@@ -17,7 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileAvatarImage
 
-private val AvatarButtonSize = 44.dp
+/** Outer size of the round buttons over the map (avatar and search), white ring included. */
+val HomeMapButtonSize = 48.dp
+
+/** The white ring around the avatar. */
+private val AvatarRing = 2.dp
 
 /**
  * The user's avatar in a white ring with a soft shadow, floating over the map. Opens the menu
@@ -28,11 +32,11 @@ fun HomeAvatarButton(avatarId: String?, onClick: () -> Unit, modifier: Modifier 
     val description = stringResource(R.string.cd_menu)
     ProfileAvatarImage(
         avatarId = avatarId,
-        size = AvatarButtonSize,
+        size = HomeMapButtonSize - AvatarRing * 2,
         modifier = modifier
             .shadow(4.dp, CircleShape)
             .background(Color.White, CircleShape)
-            .padding(2.dp)
+            .padding(AvatarRing)
             .clip(CircleShape)
             .clickable(onClick = onClick, role = Role.Button)
             .semantics { contentDescription = description },

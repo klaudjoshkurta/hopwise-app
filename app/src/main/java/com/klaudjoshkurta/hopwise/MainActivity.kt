@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContent {
-            // Null until the saved choice is read (a few ms); draw nothing rather than the wrong colours.
+            // Null until the saved choice is read (a few ms); draw nothing rather than the wrong colors.
             val themeMode by remember { observeThemeMode() }.collectAsStateWithLifecycle(initialValue = null)
             val mode = themeMode ?: return@setContent
             val darkTheme = when (mode) {

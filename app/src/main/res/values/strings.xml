@@ -14,6 +14,8 @@
     <string name="profile_create_body">Just a name and an avatar. Your profile stays on this phone.</string>
     <string name="profile_name_label">Your name</string>
     <string name="profile_avatar_label">Pick an avatar</string>
+    <string name="profile_shuffle">Shuffle</string>
+    <string name="profile_shuffle_description">Show other avatars</string>
     <string name="cd_avatar">Avatar %1$d</string>
     <string name="profile_done">Done</string>
     <string name="profile_save">Save</string>
@@ -54,6 +56,7 @@
     <string name="cd_arrival">Line %1$s, %2$s</string>
     <string name="cd_arrival_with_direction">Line %1$s towards %2$s, %3$s</string>
     <string name="arrivals_header">Next arrivals</string>
+    <string name="cd_close">Close</string>
     <string name="arrivals_empty_title">No upcoming buses</string>
     <string name="arrivals_empty_body">No buses or trolleys are expected at this stop right now.</string>
     <string name="unknown_line">Unknown line</string>
@@ -69,6 +72,7 @@
     <string name="tab_favorites">Favorites</string>
     <string name="home_no_arrivals_short">No buses expected</string>
     <string name="nearby_use_location">Use my location</string>
+    <string name="map_recenter">Back to my location</string>
     <string name="nearby_explanation">See the stops around you. Hopwise only uses your location while the app is open, and only when you ask.</string>
     <string name="nearby_denied_title">Location permission denied</string>
     <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow approximate location.</string>
@@ -102,6 +106,7 @@
 
     <!-- Lines -->
     <string name="lines_empty">No lines available yet</string>
+    <string name="lines_filter_hint">Filter by number or name</string>
     <plurals name="lines_count">
         <item quantity="one">%d line</item>
         <item quantity="other">%d lines</item>
@@ -110,6 +115,11 @@
     <string name="line_directions">Direction</string>
     <string name="line_routes_empty">No directions found for this line</string>
     <string name="line_stops_empty">No stops found for this direction</string>
+    <string name="line_switch_direction">Switch direction</string>
+    <plurals name="line_stops_count">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
     <string name="cd_line">Line %1$s, %2$s</string>
 
     <!-- Errors -->
@@ -122,6 +132,7 @@
 
     <!-- Settings -->
     <string name="settings_language">Language</string>
+    <string name="settings_language_description">Also picks whether stop and line names show in Greek or English.</string>
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
@@ -143,6 +154,7 @@
     <string name="about_credit_font">Font</string>
     <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_description">Light, dark, or the same as your phone.</string>
     <string name="theme_system">Auto (match system)</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

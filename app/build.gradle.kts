@@ -89,6 +89,10 @@ dependencies {
     implementation(libs.maplibre.compose)
     runtimeOnly(libs.maplibre.compose.runtime.opengl)
 
+    /** Images (DiceBear avatars) */
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
     /** Background work, widget, location */
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)

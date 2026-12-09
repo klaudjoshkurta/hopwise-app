@@ -15,10 +15,11 @@ import javax.inject.Inject
 
 /**
  * The profile being created (onboarding) or edited. Starts from the saved profile if there is one,
- * otherwise from an empty name and a random avatar.
+ * otherwise from an empty name and a random avatar. Avatars are DiceBear seeds (see [Avatars]).
  *
  * Shared by [ProfileScreen] and onboarding. The form's fields are exposed as Compose state
- * ([name], [avatarId], [canSave]) so typing never goes through a flow, hence no UI state class.
+ * ([name], [avatarId], [avatarChoices], [canSave]) so typing never goes through a flow, hence no UI
+ * state class.
  */
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -28,7 +29,11 @@ class ProfileViewModel @Inject constructor(
 
     var name by mutableStateOf("")
         private set
-    var avatarId by mutableStateOf(Avatars.random().id)
+    var avatarId by mutableStateOf(Avatars.randomSeed())
+        private set
+
+    /** The avatars on offer: the chosen one first, then fresh random ones. See [onShuffleAvatars]. */
+    var avatarChoices by mutableStateOf(listOf(avatarId) + Avatars.randomSeeds(Avatars.CHOICES - 1))
         private set
     var isSaving by mutableStateOf(false)
         private set
@@ -44,6 +49,7 @@ class ProfileViewModel @Inject constructor(
             if (!edited) {
                 name = saved.name
                 avatarId = saved.avatarId
+                avatarChoices = listOf(saved.avatarId) + avatarChoices.drop(1)
             }
         }
     }
@@ -56,6 +62,11 @@ class ProfileViewModel @Inject constructor(
     fun onAvatarSelected(id: String) {
         edited = true
         avatarId = id
+    }
+
+    /** Swaps every avatar on offer for new random ones, keeping the selected avatar first. */
+    fun onShuffleAvatars() {
+        avatarChoices = listOf(avatarId) + Avatars.randomSeeds(Avatars.CHOICES - 1)
     }
 
     fun save(onSaved: () -> Unit) {

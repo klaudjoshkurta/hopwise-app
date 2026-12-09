@@ -41,7 +41,7 @@ fun HomeSheetTabs(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(52.dp)
             .clip(trackShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(4.dp)
@@ -69,7 +69,7 @@ fun HomeSheetTabs(
             ) {
                 Text(
                     text = stringResource(tab.label),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleSmall,
                     color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

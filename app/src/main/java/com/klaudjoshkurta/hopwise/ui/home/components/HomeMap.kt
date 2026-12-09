@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.Color
 import org.maplibre.compose.overlay.DisappearingCompassButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
@@ -34,6 +36,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.pow
 import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
@@ -96,6 +100,12 @@ private const val ATHENS_LONGITUDE = 23.7275
 /** Zoom used when flying to a single stop. */
 private const val FOCUS_ZOOM = 16.5
 
+/**
+ * How far (in metres, at zoom 16) the camera may drift from the user before the "back to my
+ * location" button shows. Doubles with every zoom level out, so it is about the same on screen.
+ */
+private const val AWAY_METERS_AT_ZOOM_16 = 120.0
+
 /** A request to fly the camera to [point]. A new [id] repeats the flight to the same place. */
 data class HomeMapFocus(val point: GeoPoint, val id: Long)
 
@@ -112,6 +122,7 @@ fun HomeMap(
     focus: HomeMapFocus?,
     onOpenStop: (stopCode: String) -> Unit,
     onVisibleBounds: (MapBounds) -> Unit,
+    onAwayFromUserChange: (away: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -276,6 +287,15 @@ fun HomeMap(
         }
     }
 
+    // Tell Home whether the user pin has drifted away from the middle of the map.
+    val awayCallback by rememberUpdatedState(onAwayFromUserChange)
+    LaunchedEffect(mapState, userLocation) {
+        val user = userLocation ?: return@LaunchedEffect awayCallback(false)
+        snapshotFlow { mapState.cameraPosition.isAwayFrom(user) }
+            .distinctUntilChanged()
+            .collect { awayCallback(it) }
+    }
+
     // A stop picked from the nearby list: fly to its pin.
     LaunchedEffect(focus) {
         val point = focus?.point ?: return@LaunchedEffect
@@ -352,3 +372,10 @@ private fun VisibleBounds.toMapBounds(): MapBounds = MapBounds(
     north = north,
     east = east,
 )
+
+/** True once the camera's centre is far enough from [point] that the user pin looks left behind. */
+private fun CameraPosition.isAwayFrom(point: GeoPoint): Boolean {
+    val centerPoint = GeoPoint(latitude = center.latitude, longitude = center.longitude)
+    val threshold = AWAY_METERS_AT_ZOOM_16 * 2.0.pow(16 - zoom)
+    return centerPoint.distanceTo(point) > threshold
+}

@@ -14,6 +14,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -21,6 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
@@ -29,11 +33,12 @@ import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.common.components.FreshnessIndicator
 import com.klaudjoshkurta.hopwise.utils.errorMessage
+import com.klaudjoshkurta.hopwise.ui.lines.components.LinesFilterField
 import com.klaudjoshkurta.hopwise.ui.lines.components.LinesList
 
 /**
- * Every OASA line, grouped under sticky headers (see [LinesList]). The large title, with the line
- * count underneath, shrinks into the bar as you scroll.
+ * Every OASA line: a large title with the line count that shrinks into the bar as you scroll, a
+ * filter field, then the grouped list with its jump-to-group chips (see [LinesList]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,6 +49,7 @@ fun LinesScreen(
     viewModel: LinesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     // The bar stays the same white whether or not the list is scrolled under it.
     val white = TopAppBarDefaults.largeTopAppBarColors(
@@ -95,7 +101,12 @@ fun LinesScreen(
                 LinesUiState.Empty -> EmptyState(stringResource(R.string.lines_empty), icon = R.drawable.ic_bus)
                 is LinesUiState.Content -> {
                     FreshnessIndicator(current.lastUpdatedMillis, current.isOffline)
-                    LinesList(current.lines, onOpenLine)
+                    LinesFilterField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                    LinesList(lines = current.lines, query = query, onOpenLine = onOpenLine)
                 }
             }
         }

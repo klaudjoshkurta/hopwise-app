@@ -1,43 +1,38 @@
 package com.klaudjoshkurta.hopwise.ui.home.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.AppIconButton
-import com.klaudjoshkurta.hopwise.ui.common.components.FavoriteToggle
-import com.klaudjoshkurta.hopwise.utils.preferGreekNames
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.ui.stop.StopUiState
 import com.klaudjoshkurta.hopwise.ui.stop.StopViewModel
 import com.klaudjoshkurta.hopwise.ui.stop.components.StopArrivals
+import com.klaudjoshkurta.hopwise.ui.stop.components.StopHeader
+import com.klaudjoshkurta.hopwise.ui.stop.components.StopHeaderAction
+import com.klaudjoshkurta.hopwise.ui.stop.components.StopHeaderActions
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 
 /**
- * A stop's arrivals inside the Home sheet, in place of the nearby list: a back button, the stop's
- * name and a favourite toggle, then the same arrivals list as the full stop screen.
+ * A stop's arrivals inside the Home sheet, in place of the nearby list: the same header and
+ * arrivals as the full stop screen, with a close button added to the header.
  */
 @Composable
 fun HomeStopSheet(
     stopCode: String,
-    onBack: () -> Unit,
+    onClose: () -> Unit,
     onOpenLine: (lineCode: String) -> Unit,
+    onDirections: (GeoPoint) -> Unit,
     modifier: Modifier = Modifier,
     // Keyed apart from the full stop screen's ViewModel for the same stop.
     viewModel: StopViewModel = hiltViewModel<StopViewModel, StopViewModel.Factory>(
@@ -46,44 +41,30 @@ fun HomeStopSheet(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val title = (state as? StopUiState.Content)?.stop?.localizedName(preferGreekNames())
-        ?: stringResource(R.string.stop_fallback_title, stopCode)
+    val content = state as? StopUiState.Content
 
     Column(modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 4.dp, top = 8.dp, end = 4.dp),
+        StopHeader(
+            title = content?.stop?.localizedName(preferGreekNames()) ?: stringResource(R.string.stop_fallback_title, stopCode),
+            stopCode = stopCode,
+            lastUpdatedMillis = content?.lastUpdatedMillis?.takeUnless { content.isOffline },
         ) {
-            AppIconButton(
-                icon = R.drawable.ic_arrow_left,
-                contentDescription = stringResource(R.string.cd_back),
-                onClick = onBack,
+            StopHeaderActions(
+                isFavorite = content?.isFavorite,
+                onToggleFavorite = viewModel::onToggleFavorite,
+                onDirections = content?.stop?.location?.let { location -> { onDirections(location) } },
             )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { heading() },
+            StopHeaderAction(
+                icon = R.drawable.ic_x,
+                contentDescription = stringResource(R.string.cd_close),
+                onClick = onClose,
             )
-            (state as? StopUiState.Content)?.let { content ->
-                FavoriteToggle(
-                    isFavorite = content.isFavorite,
-                    onToggle = viewModel::onToggleFavorite,
-                    addDescription = stringResource(R.string.favorite_add),
-                    removeDescription = stringResource(R.string.favorite_remove),
-                )
-            }
         }
         StopArrivals(
             state = state,
             onRetry = viewModel::onRetry,
             onOpenLine = onOpenLine,
-            contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+            contentPadding = PaddingValues(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp),
         )
     }
 }

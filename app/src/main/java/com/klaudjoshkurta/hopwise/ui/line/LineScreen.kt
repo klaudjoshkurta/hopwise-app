@@ -1,35 +1,48 @@
 package com.klaudjoshkurta.hopwise.ui.line
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
-import com.klaudjoshkurta.hopwise.ui.common.components.AppText
-import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
-import com.klaudjoshkurta.hopwise.ui.common.components.SectionHeader
-import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
-import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
 import com.klaudjoshkurta.hopwise.ui.common.components.FreshnessIndicator
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
+import com.klaudjoshkurta.hopwise.ui.line.components.LineDirection
+import com.klaudjoshkurta.hopwise.ui.line.components.LineHeader
+import com.klaudjoshkurta.hopwise.ui.line.components.LineStops
 import com.klaudjoshkurta.hopwise.utils.errorMessage
 import com.klaudjoshkurta.hopwise.utils.preferGreekNames
-import com.klaudjoshkurta.hopwise.ui.line.components.LineRoutes
-import com.klaudjoshkurta.hopwise.ui.line.components.LineStops
 
 /**
- * One line: its number in the title and its full name underneath, a chip for each direction, and
- * the selected direction's stops in order. Tapping a stop opens it.
+ * One line: a header with the line number on a large block and the line's name, a card with the
+ * direction being shown and a button to switch it, then that direction's stops as a timeline.
+ * Tapping a stop opens it. A plain bar above holds only the back button, like the stop screen.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LineScreen(
     lineCode: String,
@@ -42,15 +55,30 @@ fun LineScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val line = (state as? LineUiState.Content)?.line
-    // "Line 040" once the line is known, else the generic "Lines".
-    val title = line?.let { stringResource(R.string.line_title, it.id) } ?: stringResource(R.string.nav_lines)
 
-    AppScreen(
+    Scaffold(
         modifier = modifier,
-        topBar = { AppTopBar(title, onBack = onBack, backContentDescription = stringResource(R.string.cd_back)) },
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            TopAppBar(
+                title = { Text("") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                ),
+            )
+        },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Column(
+            Modifier
+                .padding(top = padding.calculateTopPadding())
+                .fillMaxSize(),
+        ) {
             when (val current = state) {
                 LineUiState.Loading -> SkeletonList(stringResource(R.string.loading))
                 is LineUiState.Error -> ErrorState(
@@ -60,27 +88,32 @@ fun LineScreen(
                     onRetry = viewModel::onRetry,
                 )
                 is LineUiState.Content -> {
+                    val line = current.line
+                    val stopsCount = (current.stops as? RouteStopsState.Content)?.stops?.size
+                    LineHeader(
+                        // Until the line itself is cached, its code stands in for the number.
+                        lineId = line?.id ?: lineCode,
+                        name = line?.localizedName(preferGreekNames()) ?: stringResource(R.string.line_title, lineCode),
+                        stopsCount = stopsCount?.let { pluralStringResource(R.plurals.line_stops_count, it, it) },
+                    )
                     FreshnessIndicator(current.lastUpdatedMillis, current.isOffline)
-                    if (line != null) {
-                        AppText(
-                            line.localizedName(preferGreekNames()),
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                            TextEmphasis.Secondary,
-                        )
-                    }
                     if (current.routes.isEmpty()) {
                         EmptyState(stringResource(R.string.line_routes_empty), icon = R.drawable.ic_bus)
                     } else {
-                        SectionHeader(stringResource(R.string.line_directions))
-                        LineRoutes(
+                        LineDirection(
                             routes = current.routes,
                             selectedRouteCode = current.selectedRouteCode,
                             onSelectRoute = viewModel::onSelectRoute,
                         )
+                        Spacer(Modifier.height(8.dp))
                         LineStops(
                             state = current.stops,
                             onOpenStop = onOpenStop,
                             onRetry = viewModel::onRetry,
+                            contentPadding = PaddingValues(
+                                top = 8.dp,
+                                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp,
+                            ),
                         )
                     }
                 }
