@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.location
+package com.klaudjoshkurta.hopwise.data.repository
 
 import android.Manifest
 import android.content.Context

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SaveProfileUseCase
+import com.klaudjoshkurta.hopwise.utils.Avatars
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

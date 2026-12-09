@@ -24,9 +24,9 @@ import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
-import com.klaudjoshkurta.hopwise.ui.common.distanceText
-import com.klaudjoshkurta.hopwise.ui.common.errorMessage
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.distanceText
+import com.klaudjoshkurta.hopwise.utils.errorMessage
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.home.FavoritesState
 import com.klaudjoshkurta.hopwise.ui.home.HomeUiState
 import com.klaudjoshkurta.hopwise.ui.home.NearbyState

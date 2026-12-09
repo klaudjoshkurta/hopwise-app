@@ -24,7 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.AppIconButton
 import com.klaudjoshkurta.hopwise.ui.common.components.FavoriteToggle
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.stop.StopUiState
 import com.klaudjoshkurta.hopwise.ui.stop.StopViewModel
 import com.klaudjoshkurta.hopwise.ui.stop.components.StopArrivals
@@ -54,10 +54,10 @@ fun HomeStopSheet(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp),
+                .padding(start = 4.dp, top = 8.dp, end = 4.dp),
         ) {
             AppIconButton(
-                icon = R.drawable.ic_arrow_back,
+                icon = R.drawable.ic_arrow_left,
                 contentDescription = stringResource(R.string.cd_back),
                 onClick = onBack,
             )

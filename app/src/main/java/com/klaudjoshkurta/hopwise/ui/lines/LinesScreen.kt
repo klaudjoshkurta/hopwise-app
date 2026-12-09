@@ -27,8 +27,8 @@ import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
-import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
-import com.klaudjoshkurta.hopwise.ui.common.errorMessage
+import com.klaudjoshkurta.hopwise.ui.common.components.FreshnessIndicator
+import com.klaudjoshkurta.hopwise.utils.errorMessage
 import com.klaudjoshkurta.hopwise.ui.lines.components.LinesList
 
 /**

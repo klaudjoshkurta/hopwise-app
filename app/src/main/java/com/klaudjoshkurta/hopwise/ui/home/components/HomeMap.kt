@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.theme.MapStopLabel
 import kotlinx.coroutines.launch
 import com.klaudjoshkurta.hopwise.R

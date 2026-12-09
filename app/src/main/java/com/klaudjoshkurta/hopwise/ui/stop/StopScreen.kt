@@ -11,7 +11,7 @@ import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.AppScreen
 import com.klaudjoshkurta.hopwise.ui.common.components.AppTopBar
 import com.klaudjoshkurta.hopwise.ui.common.components.FavoriteToggle
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.stop.components.StopArrivals
 
 /**

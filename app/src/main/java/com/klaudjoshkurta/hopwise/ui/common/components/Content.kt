@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,20 +14,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,23 +34,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-
-@Composable
-fun AppCard(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), content = content) }
-    } else {
-        Card(modifier = modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), content = content) }
-    }
-}
 
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
@@ -192,11 +173,6 @@ fun AppOutlinedButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
     OutlinedButton(onClick = onClick, modifier = modifier) { Text(text) }
 }
 
-@Composable
-fun AppTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(onClick = onClick, modifier = modifier) { Text(text) }
-}
-
 /** Star toggle. The content description changes with state so TalkBack announces the action. */
 @Composable
 fun FavoriteToggle(
@@ -213,31 +189,6 @@ fun FavoriteToggle(
             tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-@Composable
-fun AppSearchField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    clearDescription: String,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        singleLine = true,
-        placeholder = { Text(placeholder) },
-        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-        trailingIcon = {
-            if (value.isNotEmpty()) {
-                AppIconButton(icon = R.drawable.ic_close, contentDescription = clearDescription, onClick = { onValueChange("") })
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = RoundedCornerShape(28.dp),
-    )
 }
 
 @Composable

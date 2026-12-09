@@ -52,9 +52,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Stop
-import com.klaudjoshkurta.hopwise.location.LocationPermissionStatus
-import com.klaudjoshkurta.hopwise.location.openAppSettings
-import com.klaudjoshkurta.hopwise.location.rememberLocationPermissionState
+import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
+import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
+import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeAvatarButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
@@ -171,7 +171,11 @@ fun HomeScreen(
         sheetPeekHeight = peekHeight,
         // Stop details stay at their peek height: no swiping them up, by drag or by scrolling.
         sheetSwipeEnabled = selectedStopCode == null,
-        sheetDragHandle = { HomeSheetHandle(fullyExpanded = sheetState.targetValue == SheetValue.Expanded) },
+        sheetDragHandle = if (selectedStopCode == null) {
+            { HomeSheetHandle(fullyExpanded = sheetState.targetValue == SheetValue.Expanded) }
+        } else {
+            null
+        },
         // White in the light theme, the regular dark surface in the dark theme.
         sheetContainerColor = MaterialTheme.colorScheme.surface,
         sheetContent = {

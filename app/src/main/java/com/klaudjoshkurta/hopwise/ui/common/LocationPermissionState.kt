@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.location
+package com.klaudjoshkurta.hopwise.ui.common
 
 import android.Manifest
 import android.app.Activity

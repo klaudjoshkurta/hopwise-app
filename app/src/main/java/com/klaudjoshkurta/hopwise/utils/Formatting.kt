@@ -1,18 +1,10 @@
-package com.klaudjoshkurta.hopwise.ui.common
+package com.klaudjoshkurta.hopwise.utils
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.AppText
-import com.klaudjoshkurta.hopwise.ui.common.components.OfflineBanner
-import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
-import com.klaudjoshkurta.hopwise.ui.common.components.WithCurrentTime
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 
@@ -61,24 +53,4 @@ fun arrivalContentDescription(arrival: Arrival, preferGreek: Boolean): String {
     val direction = arrival.localizedRouteName(preferGreek)
     return if (direction != null) stringResource(R.string.cd_arrival_with_direction, line, direction, minutes)
     else stringResource(R.string.cd_arrival, line, minutes)
-}
-
-/**
- * Shows how fresh cached data is: the offline banner when the last refresh failed for lack of
- * connection, otherwise a quiet "Updated X ago" line.
- */
-@Composable
-fun FreshnessIndicator(lastUpdatedMillis: Long?, isOffline: Boolean, modifier: Modifier = Modifier) {
-    WithCurrentTime { now ->
-        when {
-            isOffline && lastUpdatedMillis != null ->
-                OfflineBanner(stringResource(R.string.offline_updated_ago, agoText(lastUpdatedMillis, now)), modifier)
-            isOffline -> OfflineBanner(stringResource(R.string.offline_no_data), modifier)
-            lastUpdatedMillis != null -> AppText(
-                text = stringResource(R.string.updated_ago, agoText(lastUpdatedMillis, now)),
-                emphasis = TextEmphasis.Secondary,
-                modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-        }
-    }
 }

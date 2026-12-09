@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.profile
+package com.klaudjoshkurta.hopwise.utils
 
 import androidx.annotation.DrawableRes
 import com.klaudjoshkurta.hopwise.R

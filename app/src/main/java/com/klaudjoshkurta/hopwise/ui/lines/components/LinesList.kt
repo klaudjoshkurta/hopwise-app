@@ -19,7 +19,7 @@ import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.LineRow
 import com.klaudjoshkurta.hopwise.ui.common.components.ListSectionHeader
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 
 /**
  * All lines, in the nearby-list style: number pills in a column with the names beside them and

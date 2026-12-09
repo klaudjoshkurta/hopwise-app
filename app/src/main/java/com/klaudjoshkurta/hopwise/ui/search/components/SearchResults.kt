@@ -16,12 +16,12 @@ import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.Stop
-import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
+import com.klaudjoshkurta.hopwise.ui.common.components.FreshnessIndicator
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.LineRow
 import com.klaudjoshkurta.hopwise.ui.common.components.ListSectionHeader
 import com.klaudjoshkurta.hopwise.ui.common.components.StopRow
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.search.SearchResultsState
 import com.klaudjoshkurta.hopwise.ui.search.SearchUiState
 

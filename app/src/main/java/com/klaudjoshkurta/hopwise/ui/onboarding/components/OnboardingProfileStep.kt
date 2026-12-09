@@ -47,7 +47,7 @@ fun OnboardingProfileStep(
             .imePadding(),
     ) {
         AppIconButton(
-            icon = R.drawable.ic_arrow_back,
+            icon = R.drawable.ic_arrow_left,
             contentDescription = stringResource(R.string.cd_back),
             onClick = onBack,
             modifier = Modifier.padding(4.dp),

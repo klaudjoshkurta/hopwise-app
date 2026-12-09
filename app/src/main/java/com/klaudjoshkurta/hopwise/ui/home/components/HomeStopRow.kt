@@ -39,10 +39,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
-import com.klaudjoshkurta.hopwise.ui.common.arrivalContentDescription
+import com.klaudjoshkurta.hopwise.utils.arrivalContentDescription
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
-import com.klaudjoshkurta.hopwise.ui.common.minutesText
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.minutesText
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 
 /** How many upcoming arrivals each nearby stop shows. */
 private const val ARRIVALS_PER_ROW = 2

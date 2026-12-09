@@ -9,7 +9,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
-import com.klaudjoshkurta.hopwise.ui.profile.avatarFor
+import com.klaudjoshkurta.hopwise.utils.avatarFor
 
 /**
  * A round avatar image for [avatarId] (the first avatar for an unknown or missing id). Decorative:

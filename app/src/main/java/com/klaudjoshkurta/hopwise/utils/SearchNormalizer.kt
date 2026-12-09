@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.domain.search
+package com.klaudjoshkurta.hopwise.utils
 
 import java.text.Normalizer
 

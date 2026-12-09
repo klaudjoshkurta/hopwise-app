@@ -19,7 +19,7 @@ import com.klaudjoshkurta.hopwise.domain.repository.RecentStopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
-import com.klaudjoshkurta.hopwise.location.FusedLocationRepository
+import com.klaudjoshkurta.hopwise.data.repository.FusedLocationRepository
 import com.klaudjoshkurta.hopwise.widget.GlanceWidgetUpdater
 import com.klaudjoshkurta.hopwise.work.WidgetUpdater
 import dagger.Binds

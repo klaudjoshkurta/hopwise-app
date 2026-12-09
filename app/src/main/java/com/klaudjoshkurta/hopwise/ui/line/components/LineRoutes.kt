@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.ui.common.components.AppChoiceChip
 import com.klaudjoshkurta.hopwise.domain.model.Route
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 
 /** A line's directions as choice chips that wrap onto more rows; the selected one is checked. */
 @OptIn(ExperimentalLayoutApi::class)

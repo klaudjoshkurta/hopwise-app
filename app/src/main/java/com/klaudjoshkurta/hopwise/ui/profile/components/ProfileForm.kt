@@ -32,7 +32,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.profile.Avatars
+import com.klaudjoshkurta.hopwise.utils.Avatars
 
 private const val AVATARS_PER_ROW = 4
 

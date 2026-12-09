@@ -20,9 +20,9 @@ import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.SectionHeader
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
-import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
-import com.klaudjoshkurta.hopwise.ui.common.errorMessage
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.ui.common.components.FreshnessIndicator
+import com.klaudjoshkurta.hopwise.utils.errorMessage
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.line.components.LineRoutes
 import com.klaudjoshkurta.hopwise.ui.line.components.LineStops
 

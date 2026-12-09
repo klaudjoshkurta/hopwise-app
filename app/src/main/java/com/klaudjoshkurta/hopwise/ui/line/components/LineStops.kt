@@ -14,8 +14,8 @@ import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.common.components.StopListItem
 import com.klaudjoshkurta.hopwise.ui.common.components.TextEmphasis
-import com.klaudjoshkurta.hopwise.ui.common.errorMessage
-import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import com.klaudjoshkurta.hopwise.utils.errorMessage
+import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.line.RouteStopsState
 
 /** The selected direction's stops, numbered in travel order, or their loading, empty or error state. */
