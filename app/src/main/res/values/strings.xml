@@ -86,7 +86,6 @@
 
     <!-- Search -->
     <string name="search_placeholder">Stop or line, e.g. Σύνταγμα or 040</string>
-    <string name="search_hint">Search stops and lines</string>
     <string name="search_recent">Recent</string>
     <string name="search_recent_clear">Clear</string>
     <string name="search_clear">Clear search</string>
@@ -163,4 +162,10 @@
     <string name="widget_description">Next arrivals at your first favorite stop</string>
     <string name="widget_empty_title">Add a favorite stop</string>
     <string name="widget_empty_body">Star a stop in Hopwise to see its next buses here.</string>
+    <string name="widget_next_bus">Next bus</string>
+    <string name="widget_then">Then</string>
+    <plurals name="widget_minutes_unit">
+        <item quantity="one">min</item>
+        <item quantity="other">min</item>
+    </plurals>
 </resources>

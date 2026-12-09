@@ -79,7 +79,6 @@
     <string name="distance_kilometers">%1$s χλμ.</string>
 
     <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα ή 040</string>
-    <string name="search_hint">Αναζήτηση στάσεων και γραμμών</string>
     <string name="search_recent">Πρόσφατα</string>
     <string name="search_recent_clear">Διαγραφή</string>
     <string name="search_clear">Καθαρισμός αναζήτησης</string>
@@ -149,4 +148,10 @@
     <string name="widget_description">Επόμενες αφίξεις στην πρώτη αγαπημένη σας στάση</string>
     <string name="widget_empty_title">Προσθέστε μια αγαπημένη στάση</string>
     <string name="widget_empty_body">Πατήστε το αστέρι σε μια στάση στο Hopwise για να τη βλέπετε εδώ.</string>
+    <string name="widget_next_bus">Επόμενο λεωφορείο</string>
+    <string name="widget_then">Μετά</string>
+    <plurals name="widget_minutes_unit">
+        <item quantity="one">λεπτό</item>
+        <item quantity="other">λεπτά</item>
+    </plurals>
 </resources>
