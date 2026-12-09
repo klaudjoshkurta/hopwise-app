@@ -10,6 +10,7 @@ import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 
@@ -81,6 +82,10 @@ interface SettingsRepository {
     val language: Flow<AppLanguage>
 
     suspend fun setLanguage(language: AppLanguage)
+
+    val themeMode: Flow<ThemeMode>
+
+    suspend fun setThemeMode(mode: ThemeMode)
 }
 
 /** The local-only user profile. */
@@ -101,4 +106,14 @@ interface LocationRepository {
 /** Wall-clock time, injectable so tests can control "now". */
 fun interface TimeProvider {
     fun nowMillis(): Long
+}
+
+/** Stops the user opened from search, newest first. Stored on the device only. */
+interface RecentStopsRepository {
+    val recentStopCodes: Flow<List<String>>
+
+    /** Puts the stop first, dropping the oldest once there are more than [limit]. */
+    suspend fun addRecentStop(stopCode: String, limit: Int)
+
+    suspend fun clearRecentStops()
 }

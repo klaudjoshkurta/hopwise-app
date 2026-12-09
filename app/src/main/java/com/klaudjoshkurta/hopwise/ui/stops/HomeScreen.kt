@@ -93,6 +93,8 @@ private val SheetPeekHeight = 240.dp
 private val DetailSheetPeekHeight = 340.dp
 
 private val LocateButtonSize = 40.dp
+/** Gap between the stacked map buttons. */
+private val MapButtonSpacing = 12.dp
 private val LocateButtonMargin = 16.dp
 private val AvatarButtonSize = 44.dp
 
@@ -100,6 +102,7 @@ private val AvatarButtonSize = 44.dp
 fun HomeScreen(
     onOpenLine: (lineCode: String) -> Unit,
     onOpenMenu: () -> Unit,
+    onOpenSearch: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -130,8 +133,10 @@ fun HomeScreen(
         state = state,
         onOpenLine = onOpenLine,
         onOpenMenu = onOpenMenu,
+        onOpenSearch = onOpenSearch,
         onVisibleBounds = viewModel::onVisibleBounds,
         onToggleFavorite = viewModel::onToggleFavorite,
+        onMapStopOpened = viewModel::onMapStopOpened,
         onUseLocation = {
             val granted = permission.status == LocationPermissionStatus.Granted
             // Approximate-only grants are blurred by kilometres: offer the upgrade to precise once.
@@ -152,8 +157,10 @@ fun HomeContent(
     state: HomeUiState,
     onOpenLine: (String) -> Unit,
     onOpenMenu: () -> Unit,
+    onOpenSearch: () -> Unit,
     onVisibleBounds: (MapBounds) -> Unit,
     onToggleFavorite: (stopCode: String) -> Unit,
+    onMapStopOpened: (stopCode: String) -> Unit,
     onUseLocation: () -> Unit,
     onOpenAppSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -230,7 +237,10 @@ fun HomeContent(
                 cameraTarget = state.nearby.cameraTarget(),
                 recenterSignal = recenterSignal,
                 focus = mapFocus,
-                onOpenStop = openStop,
+                onOpenStop = { code ->
+                    onMapStopOpened(code)
+                    openStop(code)
+                },
                 onVisibleBounds = onVisibleBounds,
                 // Centre the camera in the part of the map the collapsed sheet leaves visible.
                 viewportInsets = PaddingValues(bottom = targetPeekHeight),
@@ -238,6 +248,28 @@ fun HomeContent(
                     .fillMaxSize()
                     .semantics { contentDescription = mapDescription },
             )
+            // Search sits directly above the locate button and rides with it.
+            SmallFloatingActionButton(
+                onClick = onOpenSearch,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset {
+                        val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
+                            ?: (mapHeightPx - targetPeekHeight.toPx())
+                        IntOffset(
+                            x = -LocateButtonMargin.roundToPx(),
+                            y = (sheetTop - LocateButtonSize.toPx() * 2 - LocateButtonMargin.toPx() - MapButtonSpacing.toPx()).roundToInt(),
+                        )
+                    },
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Icon(
+                    painter = painterResource(HopwiseIcons.Search),
+                    contentDescription = stringResource(R.string.nav_search),
+                )
+            }
             // Rides just above the sheet's top edge, following it as the sheet is dragged.
             SmallFloatingActionButton(
                 onClick = recenter,

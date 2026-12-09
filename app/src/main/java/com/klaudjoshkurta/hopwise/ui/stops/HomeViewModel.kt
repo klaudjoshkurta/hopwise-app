@@ -15,6 +15,7 @@ import com.klaudjoshkurta.hopwise.domain.usecase.GetNearbyStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetStopArrivalsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetStopsInBoundsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveFavoriteStopsUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.AddRecentStopUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshArrivalsUseCase
@@ -94,6 +95,7 @@ class HomeViewModel @Inject constructor(
     private val getStopArrivals: GetStopArrivalsUseCase,
     private val refreshArrivals: RefreshArrivalsUseCase,
     private val toggleFavoriteStop: ToggleFavoriteStopUseCase,
+    private val addRecentStop: AddRecentStopUseCase,
     private val observeLocation: ObserveLocationUseCase,
     observeProfile: ObserveProfileUseCase,
 ) : ViewModel() {
@@ -216,6 +218,11 @@ class HomeViewModel @Inject constructor(
 
     fun onToggleFavorite(stopCode: String) {
         viewModelScope.launch { toggleFavoriteStop(stopCode) }
+    }
+
+    /** A pin tapped on the map: it joins the recent stops search shows. */
+    fun onMapStopOpened(stopCode: String) {
+        viewModelScope.launch { addRecentStop(stopCode) }
     }
 
     fun onLocationPermissionDenied(permanently: Boolean) {

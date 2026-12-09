@@ -4,6 +4,7 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import android.content.Context
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreProfileRepository
+import com.klaudjoshkurta.hopwise.data.repository.DataStoreRecentStopsRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreSettingsRepository
 import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstArrivalsRepository
 import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstLinesRepository
@@ -14,6 +15,7 @@ import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
+import com.klaudjoshkurta.hopwise.domain.repository.RecentStopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
@@ -40,6 +42,7 @@ abstract class BindingsModule {
     @Binds abstract fun bindsFavoritesRepository(impl: RoomFavoritesRepository): FavoritesRepository
     @Binds abstract fun bindsSettingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
     @Binds abstract fun bindsProfileRepository(impl: DataStoreProfileRepository): ProfileRepository
+    @Binds abstract fun bindsRecentStopsRepository(impl: DataStoreRecentStopsRepository): RecentStopsRepository
     @Binds abstract fun bindsLocationRepository(impl: FusedLocationRepository): LocationRepository
     @Binds abstract fun bindsWidgetUpdater(impl: GlanceWidgetUpdater): WidgetUpdater
 

@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object OnboardingRoute
 @Serializable data object MenuRoute
 @Serializable data object EditProfileRoute
+@Serializable data object AboutRoute
 @Serializable data class StopDetailRoute(val stopCode: String)
 @Serializable data class LineDetailRoute(val lineCode: String)
 

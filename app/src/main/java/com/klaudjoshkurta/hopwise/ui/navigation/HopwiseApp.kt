@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import com.klaudjoshkurta.hopwise.ui.about.AboutScreen
 import com.klaudjoshkurta.hopwise.ui.lines.LineDetailScreen
 import com.klaudjoshkurta.hopwise.ui.lines.LinesScreen
 import com.klaudjoshkurta.hopwise.ui.menu.MenuScreen
@@ -55,6 +56,7 @@ fun HopwiseApp(
             HomeScreen(
                 onOpenLine = openLine,
                 onOpenMenu = { navController.navigate(MenuRoute) },
+                onOpenSearch = { navController.navigate(SearchRoute) },
             )
         }
         composable<OnboardingRoute> {
@@ -72,12 +74,16 @@ fun HopwiseApp(
                 onEditProfile = { navController.navigate(EditProfileRoute) },
                 onOpenLines = { navController.navigate(LinesRoute) },
                 onOpenSettings = { navController.navigate(SettingsRoute) },
+                onOpenAbout = { navController.navigate(AboutRoute) },
             )
         }
         composable<EditProfileRoute> { EditProfileScreen(onBack = navController::navigateUp) }
-        composable<SearchRoute> { SearchScreen(onOpenStop = openStop, onOpenLine = openLine) }
+        composable<SearchRoute> {
+            SearchScreen(onOpenStop = openStop, onOpenLine = openLine, onBack = navController::navigateUp)
+        }
         composable<LinesRoute> { LinesScreen(onOpenLine = openLine, onBack = navController::navigateUp) }
         composable<SettingsRoute> { SettingsScreen(onBack = navController::navigateUp) }
+        composable<AboutRoute> { AboutScreen(onBack = navController::navigateUp) }
         composable<StopDetailRoute>(
             deepLinks = listOf(navDeepLink<StopDetailRoute>(basePath = STOP_DEEP_LINK_BASE)),
         ) { entry ->

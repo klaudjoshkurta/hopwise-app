@@ -75,6 +75,9 @@
     <string name="distance_kilometers">%1$s χλμ.</string>
 
     <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα ή 040</string>
+    <string name="search_hint">Αναζήτηση στάσεων και γραμμών</string>
+    <string name="search_recent">Πρόσφατα</string>
+    <string name="search_recent_clear">Διαγραφή</string>
     <string name="search_clear">Καθαρισμός αναζήτησης</string>
     <string name="search_idle_title">Αναζήτηση στάσεων και γραμμών</string>
     <string name="search_idle_body">Γράψτε με ελληνικούς ή λατινικούς χαρακτήρες, με ή χωρίς τόνους. Όλες οι γραμμές και οι στάσεις που έχετε δει λειτουργούν και χωρίς σύνδεση.</string>
@@ -90,6 +93,10 @@
     <string name="stop_directions">Οδηγίες πεζή</string>
 
     <string name="lines_empty">Δεν υπάρχουν διαθέσιμες γραμμές ακόμα</string>
+    <plurals name="lines_count">
+        <item quantity="one">%d γραμμή</item>
+        <item quantity="other">%d γραμμές</item>
+    </plurals>
     <string name="line_title">Γραμμή %1$s</string>
     <string name="line_directions">Κατεύθυνση</string>
     <string name="line_routes_empty">Δεν βρέθηκαν κατευθύνσεις για αυτή τη γραμμή</string>
@@ -105,10 +112,27 @@
 
     <string name="settings_language">Γλώσσα</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
-    <string name="settings_about">Σχετικά</string>
     <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
-    <string name="about_data_source">Πηγή δεδομένων: OASA Telematics (ανεπίσημο), τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_data_source">OASA Telematics (ανεπίσημο). Τα δεδομένα παρέχονται ως έχουν.</string>
     <string name="about_version">Έκδοση %1$s</string>
+    <string name="nav_about">Σχετικά</string>
+    <string name="menu_lines_subtitle">Όλες οι γραμμές λεωφορείων και τρόλεϊ της Αθήνας</string>
+    <string name="menu_settings_subtitle">Γλώσσα και εμφάνιση</string>
+    <string name="menu_about_subtitle">Έκδοση, πηγές δεδομένων και ευχαριστίες</string>
+    <string name="about_credits">Ευχαριστίες</string>
+    <string name="about_credit_data">Αφίξεις σε πραγματικό χρόνο</string>
+    <string name="about_credit_map">Χάρτης</string>
+    <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © συντελεστές του OpenStreetMap.</string>
+    <string name="about_credit_avatars">Άβαταρ</string>
+    <string name="about_credit_avatars_detail">Lorelei της Lisa Wischofsky, μέσω DiceBear. CC0 1.0.</string>
+    <string name="about_credit_icons">Εικονίδια</string>
+    <string name="about_credit_icons_detail">Lucide. Άδεια ISC.</string>
+    <string name="about_credit_font">Γραμματοσειρά</string>
+    <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
+    <string name="settings_appearance">Εμφάνιση</string>
+    <string name="theme_system">Αυτόματα (όπως το σύστημα)</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
 
     <string name="widget_description">Επόμενες αφίξεις στην πρώτη αγαπημένη σας στάση</string>
     <string name="widget_empty_title">Προσθέστε μια αγαπημένη στάση</string>

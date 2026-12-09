@@ -25,4 +25,8 @@ object HopwiseIcons {
     @DrawableRes val Route = R.drawable.ic_route
     @DrawableRes val ChevronRight = R.drawable.ic_chevron_right
     @DrawableRes val Pencil = R.drawable.ic_pencil
+    @DrawableRes val ArrowLeft = R.drawable.ic_arrow_left
+    @DrawableRes val X = R.drawable.ic_x
+    @DrawableRes val BusFront = R.drawable.ic_bus_front
+    @DrawableRes val Info = R.drawable.ic_info
 }

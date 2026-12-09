@@ -82,6 +82,9 @@
 
     <!-- Search -->
     <string name="search_placeholder">Stop or line, e.g. Σύνταγμα or 040</string>
+    <string name="search_hint">Search stops and lines</string>
+    <string name="search_recent">Recent</string>
+    <string name="search_recent_clear">Clear</string>
     <string name="search_clear">Clear search</string>
     <string name="search_idle_title">Search stops and lines</string>
     <string name="search_idle_body">Type in Greek or Latin letters, with or without accents. All lines and the stops you\'ve seen before work offline.</string>
@@ -99,6 +102,10 @@
 
     <!-- Lines -->
     <string name="lines_empty">No lines available yet</string>
+    <plurals name="lines_count">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
     <string name="line_title">Line %1$s</string>
     <string name="line_directions">Direction</string>
     <string name="line_routes_empty">No directions found for this line</string>
@@ -118,10 +125,27 @@
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
-    <string name="settings_about">About</string>
     <string name="about_body">Hopwise shows live bus and trolley arrivals at Athens stops.</string>
-    <string name="about_data_source">Data source: OASA Telematics (unofficial), data provided as-is.</string>
+    <string name="about_data_source">OASA Telematics (unofficial). Data is provided as-is.</string>
     <string name="about_version">Version %1$s</string>
+    <string name="nav_about">About</string>
+    <string name="menu_lines_subtitle">Every bus and trolley line in Athens</string>
+    <string name="menu_settings_subtitle">Language and appearance</string>
+    <string name="menu_about_subtitle">Version, data sources and credits</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_credit_data">Live arrivals</string>
+    <string name="about_credit_map">Map</string>
+    <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © OpenStreetMap contributors.</string>
+    <string name="about_credit_avatars">Avatars</string>
+    <string name="about_credit_avatars_detail">Lorelei by Lisa Wischofsky, via DiceBear. CC0 1.0.</string>
+    <string name="about_credit_icons">Icons</string>
+    <string name="about_credit_icons_detail">Lucide. ISC License.</string>
+    <string name="about_credit_font">Font</string>
+    <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">Auto (match system)</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 
     <!-- Widget -->
     <string name="widget_description">Next arrivals at your first favorite stop</string>

@@ -1,7 +1,9 @@
 package com.klaudjoshkurta.hopwise.ui.menu
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -34,24 +37,25 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.designsystem.component.AppDivider
 import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
 import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
 import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.ui.profile.AvatarImage
+import com.klaudjoshkurta.hopwise.ui.stops.DashedDivider
 
-/** The menu: who you are (with "Edit profile"), then links to Lines and Settings. */
+/** The menu: who you are (with "Edit profile"), then links to Lines, Settings and About. */
 @Composable
 fun MenuScreen(
     onBack: () -> Unit,
     onEditProfile: () -> Unit,
     onOpenLines: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
     viewModel: MenuViewModel = hiltViewModel(),
 ) {
     val profile by viewModel.profile.collectAsStateWithLifecycle()
-    MenuContent(profile, onBack, onEditProfile, onOpenLines, onOpenSettings)
+    MenuContent(profile, onBack, onEditProfile, onOpenLines, onOpenSettings, onOpenAbout)
 }
 
 @Composable
@@ -61,6 +65,7 @@ fun MenuContent(
     onEditProfile: () -> Unit,
     onOpenLines: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AppScreen(
@@ -81,11 +86,29 @@ fun MenuContent(
         ) {
             ProfileHeader(profile, onEditProfile)
             Spacer(Modifier.height(16.dp))
-            AppDivider()
-            MenuItem(icon = HopwiseIcons.Route, label = stringResource(R.string.nav_lines), onClick = onOpenLines)
-            AppDivider()
-            MenuItem(icon = HopwiseIcons.Settings, label = stringResource(R.string.nav_settings), onClick = onOpenSettings)
-            AppDivider()
+            MenuItem(
+                icon = HopwiseIcons.BusFront,
+                label = stringResource(R.string.nav_lines),
+                subtitle = stringResource(R.string.menu_lines_subtitle),
+                tint = MenuTint.Yellow,
+                onClick = onOpenLines,
+            )
+            MenuDivider()
+            MenuItem(
+                icon = HopwiseIcons.Settings,
+                label = stringResource(R.string.nav_settings),
+                subtitle = stringResource(R.string.menu_settings_subtitle),
+                tint = MenuTint.Blue,
+                onClick = onOpenSettings,
+            )
+            MenuDivider()
+            MenuItem(
+                icon = HopwiseIcons.Info,
+                label = stringResource(R.string.nav_about),
+                subtitle = stringResource(R.string.menu_about_subtitle),
+                tint = MenuTint.Coral,
+                onClick = onOpenAbout,
+            )
         }
     }
 }
@@ -121,23 +144,63 @@ private fun ProfileHeader(profile: UserProfile?, onEditProfile: () -> Unit) {
     }
 }
 
+/** Which palette colour a menu icon sits on. */
+private enum class MenuTint { Yellow, Blue, Coral }
+
+/** Edge to edge, 2dp, dashed: only ever placed between items. */
 @Composable
-private fun MenuItem(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+private fun MenuDivider() {
+    DashedDivider(thickness = 2.dp, inset = 0.dp)
+}
+
+/** An icon on a soft coloured square, a title with a one-line subtitle, and a chevron. */
+@Composable
+private fun MenuItem(
+    @DrawableRes icon: Int,
+    label: String,
+    subtitle: String,
+    tint: MenuTint,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val (container, content) = when (tint) {
+        MenuTint.Yellow -> colors.secondaryContainer to colors.onSecondaryContainer
+        MenuTint.Blue -> colors.primaryContainer to colors.onPrimaryContainer
+        MenuTint.Coral -> colors.tertiaryContainer to colors.onTertiaryContainer
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 72.dp)
             .clickable(onClick = onClick, role = Role.Button)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Icon(painter = painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(44.dp)
+                .background(container, RoundedCornerShape(14.dp)),
+        ) {
+            Icon(painter = painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
+        }
         Spacer(Modifier.width(16.dp))
-        Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(text = label, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
         Icon(
             painter = painterResource(HopwiseIcons.ChevronRight),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
         )
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
@@ -206,7 +207,7 @@ private fun RouteWithLineBadge(route: String, lineId: String?, modifier: Modifie
 
 /** A small light-blue pill, used for the distance and the line number. */
 @Composable
-private fun Pill(text: String, modifier: Modifier = Modifier) {
+fun Pill(text: String, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -222,22 +223,30 @@ private fun Pill(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** A dashed line between nearby stops. */
+/**
+ * A dashed line between list rows. By default it is 1dp and inset 16dp from both edges; pass
+ * [inset] = 0.dp for an edge-to-edge line.
+ */
 @Composable
-fun DashedDivider(modifier: Modifier = Modifier) {
+fun DashedDivider(
+    modifier: Modifier = Modifier,
+    thickness: Dp = 1.dp,
+    inset: Dp = 16.dp,
+) {
     val color = MaterialTheme.colorScheme.outlineVariant
     Canvas(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(1.dp),
+            .padding(horizontal = inset)
+            .height(thickness),
     ) {
-        val dash = 4.dp.toPx()
+        // Dashes grow with the line: 4dp at 1dp thick, 6dp at 2dp.
+        val dash = maxOf(4.dp.toPx(), thickness.toPx() * 3)
         drawLine(
             color = color,
             start = Offset(0f, size.height / 2),
             end = Offset(size.width, size.height / 2),
-            strokeWidth = 1.dp.toPx(),
+            strokeWidth = thickness.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
         )
     }

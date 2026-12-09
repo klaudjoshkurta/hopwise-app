@@ -7,6 +7,9 @@ import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.isOffline
 import com.klaudjoshkurta.hopwise.domain.model.errorOrNull
+import com.klaudjoshkurta.hopwise.domain.usecase.AddRecentStopUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ClearRecentStopsUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveRecentStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshLinesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SearchStopsAndLinesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,6 +42,8 @@ data class SearchUiState(
     /** The line list couldn't be refreshed because we're offline; search still runs on the cache. */
     val isOffline: Boolean = false,
     val linesError: DataError? = null,
+    /** Stops opened from search before, newest first; shown while the query is empty. */
+    val recentStops: List<Stop> = emptyList(),
 )
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
@@ -46,6 +51,9 @@ data class SearchUiState(
 class SearchViewModel @Inject constructor(
     private val searchStopsAndLines: SearchStopsAndLinesUseCase,
     private val refreshLines: RefreshLinesUseCase,
+    observeRecentStops: ObserveRecentStopsUseCase,
+    private val addRecentStop: AddRecentStopUseCase,
+    private val clearRecentStops: ClearRecentStopsUseCase,
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
@@ -70,8 +78,13 @@ class SearchViewModel @Inject constructor(
             }
         }
 
-    val uiState: StateFlow<SearchUiState> = combine(results, linesError) { results, error ->
-        SearchUiState(results = results, isOffline = error?.isOffline == true, linesError = error)
+    val uiState: StateFlow<SearchUiState> = combine(results, linesError, observeRecentStops()) { results, error, recent ->
+        SearchUiState(
+            results = results,
+            isOffline = error?.isOffline == true,
+            linesError = error,
+            recentStops = recent,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState())
 
     init {
@@ -81,6 +94,15 @@ class SearchViewModel @Inject constructor(
 
     fun onQueryChange(query: String) {
         _query.value = query
+    }
+
+    /** A stop was opened from search: remember it for next time. */
+    fun onStopOpened(stopCode: String) {
+        viewModelScope.launch { addRecentStop(stopCode) }
+    }
+
+    fun onClearRecentStops() {
+        viewModelScope.launch { clearRecentStops() }
     }
 
     private companion object {
