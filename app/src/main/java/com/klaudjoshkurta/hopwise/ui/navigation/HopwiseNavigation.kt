@@ -1,5 +1,13 @@
 package com.klaudjoshkurta.hopwise.ui.navigation
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -42,6 +50,11 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
+        // Forward: the new screen slides in from the right over the old one, which drifts a little
+        // to the left. Back (button, gesture or predictive back) plays it in reverse.
+        transitionSpec = { slideForward() },
+        popTransitionSpec = { slideBack() },
+        predictivePopTransitionSpec = { _ -> slideBack() },
         entryProvider = entryProvider {
             entry<HomeRoute> {
                 HomeScreen(
@@ -84,3 +97,26 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
         },
     )
 }
+
+/** How long a screen change takes. */
+private const val TRANSITION_MILLIS = 350
+
+/** How far the screen underneath moves, as a share of the width: a hint of depth, not a full slide. */
+private const val PARALLAX = 4
+
+private fun <T> slideSpec() = tween<T>(TRANSITION_MILLIS, easing = FastOutSlowInEasing)
+
+/** The incoming screen slides in from the right; the outgoing one shifts left and fades a little. */
+private fun slideForward(): ContentTransform =
+    (slideInHorizontally(slideSpec()) { width -> width })
+        .togetherWith(
+            slideOutHorizontally(slideSpec()) { width -> -width / PARALLAX } +
+                fadeOut(slideSpec(), targetAlpha = 0.6f),
+        )
+
+/** Back: the screen underneath slides back into place while the top one slides out to the right. */
+private fun slideBack(): ContentTransform =
+    (slideInHorizontally(slideSpec()) { width -> -width / PARALLAX } + fadeIn(slideSpec(), initialAlpha = 0.6f))
+        .togetherWith(slideOutHorizontally(slideSpec()) { width -> width })
+        // Keep the leaving screen on top, so it visibly slides off over the one returning.
+        .apply { targetContentZIndex = -1f }

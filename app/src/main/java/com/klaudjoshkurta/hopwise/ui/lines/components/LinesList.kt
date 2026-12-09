@@ -31,6 +31,7 @@ import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.LineRow
 import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
 import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import kotlinx.coroutines.launch
@@ -108,7 +109,7 @@ fun LinesList(
                     if (index > 0) DashedDivider(inset = 20.dp)
                     val name = line.localizedName(preferGreek)
                     val description = stringResource(R.string.cd_line, line.id, name)
-                    LinesRow(
+                    LineRow(
                         lineId = line.id,
                         name = name,
                         onClick = { onOpenLine(line.code) },

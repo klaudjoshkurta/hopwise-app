@@ -25,7 +25,7 @@ import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 import com.klaudjoshkurta.hopwise.ui.search.SearchResultsState
 import com.klaudjoshkurta.hopwise.ui.search.SearchUiState
 
-private val ListPadding = PaddingValues(top = 4.dp, bottom = 16.dp)
+private val ListPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
 
 /**
  * What sits under the search bar. With no query: the recent stops (with "Clear"), or a hint if
@@ -71,7 +71,7 @@ fun SearchResults(
                 if (results.lines.isNotEmpty()) {
                     item(key = "lines-header") { ListSectionHeader(stringResource(R.string.search_lines)) }
                     itemsIndexed(results.lines, key = { _, line -> "line-${line.code}" }) { index, line ->
-                        if (index > 0) DashedDivider()
+                        if (index > 0) DashedDivider(inset = 20.dp)
                         LineRow(
                             lineId = line.id,
                             name = line.localizedName(preferGreek),
@@ -83,7 +83,7 @@ fun SearchResults(
                     item(key = "stops-header") {
                         ListSectionHeader(
                             title = stringResource(R.string.search_stops),
-                            modifier = Modifier.padding(top = if (results.lines.isNotEmpty()) 12.dp else 0.dp),
+                            modifier = Modifier.padding(top = if (results.lines.isNotEmpty()) 16.dp else 0.dp),
                         )
                     }
                     stopRows(results.stops, preferGreek, onOpenStop, keyPrefix = "stop")
@@ -101,7 +101,7 @@ private fun LazyListScope.stopRows(
     keyPrefix: String,
 ) {
     itemsIndexed(stops, key = { _, stop -> "$keyPrefix-${stop.code}" }) { index, stop ->
-        if (index > 0) DashedDivider()
+        if (index > 0) DashedDivider(inset = 20.dp)
         StopRow(
             name = stop.localizedName(preferGreek),
             code = stop.code,

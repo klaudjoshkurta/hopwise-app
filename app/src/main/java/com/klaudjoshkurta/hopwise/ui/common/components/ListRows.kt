@@ -4,7 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -32,12 +38,15 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 
 /*
- * List rows in the same style as the nearby list: a muted icon in a 24dp column on the left, the
- * name in titleMedium, small light-blue pills for codes and numbers, and dashed dividers between
- * rows (see [DashedDivider]). Shared by Home, Search, Lines, Menu and About.
+ * List rows shared by Search, Lines and About: a 64dp-tall row with a leading block (the line
+ * number on a tinted block, or a bus on a tinted disc), the name, and a chevron. Rows are
+ * separated by dashed dividers (see [DashedDivider]) and sit under [ListSectionHeader]s.
  */
 
-/** A stop: bus icon, name, and the stop code in a pill. */
+/** Width of the leading column, wide enough for the longest line numbers ("A10", "X95", "040"). */
+private val LeadingWidth = 64.dp
+
+/** A stop: a bus on a tinted disc, the stop's name, and its code underneath. */
 @Composable
 fun StopRow(
     name: String,
@@ -45,20 +54,41 @@ fun StopRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListRow(onClick = onClick, modifier = modifier, leading = { RowIcon(R.drawable.ic_bus) }) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Spacer(Modifier.width(8.dp))
-        Pill(text = code)
+    ListRow(onClick = onClick, modifier = modifier) {
+        Box(Modifier.width(LeadingWidth), contentAlignment = Alignment.CenterStart) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_bus),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.stop_code, code),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
 }
 
-/** A line: its number in a pill, aligned in a fixed column, then the line's name. */
+/** A line: its number on a tinted block in a fixed-width column, then the line's name. */
 @Composable
 fun LineRow(
     lineId: String,
@@ -66,14 +96,29 @@ fun LineRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListRow(onClick = onClick, modifier = modifier, leading = null) {
-        Box(Modifier.widthIn(min = LineColumnWidth), contentAlignment = Alignment.CenterStart) {
-            Pill(text = lineId)
+    ListRow(onClick = onClick, modifier = modifier) {
+        Box(Modifier.width(LeadingWidth), contentAlignment = Alignment.CenterStart) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .widthIn(min = 52.dp)
+                    .height(34.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 8.dp),
+            ) {
+                Text(
+                    text = lineId,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.width(12.dp))
         Text(
             text = name,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -81,7 +126,7 @@ fun LineRow(
     }
 }
 
-/** A small section heading with an optional action on the right, e.g. "Recent · Clear". */
+/** A section heading in the accent colour, with an optional action on the right, e.g. "Recent · Clear". */
 @Composable
 fun ListSectionHeader(
     title: String,
@@ -93,14 +138,16 @@ fun ListSectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .padding(start = 16.dp, end = 4.dp),
+            .heightIn(min = 44.dp)
+            .padding(start = 20.dp, end = 8.dp),
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
         )
         if (actionLabel != null && onAction != null) {
             TextButton(onClick = onAction) { Text(actionLabel) }
@@ -108,26 +155,22 @@ fun ListSectionHeader(
     }
 }
 
+/** The shared row frame: 64dp tall, tappable, with [content] then a chevron. */
 @Composable
 private fun ListRow(
     onClick: () -> Unit,
-    leading: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 64.dp)
             .clickable(onClick = onClick, role = Role.Button)
-            .heightIn(min = 56.dp)
-            .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
     ) {
-        if (leading != null) {
-            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) { leading() }
-            Spacer(Modifier.width(12.dp))
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f), content = content)
+        content()
         Spacer(Modifier.width(8.dp))
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
@@ -137,19 +180,6 @@ private fun ListRow(
         )
     }
 }
-
-@Composable
-private fun RowIcon(icon: Int) {
-    Icon(
-        painter = painterResource(icon),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(22.dp),
-    )
-}
-
-/** Wide enough for the longest line numbers ("A10", "X95", "040") so names line up. */
-private val LineColumnWidth = 48.dp
 
 /** A small light-blue pill, used for the distance and the line number. */
 @Composable

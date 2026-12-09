@@ -1,36 +1,36 @@
 package com.klaudjoshkurta.hopwise.ui.search
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ExpandedFullScreenContainedSearchBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberContainedSearchBarState
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.ui.search.components.SearchField
 import com.klaudjoshkurta.hopwise.ui.search.components.SearchResults
 
 /**
- * Focused search, Material 3 style: on phones it fills the screen. The contained search bar keeps
- * its pill shape at the top (back arrow, query, clear). Before typing it lists recent stops;
- * results then sit underneath, grouped into lines and stops. Back, either the arrow or the system
- * gesture, leaves the screen.
+ * Search for stops and lines. A back button and the rounded query field sit at the top; the field
+ * is focused on open so the keyboard is ready. Before typing, the recently opened stops show (or a
+ * hint); results then appear underneath, lines first, then stops.
  */
 @Composable
 fun SearchScreen(
@@ -43,50 +43,39 @@ fun SearchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // The field owns the text; the ViewModel only hears about changes (and restores it on return).
     val textFieldState = rememberTextFieldState(viewModel.query.value)
-    // Opens already expanded: this screen *is* the focused search.
-    val searchBarState = rememberContainedSearchBarState(initialValue = SearchBarValue.Expanded)
-    val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(textFieldState) {
         snapshotFlow { textFieldState.text.toString() }.collect(viewModel::onQueryChange)
     }
-    // The bar handles system back by collapsing; collapsed means we're done here.
-    LaunchedEffect(searchBarState) {
-        snapshotFlow { searchBarState.currentValue }.collect { value ->
-            if (value == SearchBarValue.Collapsed) onBack()
-        }
+    // Ready to type straight away, unless coming back to a search that already has text.
+    LaunchedEffect(Unit) {
+        if (textFieldState.text.isEmpty()) focusRequester.requestFocus()
     }
 
-    // White behind the search view, so nothing flashes while it opens or closes.
-    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-
-    val colors = SearchBarDefaults.containedColors(state = searchBarState)
-    ExpandedFullScreenContainedSearchBar(
-        state = searchBarState,
-        colors = colors,
-        inputField = {
-            SearchBarDefaults.InputField(
-                textFieldState = textFieldState,
-                searchBarState = searchBarState,
-                // Results already update as you type; Enter just hides the keyboard.
-                onSearch = { focusManager.clearFocus() },
-                colors = colors.inputFieldColors,
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                leadingIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                trailingIcon = {
-                    if (textFieldState.text.isNotEmpty()) {
-                        IconButton(onClick = { textFieldState.clearText() }) {
-                            Icon(painterResource(R.drawable.ic_x), contentDescription = stringResource(R.string.search_clear))
-                        }
-                    }
-                },
-            )
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
+                }
+                SearchField(
+                    state = textFieldState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(focusRequester),
+                )
+            }
         },
-    ) {
+    ) { padding ->
         SearchResults(
             state = state,
             onOpenStop = { code ->
@@ -96,6 +85,7 @@ fun SearchScreen(
             },
             onOpenLine = onOpenLine,
             onClearRecent = viewModel::onClearRecentStops,
+            modifier = Modifier.padding(top = padding.calculateTopPadding()),
         )
     }
 }
