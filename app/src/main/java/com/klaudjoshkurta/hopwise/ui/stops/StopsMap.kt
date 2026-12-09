@@ -121,7 +121,9 @@ fun StopsMap(
         shadowBlur = 3.dp,
     )
     val preferGreek = preferGreekNames()
-    val clusterColor = MaterialTheme.colorScheme.primary
+    // Clusters wear the bus's yellow stripe, with dark ink numbers.
+    val clusterColor = MaterialTheme.colorScheme.secondary
+    val clusterTextColor = MaterialTheme.colorScheme.onSecondary
     val scope = rememberCoroutineScope()
     val clusterZoom = remember { ClusterZoom() }
     // Rebuild the GeoJSON only when the stops (or the name language) change, not on every recomposition.
@@ -145,7 +147,7 @@ fun StopsMap(
         clusterZoom.source = stopsSource
         val isCluster = feature.has("point_count")
 
-        // Clusters: a blue sticker-style disc (white ring, soft shadow) with the stop count.
+        // Clusters: a yellow sticker-style disc (white ring, soft shadow) with the stop count.
         // Tapping one zooms in until it splits.
         CircleLayer(
             id = CLUSTER_SHADOW_LAYER_ID,
@@ -188,7 +190,7 @@ fun StopsMap(
             textField = feature["point_count_abbreviated"].asString().cast(),
             textFont = const(listOf(BOLD_FONT)),
             textSize = const(14.sp),
-            textColor = const(Color.White),
+            textColor = const(clusterTextColor),
             textAllowOverlap = const(true),
             textIgnorePlacement = const(true),
         )

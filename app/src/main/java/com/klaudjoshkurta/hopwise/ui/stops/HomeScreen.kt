@@ -197,8 +197,8 @@ fun HomeContent(
         scaffoldState = scaffoldState,
         modifier = modifier,
         sheetPeekHeight = peekHeight,
-        // White in the light theme; stays dark in the dark theme so text remains readable.
-        sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        // White in the light theme, the regular dark surface in the dark theme.
+        sheetContainerColor = MaterialTheme.colorScheme.surface,
         sheetContent = {
             AnimatedContent(
                 targetState = selectedStopCode,

@@ -119,7 +119,7 @@ fun NearbyStopRow(
                         contentDescription = stringResource(
                             if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
                         ),
-                        tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 if (onDirections != null) {

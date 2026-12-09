@@ -61,7 +61,7 @@ fun OnboardingScreen(
     var step by rememberSaveable { mutableIntStateOf(STEP_INTRO) }
     BackHandler(enabled = step == STEP_PROFILE) { step = STEP_INTRO }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         AnimatedContent(
             targetState = step,
             transitionSpec = {
