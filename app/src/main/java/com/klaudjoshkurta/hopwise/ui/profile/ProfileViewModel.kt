@@ -15,6 +15,9 @@ import javax.inject.Inject
 /**
  * The profile being created (onboarding) or edited. Starts from the saved profile if there is one,
  * otherwise from an empty name and a random avatar.
+ *
+ * Shared by [ProfileScreen] and onboarding. The form's fields are exposed as Compose state
+ * ([name], [avatarId], [canSave]) so typing never goes through a flow, hence no UI state class.
  */
 @HiltViewModel
 class ProfileViewModel @Inject constructor(

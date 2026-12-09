@@ -10,6 +10,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+/**
+ * Supplies the saved profile to the menu header. A plain [UserProfile] is all the menu needs, so
+ * there is no separate UI state class.
+ */
 @HiltViewModel
 class MenuViewModel @Inject constructor(
     observeProfile: ObserveProfileUseCase,

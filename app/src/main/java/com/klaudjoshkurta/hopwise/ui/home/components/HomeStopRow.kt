@@ -1,6 +1,5 @@
-package com.klaudjoshkurta.hopwise.ui.stops
+package com.klaudjoshkurta.hopwise.ui.home.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
@@ -26,8 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,12 +36,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.ui.common.arrivalContentDescription
+import com.klaudjoshkurta.hopwise.ui.common.components.Pill
 import com.klaudjoshkurta.hopwise.ui.common.minutesText
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
 
@@ -57,7 +53,7 @@ private const val ARRIVALS_PER_ROW = 2
  * arrivals. [arrivals] is null while the stop's first refresh is still on its way.
  */
 @Composable
-fun NearbyStopRow(
+fun HomeStopRow(
     name: String,
     distance: String?,
     arrivals: List<Arrival>?,
@@ -133,13 +129,13 @@ fun NearbyStopRow(
                     }
                 }
             }
-            NearbyArrivals(arrivals)
+            HomeStopRowArrivals(arrivals)
         }
     }
 }
 
 @Composable
-private fun NearbyArrivals(arrivals: List<Arrival>?) {
+private fun HomeStopRowArrivals(arrivals: List<Arrival>?) {
     if (arrivals == null) return
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     if (arrivals.isEmpty()) {
@@ -155,7 +151,7 @@ private fun NearbyArrivals(arrivals: List<Arrival>?) {
         arrivals.sortedBy { it.minutesUntilArrival }.take(ARRIVALS_PER_ROW).forEach { arrival ->
             val description = arrivalContentDescription(arrival, preferGreek)
             Row(Modifier.clearAndSetSemantics { contentDescription = description }) {
-                RouteWithLineBadge(
+                HomeStopRowRoute(
                     route = arrival.localizedRouteName(preferGreek).orEmpty(),
                     lineId = arrival.lineId,
                     modifier = Modifier.weight(1f),
@@ -173,7 +169,7 @@ private fun NearbyArrivals(arrivals: List<Arrival>?) {
 
 /** The route name with the line number in a small pill at the end, wrapping with the text. */
 @Composable
-private fun RouteWithLineBadge(route: String, lineId: String?, modifier: Modifier = Modifier) {
+private fun HomeStopRowRoute(route: String, lineId: String?, modifier: Modifier = Modifier) {
     val badgeStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
     val measurer = rememberTextMeasurer()
     val text = buildAnnotatedString {
@@ -203,53 +199,6 @@ private fun RouteWithLineBadge(route: String, lineId: String?, modifier: Modifie
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
-}
-
-/** A small light-blue pill, used for the distance and the line number. */
-@Composable
-fun Pill(text: String, modifier: Modifier = Modifier) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(50))
-            .padding(horizontal = 7.dp, vertical = 2.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-        )
-    }
-}
-
-/**
- * A dashed line between list rows. By default it is 1dp and inset 16dp from both edges; pass
- * [inset] = 0.dp for an edge-to-edge line.
- */
-@Composable
-fun DashedDivider(
-    modifier: Modifier = Modifier,
-    thickness: Dp = 1.dp,
-    inset: Dp = 16.dp,
-) {
-    val color = MaterialTheme.colorScheme.outlineVariant
-    Canvas(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = inset)
-            .height(thickness),
-    ) {
-        // Dashes grow with the line: 4dp at 1dp thick, 6dp at 2dp.
-        val dash = maxOf(4.dp.toPx(), thickness.toPx() * 3)
-        drawLine(
-            color = color,
-            start = Offset(0f, size.height / 2),
-            end = Offset(size.width, size.height / 2),
-            strokeWidth = thickness.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-        )
-    }
 }
 
 private const val LINE_BADGE_ID = "lineBadge"

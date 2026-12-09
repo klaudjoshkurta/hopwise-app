@@ -1,11 +1,7 @@
-package com.klaudjoshkurta.hopwise.ui.lines
+package com.klaudjoshkurta.hopwise.ui.line
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.klaudjoshkurta.hopwise.domain.model.DataError
-import com.klaudjoshkurta.hopwise.domain.model.Line
-import com.klaudjoshkurta.hopwise.domain.model.Route
-import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.usecase.GetLineRoutesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetRouteStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshLineRoutesUseCase
@@ -28,29 +24,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-sealed interface RouteStopsState {
-    data object Loading : RouteStopsState
-    data class Error(val error: DataError) : RouteStopsState
-    data object Empty : RouteStopsState
-    data class Content(val stops: List<Stop>) : RouteStopsState
-}
-
-sealed interface LineDetailUiState {
-    data object Loading : LineDetailUiState
-    data class Error(val error: DataError) : LineDetailUiState
-    data class Content(
-        val line: Line?,
-        val routes: List<Route>,
-        val selectedRouteCode: String?,
-        val stops: RouteStopsState,
-        val lastUpdatedMillis: Long?,
-        val isOffline: Boolean,
-    ) : LineDetailUiState
-}
-
+/**
+ * One line's directions and the stops of the selected one. The line code comes in through assisted
+ * injection. Routes are refreshed on open; each direction's stops the first time it is shown.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel(assistedFactory = LineDetailViewModel.Factory::class)
-class LineDetailViewModel @AssistedInject constructor(
+@HiltViewModel(assistedFactory = LineViewModel.Factory::class)
+class LineViewModel @AssistedInject constructor(
     @Assisted private val lineCode: String,
     getLineRoutes: GetLineRoutesUseCase,
     private val getRouteStops: GetRouteStopsUseCase,
@@ -60,7 +40,7 @@ class LineDetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(lineCode: String): LineDetailViewModel
+        fun create(lineCode: String): LineViewModel
     }
 
     private val routesStatus = MutableStateFlow<RefreshStatus>(RefreshStatus.Running)
@@ -79,14 +59,14 @@ class LineDetailViewModel @AssistedInject constructor(
         else getRouteStops(routeCode).map { routeCode to it }
     }
 
-    val uiState: StateFlow<LineDetailUiState> = combine(
+    val uiState: StateFlow<LineUiState> = combine(
         lineWithRoutes, effectiveRoute, routeStops, routesStatus, stopsStatus,
     ) { line, routeCode, stops, routeStatus, stopStatuses ->
         if (line.routes.isEmpty()) {
             return@combine when (routeStatus) {
-                RefreshStatus.Running -> LineDetailUiState.Loading
-                is RefreshStatus.Failed -> LineDetailUiState.Error(routeStatus.error)
-                RefreshStatus.Succeeded -> LineDetailUiState.Content(line.line, emptyList(), null, RouteStopsState.Empty, line.lastUpdatedMillis, false)
+                RefreshStatus.Running -> LineUiState.Loading
+                is RefreshStatus.Failed -> LineUiState.Error(routeStatus.error)
+                RefreshStatus.Succeeded -> LineUiState.Content(line.line, emptyList(), null, RouteStopsState.Empty, line.lastUpdatedMillis, false)
             }
         }
         val stopStatus = routeCode?.let { stopStatuses[it] } ?: RefreshStatus.Running
@@ -99,7 +79,7 @@ class LineDetailViewModel @AssistedInject constructor(
             stopStatus is RefreshStatus.Failed -> RouteStopsState.Error(stopStatus.error)
             else -> RouteStopsState.Empty
         }
-        LineDetailUiState.Content(
+        LineUiState.Content(
             line = line.line,
             routes = line.routes,
             selectedRouteCode = routeCode,
@@ -107,7 +87,7 @@ class LineDetailViewModel @AssistedInject constructor(
             lastUpdatedMillis = line.lastUpdatedMillis,
             isOffline = routeStatus.isOffline || stopStatus.isOffline,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LineDetailUiState.Loading)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LineUiState.Loading)
 
     init {
         refreshRoutes(force = false)
@@ -125,7 +105,7 @@ class LineDetailViewModel @AssistedInject constructor(
 
     fun onRetry() {
         val state = uiState.value
-        if (state is LineDetailUiState.Content && state.selectedRouteCode != null) {
+        if (state is LineUiState.Content && state.selectedRouteCode != null) {
             refreshStops(state.selectedRouteCode, force = true)
         } else {
             refreshRoutes(force = true)

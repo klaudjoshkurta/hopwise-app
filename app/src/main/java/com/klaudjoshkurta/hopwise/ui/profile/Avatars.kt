@@ -1,15 +1,6 @@
 package com.klaudjoshkurta.hopwise.ui.profile
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
 import com.klaudjoshkurta.hopwise.R
 
 /** One avatar the user can pick. [id] is what the profile stores. */
@@ -36,16 +27,3 @@ val Avatars: List<Avatar> = listOf(
 
 /** The avatar for [id], falling back to the first one for an unknown id. */
 fun avatarFor(id: String?): Avatar = Avatars.firstOrNull { it.id == id } ?: Avatars.first()
-
-/** A round avatar image. Decorative: the name next to it says who it is. */
-@Composable
-fun AvatarImage(avatarId: String?, modifier: Modifier = Modifier, size: Dp? = null) {
-    Image(
-        painter = painterResource(avatarFor(avatarId).image),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = modifier
-            .then(if (size != null) Modifier.size(size) else Modifier)
-            .clip(CircleShape),
-    )
-}

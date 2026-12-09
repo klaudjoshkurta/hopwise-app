@@ -19,14 +19,20 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
 import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
+import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileForm
 
-/** Change the name or avatar picked during onboarding. */
+/**
+ * "Edit profile", opened from the menu: change the name or avatar picked during onboarding. Save
+ * stays disabled while the name is blank, and goes back once the profile is stored.
+ */
 @Composable
-fun EditProfileScreen(
+fun ProfileScreen(
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     AppScreen(
+        modifier = modifier,
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.profile_edit),

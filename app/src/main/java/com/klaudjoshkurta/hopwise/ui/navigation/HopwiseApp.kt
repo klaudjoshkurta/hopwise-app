@@ -17,15 +17,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.klaudjoshkurta.hopwise.ui.about.AboutScreen
-import com.klaudjoshkurta.hopwise.ui.lines.LineDetailScreen
+import com.klaudjoshkurta.hopwise.ui.home.HomeScreen
+import com.klaudjoshkurta.hopwise.ui.line.LineScreen
 import com.klaudjoshkurta.hopwise.ui.lines.LinesScreen
 import com.klaudjoshkurta.hopwise.ui.menu.MenuScreen
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingScreen
-import com.klaudjoshkurta.hopwise.ui.profile.EditProfileScreen
+import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
+import com.klaudjoshkurta.hopwise.ui.search.SearchScreen
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsScreen
-import com.klaudjoshkurta.hopwise.ui.stopdetail.StopDetailScreen
-import com.klaudjoshkurta.hopwise.ui.stops.HomeScreen
-import com.klaudjoshkurta.hopwise.ui.stops.SearchScreen
+import com.klaudjoshkurta.hopwise.ui.stop.StopScreen
 
 /**
  * The navigation graph. First launch opens onboarding; once a profile exists the home map is the
@@ -49,8 +49,8 @@ fun HopwiseApp(
         navController = navController,
         startDestination = startDestination,
     ) {
-        val openStop: (String) -> Unit = { navController.navigate(StopDetailRoute(it)) }
-        val openLine: (String) -> Unit = { navController.navigate(LineDetailRoute(it)) }
+        val openStop: (String) -> Unit = { navController.navigate(StopRoute(it)) }
+        val openLine: (String) -> Unit = { navController.navigate(LineRoute(it)) }
 
         composable<HomeRoute> {
             HomeScreen(
@@ -71,31 +71,31 @@ fun HopwiseApp(
         composable<MenuRoute> {
             MenuScreen(
                 onBack = navController::navigateUp,
-                onEditProfile = { navController.navigate(EditProfileRoute) },
+                onEditProfile = { navController.navigate(ProfileRoute) },
                 onOpenLines = { navController.navigate(LinesRoute) },
                 onOpenSettings = { navController.navigate(SettingsRoute) },
                 onOpenAbout = { navController.navigate(AboutRoute) },
             )
         }
-        composable<EditProfileRoute> { EditProfileScreen(onBack = navController::navigateUp) }
+        composable<ProfileRoute> { ProfileScreen(onBack = navController::navigateUp) }
         composable<SearchRoute> {
             SearchScreen(onOpenStop = openStop, onOpenLine = openLine, onBack = navController::navigateUp)
         }
         composable<LinesRoute> { LinesScreen(onOpenLine = openLine, onBack = navController::navigateUp) }
         composable<SettingsRoute> { SettingsScreen(onBack = navController::navigateUp) }
         composable<AboutRoute> { AboutScreen(onBack = navController::navigateUp) }
-        composable<StopDetailRoute>(
-            deepLinks = listOf(navDeepLink<StopDetailRoute>(basePath = STOP_DEEP_LINK_BASE)),
+        composable<StopRoute>(
+            deepLinks = listOf(navDeepLink<StopRoute>(basePath = STOP_DEEP_LINK_BASE)),
         ) { entry ->
-            StopDetailScreen(
-                stopCode = entry.toRoute<StopDetailRoute>().stopCode,
+            StopScreen(
+                stopCode = entry.toRoute<StopRoute>().stopCode,
                 onBack = navController::navigateUp,
                 onOpenLine = openLine,
             )
         }
-        composable<LineDetailRoute> { entry ->
-            LineDetailScreen(
-                lineCode = entry.toRoute<LineDetailRoute>().lineCode,
+        composable<LineRoute> { entry ->
+            LineScreen(
+                lineCode = entry.toRoute<LineRoute>().lineCode,
                 onBack = navController::navigateUp,
                 onOpenStop = openStop,
             )

@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /*
  * Type-safe navigation routes: each destination is a @Serializable type and its arguments are
- * properties, so `navigate(StopDetailRoute("400075"))` is checked by the compiler (no URL strings).
+ * properties, so `navigate(StopRoute("400075"))` is checked by the compiler (no URL strings).
  */
 
 @Serializable data object HomeRoute
@@ -13,10 +13,10 @@ import kotlinx.serialization.Serializable
 @Serializable data object SettingsRoute
 @Serializable data object OnboardingRoute
 @Serializable data object MenuRoute
-@Serializable data object EditProfileRoute
+@Serializable data object ProfileRoute
 @Serializable data object AboutRoute
-@Serializable data class StopDetailRoute(val stopCode: String)
-@Serializable data class LineDetailRoute(val lineCode: String)
+@Serializable data class StopRoute(val stopCode: String)
+@Serializable data class LineRoute(val lineCode: String)
 
 const val STOP_DEEP_LINK_BASE = "hopwise://stop"
 

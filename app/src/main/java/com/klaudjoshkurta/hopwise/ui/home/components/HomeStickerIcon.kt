@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.stops
+package com.klaudjoshkurta.hopwise.ui.home.components
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -26,7 +26,7 @@ import kotlin.math.sin
 
 /** A map icon with its size, so the map draws it at exactly that size. */
 @Immutable
-data class StickerIcon(val painter: Painter, val size: DpSize)
+data class HomeStickerIcon(val painter: Painter, val size: DpSize)
 
 /**
  * Turns image [res] into a sticker: a white border traced around its silhouette and a soft
@@ -34,12 +34,12 @@ data class StickerIcon(val painter: Painter, val size: DpSize)
  * the border and shadow, so its centre stays the image's centre.
  */
 @Composable
-fun rememberStickerIcon(
+fun rememberHomeStickerIcon(
     @DrawableRes res: Int,
     iconSize: Dp,
     border: Dp,
     shadowBlur: Dp,
-): StickerIcon {
+): HomeStickerIcon {
     val source: ImageBitmap = ImageBitmap.imageResource(res)
     val density = LocalDensity.current
     return remember(source, density, iconSize, border, shadowBlur) {
@@ -52,7 +52,7 @@ fun rememberStickerIcon(
             )
         }
         val size = with(density) { DpSize(bitmap.width.toDp(), bitmap.height.toDp()) }
-        StickerIcon(BitmapPainter(bitmap.asImageBitmap()), size)
+        HomeStickerIcon(BitmapPainter(bitmap.asImageBitmap()), size)
     }
 }
 

@@ -20,26 +20,23 @@ import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 
-/** Appearance (light, dark or auto) and language. About now has its own screen. */
+/**
+ * Appearance (light, dark or follow the system) and language, each as a group of radio rows.
+ * Changes are saved straight away and applied app-wide by MainActivity.
+ */
 @Composable
-fun SettingsScreen(onBack: (() -> Unit)? = null, viewModel: SettingsViewModel = hiltViewModel()) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsContent(state, viewModel::onSelectLanguage, viewModel::onSelectThemeMode, onBack = onBack)
-}
-
-@Composable
-fun SettingsContent(
-    state: SettingsUiState,
-    onSelectLanguage: (AppLanguage) -> Unit,
-    onSelectThemeMode: (ThemeMode) -> Unit,
-    modifier: Modifier = Modifier,
+fun SettingsScreen(
     onBack: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
     AppScreen(modifier = modifier, topBar = {
         AppTopBar(stringResource(R.string.nav_settings), onBack = onBack, backContentDescription = stringResource(R.string.cd_back))
     }) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
-            when (state) {
+            when (val current = state) {
                 SettingsUiState.Loading -> item { SkeletonList(stringResource(R.string.loading), rows = 3) }
                 is SettingsUiState.Content -> {
                     item { SectionHeader(stringResource(R.string.settings_appearance)) }
@@ -48,8 +45,8 @@ fun SettingsContent(
                             ThemeMode.entries.forEach { mode ->
                                 AppRadioRow(
                                     text = stringResource(mode.labelRes()),
-                                    selected = state.themeMode == mode,
-                                    onClick = { onSelectThemeMode(mode) },
+                                    selected = current.themeMode == mode,
+                                    onClick = { viewModel.onSelectThemeMode(mode) },
                                 )
                             }
                         }
@@ -60,8 +57,8 @@ fun SettingsContent(
                             AppLanguage.entries.forEach { language ->
                                 AppRadioRow(
                                     text = stringResource(language.labelRes()),
-                                    selected = state.language == language,
-                                    onClick = { onSelectLanguage(language) },
+                                    selected = current.language == language,
+                                    onClick = { viewModel.onSelectLanguage(language) },
                                 )
                             }
                         }
@@ -72,12 +69,14 @@ fun SettingsContent(
     }
 }
 
+/** The label shown for each theme option. */
 private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
 }
 
+/** The label shown for each language option. */
 private fun AppLanguage.labelRes(): Int = when (this) {
     AppLanguage.SYSTEM -> R.string.language_system
     AppLanguage.ENGLISH -> R.string.language_english

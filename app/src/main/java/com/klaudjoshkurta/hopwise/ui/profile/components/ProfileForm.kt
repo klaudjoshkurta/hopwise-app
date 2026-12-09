@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.profile
+package com.klaudjoshkurta.hopwise.ui.profile.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.ui.profile.Avatars
 
 private const val AVATARS_PER_ROW = 4
 
@@ -64,12 +65,13 @@ fun ProfileForm(
             style = MaterialTheme.typography.titleSmall,
         )
         Spacer(Modifier.height(12.dp))
-        AvatarPicker(selectedId = avatarId, onSelect = onAvatarSelected)
+        ProfileAvatarPicker(selectedId = avatarId, onSelect = onAvatarSelected)
     }
 }
 
+/** Avatars in rows of four; the selected one gets a ring. Works as a radio group for TalkBack. */
 @Composable
-private fun AvatarPicker(selectedId: String, onSelect: (String) -> Unit) {
+private fun ProfileAvatarPicker(selectedId: String, onSelect: (String) -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.selectableGroup(),
@@ -94,7 +96,7 @@ private fun AvatarPicker(selectedId: String, onSelect: (String) -> Unit) {
                             .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(avatar.id) })
                             .semantics { contentDescription = description },
                     ) {
-                        AvatarImage(avatarId = avatar.id, modifier = Modifier.fillMaxSize())
+                        ProfileAvatarImage(avatarId = avatar.id, modifier = Modifier.fillMaxSize())
                     }
                 }
             }

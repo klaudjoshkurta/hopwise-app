@@ -1,10 +1,8 @@
-package com.klaudjoshkurta.hopwise.ui.stops
+package com.klaudjoshkurta.hopwise.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.klaudjoshkurta.hopwise.domain.model.DataError
-import com.klaudjoshkurta.hopwise.domain.model.Line
-import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.isOffline
 import com.klaudjoshkurta.hopwise.domain.model.errorOrNull
 import com.klaudjoshkurta.hopwise.domain.usecase.AddRecentStopUseCase
@@ -29,23 +27,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed interface SearchResultsState {
-    /** Empty query: show the hint. */
-    data object Idle : SearchResultsState
-    data object Loading : SearchResultsState
-    data class Empty(val query: String) : SearchResultsState
-    data class Content(val stops: List<Stop>, val lines: List<Line>) : SearchResultsState
-}
-
-data class SearchUiState(
-    val results: SearchResultsState = SearchResultsState.Idle,
-    /** The line list couldn't be refreshed because we're offline; search still runs on the cache. */
-    val isOffline: Boolean = false,
-    val linesError: DataError? = null,
-    /** Stops opened from search before, newest first; shown while the query is empty. */
-    val recentStops: List<Stop> = emptyList(),
-)
-
+/**
+ * Searches stops and lines as the user types (debounced), and keeps the recent stops shown before
+ * a query is typed. Also makes sure the line list is cached so line search works offline.
+ */
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SearchViewModel @Inject constructor(

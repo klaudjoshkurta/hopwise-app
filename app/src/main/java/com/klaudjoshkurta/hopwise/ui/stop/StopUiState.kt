@@ -1,0 +1,32 @@
+package com.klaudjoshkurta.hopwise.ui.stop
+
+import com.klaudjoshkurta.hopwise.domain.model.Arrival
+import com.klaudjoshkurta.hopwise.domain.model.DataError
+import com.klaudjoshkurta.hopwise.domain.model.Stop
+
+/** What the stop screen (and the stop sheet on Home) shows for one stop's arrivals. */
+sealed interface StopUiState {
+    val stopCode: String
+
+    /** First load, nothing cached yet. */
+    data class Loading(override val stopCode: String) : StopUiState
+
+    /** The first refresh failed and there is nothing cached to show. */
+    data class Error(override val stopCode: String, val error: DataError) : StopUiState
+
+    /**
+     * Cached arrivals (possibly empty → "no upcoming buses").
+     * [isOffline] shows the offline banner; [refreshError] is a non-offline failure of the latest refresh.
+     */
+    data class Content(
+        override val stopCode: String,
+        val stop: Stop?,
+        val arrivals: List<Arrival>,
+        val isFavorite: Boolean,
+        val lastUpdatedMillis: Long?,
+        val isOffline: Boolean = false,
+        val refreshError: DataError? = null,
+    ) : StopUiState {
+        val isEmpty: Boolean get() = arrivals.isEmpty()
+    }
+}

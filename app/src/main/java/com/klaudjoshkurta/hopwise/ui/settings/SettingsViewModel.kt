@@ -16,11 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed interface SettingsUiState {
-    data object Loading : SettingsUiState
-    data class Content(val language: AppLanguage, val themeMode: ThemeMode) : SettingsUiState
-}
-
+/** Reads and saves the theme mode and app language shown on the settings screen. */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     observeLanguage: ObserveLanguageUseCase,

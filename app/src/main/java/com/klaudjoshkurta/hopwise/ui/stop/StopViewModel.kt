@@ -1,10 +1,7 @@
-package com.klaudjoshkurta.hopwise.ui.stopdetail
+package com.klaudjoshkurta.hopwise.ui.stop
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.klaudjoshkurta.hopwise.domain.model.Arrival
-import com.klaudjoshkurta.hopwise.domain.model.DataError
-import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.usecase.GetStopArrivalsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveIsFavoriteUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveStopUseCase
@@ -28,38 +25,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-sealed interface StopDetailUiState {
-    val stopCode: String
-
-    /** First load, nothing cached yet. */
-    data class Loading(override val stopCode: String) : StopDetailUiState
-
-    /** The first refresh failed and there is nothing cached to show. */
-    data class Error(override val stopCode: String, val error: DataError) : StopDetailUiState
-
-    /**
-     * Cached arrivals (possibly empty → "no upcoming buses").
-     * [isOffline] shows the offline banner; [refreshError] is a non-offline failure of the latest refresh.
-     */
-    data class Content(
-        override val stopCode: String,
-        val stop: Stop?,
-        val arrivals: List<Arrival>,
-        val isFavorite: Boolean,
-        val lastUpdatedMillis: Long?,
-        val isOffline: Boolean = false,
-        val refreshError: DataError? = null,
-    ) : StopDetailUiState {
-        val isEmpty: Boolean get() = arrivals.isEmpty()
-    }
-}
-
 /**
- * Stop detail. The stop code comes in through assisted injection, so the ViewModel takes it as a
- * plain constructor argument (no SavedStateHandle needed).
+ * A single stop's arrivals and favourite state, used by the stop screen and by the stop sheet on
+ * Home. The stop code comes in through assisted injection, so the ViewModel takes it as a plain
+ * constructor argument (no SavedStateHandle needed).
  */
-@HiltViewModel(assistedFactory = StopDetailViewModel.Factory::class)
-class StopDetailViewModel @AssistedInject constructor(
+@HiltViewModel(assistedFactory = StopViewModel.Factory::class)
+class StopViewModel @AssistedInject constructor(
     @Assisted private val stopCode: String,
     getStopArrivals: GetStopArrivalsUseCase,
     observeStop: ObserveStopUseCase,
@@ -70,7 +42,7 @@ class StopDetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(stopCode: String): StopDetailViewModel
+        fun create(stopCode: String): StopViewModel
     }
 
     private val retryRequests = Channel<Unit>(Channel.CONFLATED)
@@ -92,7 +64,7 @@ class StopDetailViewModel @AssistedInject constructor(
         }
     }
 
-    val uiState: StateFlow<StopDetailUiState> = combine(
+    val uiState: StateFlow<StopUiState> = combine(
         getStopArrivals(stopCode),
         observeStop(stopCode),
         observeIsFavorite(stopCode),
@@ -100,10 +72,10 @@ class StopDetailViewModel @AssistedInject constructor(
     ) { cachedArrivals, stop, isFavorite, status ->
         when {
             cachedArrivals.lastUpdatedMillis == null && status is RefreshStatus.Running ->
-                StopDetailUiState.Loading(stopCode)
+                StopUiState.Loading(stopCode)
             cachedArrivals.lastUpdatedMillis == null && status is RefreshStatus.Failed ->
-                StopDetailUiState.Error(stopCode, status.error)
-            else -> StopDetailUiState.Content(
+                StopUiState.Error(stopCode, status.error)
+            else -> StopUiState.Content(
                 stopCode = stopCode,
                 stop = stop,
                 arrivals = cachedArrivals.data,
@@ -113,7 +85,7 @@ class StopDetailViewModel @AssistedInject constructor(
                 refreshError = status.errorOrNull?.takeUnless { status.isOffline },
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StopDetailUiState.Loading(stopCode))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StopUiState.Loading(stopCode))
 
     fun onRetry() {
         retryRequests.trySend(Unit)

@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.stops
+package com.klaudjoshkurta.hopwise.ui.home.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -96,25 +96,25 @@ private const val ATHENS_LONGITUDE = 23.7275
 private const val FOCUS_ZOOM = 16.5
 
 /** A request to fly the camera to [point]. A new [id] repeats the flight to the same place. */
-data class MapFocus(val point: GeoPoint, val id: Long)
+data class HomeMapFocus(val point: GeoPoint, val id: Long)
 
 /**
  * OpenFreeMap Positron, edge to edge. POI symbols from the base style stay hidden. Pins are OASA
  * stops, and a tap reports that stop's code.
  */
 @Composable
-fun StopsMap(
+fun HomeMap(
     stops: List<Stop>,
     userLocation: GeoPoint?,
     cameraTarget: GeoPoint?,
     recenterSignal: Int,
-    focus: MapFocus?,
+    focus: HomeMapFocus?,
     onOpenStop: (stopCode: String) -> Unit,
     onVisibleBounds: (MapBounds) -> Unit,
     modifier: Modifier = Modifier,
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
-    val busSticker = rememberStickerIcon(
+    val busSticker = rememberHomeStickerIcon(
         res = R.drawable.ic_map_bus_stop,
         iconSize = STOP_ICON_SIZE,
         border = STICKER_BORDER,

@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.stops
+package com.klaudjoshkurta.hopwise.ui.home.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -25,16 +25,16 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 
 /** The two lists the Home sheet can show. */
-enum class SheetTab(@StringRes val label: Int) {
+enum class HomeSheetTab(@StringRes val label: Int) {
     Nearby(R.string.tab_nearby),
     Favorites(R.string.tab_favorites),
 }
 
 /** A pill-shaped segmented control: grey track, the selected tab raised in white. */
 @Composable
-fun SheetTabs(
-    selected: SheetTab,
-    onSelect: (SheetTab) -> Unit,
+fun HomeSheetTabs(
+    selected: HomeSheetTab,
+    onSelect: (HomeSheetTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val trackShape = RoundedCornerShape(50)
@@ -47,7 +47,7 @@ fun SheetTabs(
             .padding(4.dp)
             .selectableGroup(),
     ) {
-        SheetTab.entries.forEach { tab ->
+        HomeSheetTab.entries.forEach { tab ->
             val isSelected = tab == selected
             Box(
                 contentAlignment = Alignment.Center,

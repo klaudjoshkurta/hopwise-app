@@ -1,4 +1,4 @@
-package com.klaudjoshkurta.hopwise.ui.stops
+package com.klaudjoshkurta.hopwise.ui.home.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,24 +26,28 @@ import com.klaudjoshkurta.hopwise.designsystem.component.AppIconButton
 import com.klaudjoshkurta.hopwise.designsystem.component.FavoriteToggle
 import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
-import com.klaudjoshkurta.hopwise.ui.stopdetail.StopDetailBody
-import com.klaudjoshkurta.hopwise.ui.stopdetail.StopDetailUiState
-import com.klaudjoshkurta.hopwise.ui.stopdetail.StopDetailViewModel
+import com.klaudjoshkurta.hopwise.ui.stop.StopUiState
+import com.klaudjoshkurta.hopwise.ui.stop.StopViewModel
+import com.klaudjoshkurta.hopwise.ui.stop.components.StopArrivals
 
-/** A stop's arrivals inside the Home sheet, in place of the nearby list. */
+/**
+ * A stop's arrivals inside the Home sheet, in place of the nearby list: a back button, the stop's
+ * name and a favourite toggle, then the same arrivals list as the full stop screen.
+ */
 @Composable
-fun StopDetailSheet(
+fun HomeStopSheet(
     stopCode: String,
     onBack: () -> Unit,
     onOpenLine: (lineCode: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: StopDetailViewModel = hiltViewModel<StopDetailViewModel, StopDetailViewModel.Factory>(
+    // Keyed apart from the full stop screen's ViewModel for the same stop.
+    viewModel: StopViewModel = hiltViewModel<StopViewModel, StopViewModel.Factory>(
         key = "sheet-$stopCode",
         creationCallback = { factory -> factory.create(stopCode) },
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val title = (state as? StopDetailUiState.Content)?.stop?.localizedName(preferGreekNames())
+    val title = (state as? StopUiState.Content)?.stop?.localizedName(preferGreekNames())
         ?: stringResource(R.string.stop_fallback_title, stopCode)
 
     Column(modifier.fillMaxSize()) {
@@ -67,7 +71,7 @@ fun StopDetailSheet(
                     .weight(1f)
                     .semantics { heading() },
             )
-            (state as? StopDetailUiState.Content)?.let { content ->
+            (state as? StopUiState.Content)?.let { content ->
                 FavoriteToggle(
                     isFavorite = content.isFavorite,
                     onToggle = viewModel::onToggleFavorite,
@@ -76,7 +80,7 @@ fun StopDetailSheet(
                 )
             }
         }
-        StopDetailBody(
+        StopArrivals(
             state = state,
             onRetry = viewModel::onRetry,
             onOpenLine = onOpenLine,
