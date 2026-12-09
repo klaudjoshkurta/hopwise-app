@@ -1,5 +1,10 @@
 package com.klaudjoshkurta.hopwise.ui.stops
 
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.animation.SizeTransform
 import com.klaudjoshkurta.hopwise.ui.profile.AvatarImage
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
@@ -204,6 +209,9 @@ fun HomeContent(
         scaffoldState = scaffoldState,
         modifier = modifier,
         sheetPeekHeight = peekHeight,
+        // Stop details stay at their peek height: no swiping them up, by drag or by scrolling.
+        sheetSwipeEnabled = selectedStopCode == null,
+        sheetDragHandle = { SheetHandle(fullyExpanded = sheetState.targetValue == SheetValue.Expanded) },
         // White in the light theme, the regular dark surface in the dark theme.
         sheetContainerColor = MaterialTheme.colorScheme.surface,
         sheetContent = {
@@ -300,6 +308,26 @@ fun HomeContent(
                     .statusBarsPadding()
                     .padding(LocateButtonMargin),
             )
+        }
+    }
+}
+
+/**
+ * The drag handle, hidden once the sheet is (or is settling) fully open. In its place sits a
+ * status-bar-tall gap, so the list never slides under the clock and icons.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetHandle(fullyExpanded: Boolean) {
+    AnimatedContent(
+        targetState = fullyExpanded,
+        transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
+        label = "sheetHandle",
+    ) { expanded ->
+        if (expanded) {
+            Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars))
+        } else {
+            BottomSheetDefaults.DragHandle()
         }
     }
 }
