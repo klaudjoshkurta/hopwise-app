@@ -1,6 +1,7 @@
 package com.klaudjoshkurta.hopwise.ui.stopdetail
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -87,7 +88,26 @@ fun StopDetailContent(
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        StopDetailBody(
+            state = state,
+            onRetry = onRetry,
+            onOpenLine = onOpenLine,
+            modifier = Modifier.padding(padding),
+        )
+    }
+}
+
+/** Stop code, freshness and arrivals: shared by the full screen and the Home map's sheet. */
+@Composable
+fun StopDetailBody(
+    state: StopDetailUiState,
+    onRetry: () -> Unit,
+    onOpenLine: (lineCode: String) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+) {
+    val preferGreek = preferGreekNames()
+    Column(modifier.fillMaxSize()) {
             when (state) {
                 is StopDetailUiState.Loading -> SkeletonList(loadingDescription = stringResource(R.string.loading))
                 is StopDetailUiState.Error -> ErrorState(
@@ -98,7 +118,7 @@ fun StopDetailContent(
                 )
                 is StopDetailUiState.Content -> {
                     FreshnessIndicator(lastUpdatedMillis = state.lastUpdatedMillis, isOffline = state.isOffline)
-                    LazyColumn(Modifier.fillMaxSize()) {
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
                         item {
                             AppText(
                                 text = stringResource(R.string.stop_code, state.stopCode),
@@ -133,6 +153,5 @@ fun StopDetailContent(
                     }
                 }
             }
-        }
     }
 }

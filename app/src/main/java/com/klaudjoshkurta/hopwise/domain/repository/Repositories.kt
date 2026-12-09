@@ -7,6 +7,7 @@ import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
+import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,12 @@ interface StopsRepository {
 
     /** Stops near [point]: from the network when possible, otherwise from cached stops. */
     suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops>
+
+    /**
+     * Stops inside [bounds]. OASA only returns the nearest handful for one coordinate, so the
+     * implementation samples the rectangle and merges the results with whatever is already cached.
+     */
+    suspend fun stopsInBounds(bounds: MapBounds): DataResult<List<Stop>>
 
     /** Cached stops whose names match the already-normalized [normalizedQuery]. */
     fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>>
@@ -78,6 +85,9 @@ interface SettingsRepository {
 /** The device's location, behind an interface so the domain never touches Android location APIs. */
 interface LocationRepository {
     suspend fun currentLocation(): DataResult<GeoPoint>
+
+    /** Live location while collected. Emits nothing if location permission is missing. */
+    fun locationUpdates(): Flow<GeoPoint>
 }
 
 /** Wall-clock time, injectable so tests can control "now". */

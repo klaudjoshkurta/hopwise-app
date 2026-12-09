@@ -2,6 +2,7 @@
     <string name="loading">Φόρτωση…</string>
     <string name="retry">Δοκιμάστε ξανά</string>
     <string name="cd_back">Πίσω</string>
+    <string name="cd_menu">Μενού</string>
 
     <string name="nav_home">Αρχική</string>
     <string name="nav_search">Αναζήτηση</string>
@@ -39,13 +40,16 @@
     <string name="arrivals_empty_body">Δεν αναμένεται λεωφορείο ή τρόλεϊ σε αυτή τη στάση αυτή τη στιγμή.</string>
     <string name="unknown_line">Άγνωστη γραμμή</string>
 
+    <string name="map_bus_stops">Χάρτης στάσεων</string>
     <string name="home_favorites">Αγαπημένες στάσεις</string>
     <string name="home_favorites_empty_title">Δεν έχετε αγαπημένες στάσεις</string>
-    <string name="home_favorites_empty_body">Ανοίξτε μια στάση και πατήστε το αστέρι για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
+    <string name="home_favorites_empty_body">Πατήστε την καρδιά σε μια στάση για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
     <string name="home_nearby">Κοντινές στάσεις</string>
+    <string name="tab_nearby">Κοντινά</string>
+    <string name="tab_favorites">Αγαπημένα</string>
     <string name="home_no_arrivals_short">Δεν αναμένονται λεωφορεία</string>
     <string name="nearby_use_location">Χρήση της τοποθεσίας μου</string>
-    <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί μόνο την κατά προσέγγιση τοποθεσία σας και μόνο όταν το ζητήσετε.</string>
+    <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί την τοποθεσία σας μόνο όσο η εφαρμογή είναι ανοιχτή και μόνο όταν το ζητήσετε.</string>
     <string name="nearby_denied_title">Η άδεια τοποθεσίας απορρίφθηκε</string>
     <string name="nearby_denied_body">Κανένα πρόβλημα: μπορείτε ακόμα να αναζητάτε στάσεις. Για κοντινές στάσεις, επιτρέψτε την κατά προσέγγιση τοποθεσία.</string>
     <string name="nearby_permanently_denied_body">Η πρόσβαση στην τοποθεσία είναι απενεργοποιημένη για το Hopwise. Μπορείτε να την ενεργοποιήσετε από τις ρυθμίσεις της εφαρμογής.</string>
@@ -69,6 +73,7 @@
     <string name="stop_code">Κωδικός στάσης %1$s</string>
     <string name="favorite_add">Προσθήκη στα αγαπημένα</string>
     <string name="favorite_remove">Αφαίρεση από τα αγαπημένα</string>
+    <string name="stop_directions">Οδηγίες πεζή</string>
 
     <string name="lines_empty">Δεν υπάρχουν διαθέσιμες γραμμές ακόμα</string>
     <string name="line_title">Γραμμή %1$s</string>

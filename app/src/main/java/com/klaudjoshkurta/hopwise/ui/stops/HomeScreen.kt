@@ -1,56 +1,101 @@
 package com.klaudjoshkurta.hopwise.ui.stops
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.designsystem.component.AppButton
-import com.klaudjoshkurta.hopwise.designsystem.component.AppCard
-import com.klaudjoshkurta.hopwise.designsystem.component.AppDivider
-import com.klaudjoshkurta.hopwise.designsystem.component.AppIconButton
 import com.klaudjoshkurta.hopwise.designsystem.component.AppOutlinedButton
-import com.klaudjoshkurta.hopwise.designsystem.component.AppScreen
-import com.klaudjoshkurta.hopwise.designsystem.component.AppText
-import com.klaudjoshkurta.hopwise.designsystem.component.AppTopBar
-import com.klaudjoshkurta.hopwise.designsystem.component.ArrivalRow
 import com.klaudjoshkurta.hopwise.designsystem.component.EmptyState
 import com.klaudjoshkurta.hopwise.designsystem.component.ErrorState
 import com.klaudjoshkurta.hopwise.designsystem.component.OfflineBanner
-import com.klaudjoshkurta.hopwise.designsystem.component.SectionHeader
 import com.klaudjoshkurta.hopwise.designsystem.component.SkeletonList
-import com.klaudjoshkurta.hopwise.designsystem.component.StopListItem
-import com.klaudjoshkurta.hopwise.designsystem.component.TextEmphasis
 import com.klaudjoshkurta.hopwise.designsystem.icon.HopwiseIcons
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.MapBounds
+import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.location.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.location.openAppSettings
 import com.klaudjoshkurta.hopwise.location.rememberLocationPermissionState
-import com.klaudjoshkurta.hopwise.ui.common.FreshnessIndicator
-import com.klaudjoshkurta.hopwise.ui.common.arrivalContentDescription
 import com.klaudjoshkurta.hopwise.ui.common.distanceText
 import com.klaudjoshkurta.hopwise.ui.common.errorMessage
-import com.klaudjoshkurta.hopwise.ui.common.minutesText
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** Height of the sheet when collapsed: handle, header and about two stop rows. */
+private val SheetPeekHeight = 240.dp
+
+/** A bit taller while a stop's arrivals are shown, so a few of them fit without dragging. */
+private val DetailSheetPeekHeight = 340.dp
+
+private val LocateButtonSize = 40.dp
+private val LocateButtonMargin = 16.dp
 
 @Composable
 fun HomeScreen(
-    onOpenStop: (stopCode: String) -> Unit,
+    onOpenLine: (lineCode: String) -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenLines: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,7 +115,7 @@ fun HomeScreen(
         onPauseOrDispose { }
     }
 
-    // Already granted earlier → show nearby stops straight away (we never ask on screen open).
+    // Already granted earlier → center the map straight away (we never ask on screen open).
     LaunchedEffect(permission.status) {
         if (permission.status == LocationPermissionStatus.Granted && state.nearby is NearbyState.Idle) {
             viewModel.onLoadNearby()
@@ -79,92 +124,257 @@ fun HomeScreen(
 
     HomeContent(
         state = state,
-        onOpenStop = onOpenStop,
-        onOpenSearch = onOpenSearch,
+        onOpenLine = onOpenLine,
+        menuActions = HomeMenuActions(onOpenSearch, onOpenLines, onOpenSettings),
+        onVisibleBounds = viewModel::onVisibleBounds,
+        onToggleFavorite = viewModel::onToggleFavorite,
         onUseLocation = {
-            if (permission.status == LocationPermissionStatus.Granted) viewModel.onLoadNearby() else permission.request()
+            val granted = permission.status == LocationPermissionStatus.Granted
+            // Approximate-only grants are blurred by kilometres: offer the upgrade to precise once.
+            if (granted && (permission.isPrecise || permission.hasRequested)) viewModel.onLoadNearby()
+            else permission.request()
         },
         onOpenAppSettings = { context.openAppSettings() },
     )
 }
 
+/**
+ * The map edge to edge, with a permanent sheet that can be dragged up but not hidden. The sheet
+ * lists nearby stops; tapping a pin or a stop shows that stop's arrivals in its place.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
     state: HomeUiState,
-    onOpenStop: (String) -> Unit,
-    onOpenSearch: () -> Unit,
+    onOpenLine: (String) -> Unit,
+    menuActions: HomeMenuActions,
+    onVisibleBounds: (MapBounds) -> Unit,
+    onToggleFavorite: (stopCode: String) -> Unit,
     onUseLocation: () -> Unit,
     onOpenAppSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AppScreen(
+    var recenterSignal by rememberSaveable { mutableIntStateOf(0) }
+    var selectedStopCode by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTab by rememberSaveable { mutableStateOf(SheetTab.Nearby) }
+    val mapDescription = stringResource(R.string.map_bus_stops)
+    val sheetState = rememberStandardBottomSheetState(skipHiddenState = true)
+    val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
+    val scope = rememberCoroutineScope()
+    val navBarHeight = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
+    var mapFocus by remember { mutableStateOf<MapFocus?>(null) }
+    val targetPeekHeight = navBarHeight + if (selectedStopCode != null) DetailSheetPeekHeight else SheetPeekHeight
+    val peekHeight by animateDpAsState(
+        targetValue = targetPeekHeight,
+        label = "sheetPeekHeight",
+    )
+
+    val openStop: (String) -> Unit = { code ->
+        selectedStopCode = code
+        // Show the details at their peek height, even if the list was dragged all the way up.
+        scope.launch { sheetState.partialExpand() }
+    }
+    val openStopFromList: (Stop) -> Unit = { stop ->
+        openStop(stop.code)
+        stop.location?.let { mapFocus = MapFocus(it, id = System.nanoTime()) }
+    }
+    val context = LocalContext.current
+    val openDirections: (GeoPoint) -> Unit = { context.openWalkingDirections(it) }
+    val closeStop = { selectedStopCode = null }
+    BackHandler(enabled = selectedStopCode != null, onBack = closeStop)
+
+    val recenter = {
+        recenterSignal++
+        val denied = state.nearby as? NearbyState.PermissionDenied
+        if (denied?.permanently == true) onOpenAppSettings() else onUseLocation()
+    }
+
+    BottomSheetScaffold(
+        scaffoldState = scaffoldState,
         modifier = modifier,
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.app_name),
-                actions = {
-                    AppIconButton(HopwiseIcons.Search, stringResource(R.string.nav_search), onOpenSearch)
-                },
-            )
+        sheetPeekHeight = peekHeight,
+        // White in the light theme; stays dark in the dark theme so text remains readable.
+        sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        sheetContent = {
+            AnimatedContent(
+                targetState = selectedStopCode,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "sheetContent",
+            ) { stopCode ->
+                if (stopCode != null) {
+                    StopDetailSheet(stopCode = stopCode, onBack = closeStop, onOpenLine = onOpenLine)
+                } else {
+                    NearbySheet(
+                        state = state,
+                        selectedTab = selectedTab,
+                        onSelectTab = { selectedTab = it },
+                        onOpenStop = openStopFromList,
+                        onToggleFavorite = onToggleFavorite,
+                        onDirections = openDirections,
+                        onUseLocation = onUseLocation,
+                        onOpenAppSettings = onOpenAppSettings,
+                    )
+                }
+            }
         },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (state.isOffline) FreshnessIndicator(state.lastUpdatedMillis, isOffline = true)
-            LazyColumn(Modifier.fillMaxSize()) {
-                item { SectionHeader(stringResource(R.string.home_favorites)) }
-                favoritesSection(state.favorites, onOpenStop)
-                item { Spacer(Modifier.height(8.dp)) }
-                item { SectionHeader(stringResource(R.string.home_nearby)) }
-                nearbySection(state.nearby, onOpenStop, onUseLocation, onOpenAppSettings)
+    ) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val mapHeightPx = constraints.maxHeight
+            StopsMap(
+                stops = state.mapStops,
+                userLocation = state.userLocation,
+                cameraTarget = state.nearby.cameraTarget(),
+                recenterSignal = recenterSignal,
+                focus = mapFocus,
+                onOpenStop = openStop,
+                onVisibleBounds = onVisibleBounds,
+                // Centre the camera in the part of the map the collapsed sheet leaves visible.
+                viewportInsets = PaddingValues(bottom = targetPeekHeight),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { contentDescription = mapDescription },
+            )
+            // Rides just above the sheet's top edge, following it as the sheet is dragged.
+            SmallFloatingActionButton(
+                onClick = recenter,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset {
+                        val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
+                            ?: (mapHeightPx - targetPeekHeight.toPx())
+                        IntOffset(
+                            x = -LocateButtonMargin.roundToPx(),
+                            y = (sheetTop - LocateButtonSize.toPx() - LocateButtonMargin.toPx()).roundToInt(),
+                        )
+                    },
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                contentColor = MaterialTheme.colorScheme.primary,
+            ) {
+                Icon(
+                    painter = painterResource(HopwiseIcons.LocateFixed),
+                    contentDescription = stringResource(R.string.nearby_use_location),
+                )
+            }
+            HomeMenu(
+                actions = menuActions,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(LocateButtonMargin),
+            )
+        }
+    }
+}
+
+/** Where the top-right menu can take the user. */
+data class HomeMenuActions(
+    val onOpenSearch: () -> Unit,
+    val onOpenLines: () -> Unit,
+    val onOpenSettings: () -> Unit,
+)
+
+@Composable
+private fun HomeMenu(actions: HomeMenuActions, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        SmallFloatingActionButton(
+            onClick = { expanded = true },
+            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Icon(painter = painterResource(HopwiseIcons.Menu), contentDescription = stringResource(R.string.cd_menu))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(
+                R.string.nav_search to actions.onOpenSearch,
+                R.string.nav_lines to actions.onOpenLines,
+                R.string.nav_settings to actions.onOpenSettings,
+            ).forEach { (label, action) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    onClick = {
+                        expanded = false
+                        action()
+                    },
+                )
             }
         }
     }
 }
 
-private fun LazyListScope.favoritesSection(
-    state: FavoritesState,
-    onOpenStop: (String) -> Unit
+@Composable
+private fun NearbySheet(
+    state: HomeUiState,
+    selectedTab: SheetTab,
+    onSelectTab: (SheetTab) -> Unit,
+    onOpenStop: (Stop) -> Unit,
+    onToggleFavorite: (stopCode: String) -> Unit,
+    onDirections: (GeoPoint) -> Unit,
+    onUseLocation: () -> Unit,
+    onOpenAppSettings: () -> Unit,
 ) {
-    when (state) {
-        FavoritesState.Loading -> item { SkeletonList(stringResource(R.string.loading), rows = 2) }
+    LazyColumn(Modifier.fillMaxWidth().fillMaxHeight()) {
+        item {
+            SheetTabs(
+                selected = selectedTab,
+                onSelect = onSelectTab,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            )
+        }
+        when (selectedTab) {
+            SheetTab.Nearby -> nearbySection(state, onOpenStop, onToggleFavorite, onDirections, onUseLocation, onOpenAppSettings)
+            SheetTab.Favorites -> favoritesSection(state, onOpenStop, onToggleFavorite, onDirections)
+        }
+        item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
+    }
+}
+
+private fun LazyListScope.favoritesSection(
+    uiState: HomeUiState,
+    onOpenStop: (Stop) -> Unit,
+    onToggleFavorite: (stopCode: String) -> Unit,
+    onDirections: (GeoPoint) -> Unit,
+) {
+    when (val state = uiState.favorites) {
+        FavoritesState.Loading -> item { SkeletonList(stringResource(R.string.loading), rows = 3) }
         FavoritesState.Empty -> item {
             EmptyState(
                 title = stringResource(R.string.home_favorites_empty_title),
                 message = stringResource(R.string.home_favorites_empty_body),
-                icon = HopwiseIcons.StarOutline,
+                icon = HopwiseIcons.HeartOutline,
             )
         }
-        is FavoritesState.Content -> items(state.favorites, key = { it.stop.code }) { favorite ->
-            val preferGreek = preferGreekNames()
-            AppCard(
-                onClick = { onOpenStop(favorite.stop.code) },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-            ) {
-                AppText(favorite.stop.localizedName(preferGreek), emphasis = TextEmphasis.Title)
-                if (favorite.nextArrivals.isEmpty()) {
-                    AppText(stringResource(R.string.home_no_arrivals_short), emphasis = TextEmphasis.Secondary)
-                }
-                favorite.nextArrivals.forEach { arrival ->
-                    ArrivalRow(
-                        lineId = arrival.lineId,
-                        direction = arrival.localizedRouteName(preferGreek),
-                        minutesText = minutesText(arrival.minutesUntilArrival),
-                        contentDescription = arrivalContentDescription(arrival, preferGreek),
-                        modifier = Modifier.padding(vertical = 0.dp),
-                    )
-                }
-                FreshnessIndicator(favorite.lastUpdatedMillis, isOffline = false)
+        is FavoritesState.Content -> {
+            if (uiState.isOffline) item { OfflineBanner(stringResource(R.string.offline_no_data)) }
+            itemsIndexed(state.favorites, key = { _, it -> "favorite-${it.stop.code}" }) { index, favorite ->
+                val stop = favorite.stop
+                if (index > 0) DashedDivider()
+                val meters = uiState.userLocation?.let { from -> stop.location?.let { from.distanceTo(it).roundToInt() } }
+                NearbyStopRow(
+                    name = stop.localizedName(preferGreekNames()),
+                    distance = meters?.let { distanceText(it) },
+                    arrivals = favorite.nextArrivals.takeIf { favorite.lastUpdatedMillis != null },
+                    isFavorite = true,
+                    onClick = { onOpenStop(stop) },
+                    onToggleFavorite = { onToggleFavorite(stop.code) },
+                    onDirections = stop.location?.let { location -> { onDirections(location) } },
+                )
             }
         }
     }
 }
 
 private fun LazyListScope.nearbySection(
-    state: NearbyState,
-    onOpenStop: (String) -> Unit,
+    uiState: HomeUiState,
+    onOpenStop: (Stop) -> Unit,
+    onToggleFavorite: (stopCode: String) -> Unit,
+    onDirections: (GeoPoint) -> Unit,
     onUseLocation: () -> Unit,
     onOpenAppSettings: () -> Unit,
 ) {
+    val state = uiState.nearby
     when (state) {
         NearbyState.Idle -> item {
             EmptyState(
@@ -199,15 +409,34 @@ private fun LazyListScope.nearbySection(
         NearbyState.Empty -> item { EmptyState(title = stringResource(R.string.nearby_empty), icon = HopwiseIcons.Location) }
         is NearbyState.Content -> {
             if (state.isFromCache) item { OfflineBanner(stringResource(R.string.nearby_cached)) }
-            items(state.stops, key = { "nearby-${it.stop.code}" }) { nearby ->
-                StopListItem(
-                    title = nearby.stop.localizedName(preferGreekNames()),
-                    subtitle = stringResource(R.string.stop_code, nearby.stop.code),
-                    trailing = if (nearby.distanceMeters != Int.MAX_VALUE) distanceText(nearby.distanceMeters) else null,
-                    onClick = { onOpenStop(nearby.stop.code) },
+            itemsIndexed(state.stops, key = { _, it -> "nearby-${it.stop.code}" }) { index, nearby ->
+                val stop = nearby.stop
+                if (index > 0) DashedDivider()
+                NearbyStopRow(
+                    name = stop.localizedName(preferGreekNames()),
+                    distance = if (nearby.distanceMeters != Int.MAX_VALUE) distanceText(nearby.distanceMeters) else null,
+                    arrivals = uiState.nearbyArrivals[stop.code]?.takeIf { it.lastUpdatedMillis != null }?.data,
+                    isFavorite = stop.code in uiState.favoriteStopCodes,
+                    onClick = { onOpenStop(stop) },
+                    onToggleFavorite = { onToggleFavorite(stop.code) },
+                    onDirections = stop.location?.let { location -> { onDirections(location) } },
                 )
-                AppDivider()
             }
         }
     }
 }
+
+/** Opens walking directions to [destination] in a maps app. */
+private fun Context.openWalkingDirections(destination: GeoPoint) {
+    val uri = Uri.parse(
+        "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=walking",
+    )
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+    } catch (_: ActivityNotFoundException) {
+        // No browser or maps app to handle it; nothing useful to do.
+    }
+}
+
+private fun NearbyState.cameraTarget(): GeoPoint? =
+    (this as? NearbyState.Content)?.let { it.userLocation ?: it.stops.firstNotNullOfOrNull { s -> s.stop.location } }

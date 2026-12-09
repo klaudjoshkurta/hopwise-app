@@ -17,4 +17,9 @@ object HopwiseIcons {
     @DrawableRes val Error = R.drawable.ic_error
     @DrawableRes val Close = R.drawable.ic_close
     @DrawableRes val Refresh = R.drawable.ic_refresh
+    @DrawableRes val Heart = R.drawable.ic_favorite
+    @DrawableRes val HeartOutline = R.drawable.ic_favorite_outline
+    @DrawableRes val Directions = R.drawable.ic_directions
+    @DrawableRes val Menu = R.drawable.ic_menu
+    @DrawableRes val LocateFixed = R.drawable.ic_locate_fixed
 }

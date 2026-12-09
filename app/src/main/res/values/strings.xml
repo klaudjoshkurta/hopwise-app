@@ -3,6 +3,7 @@
     <string name="loading">Loading…</string>
     <string name="retry">Try again</string>
     <string name="cd_back">Back</string>
+    <string name="cd_menu">Menu</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -44,13 +45,17 @@
     <string name="unknown_line">Unknown line</string>
 
     <!-- Home -->
+    <string name="map_bus_stops">Map of bus stops</string>
+    <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
     <string name="home_favorites">Favorite stops</string>
     <string name="home_favorites_empty_title">No favorite stops yet</string>
-    <string name="home_favorites_empty_body">Open a stop and tap the star to see its next buses here.</string>
+    <string name="home_favorites_empty_body">Tap the heart on a stop to see its next buses here.</string>
     <string name="home_nearby">Nearby stops</string>
+    <string name="tab_nearby">Nearby</string>
+    <string name="tab_favorites">Favorites</string>
     <string name="home_no_arrivals_short">No buses expected</string>
     <string name="nearby_use_location">Use my location</string>
-    <string name="nearby_explanation">See the stops around you. Hopwise only uses your approximate location, and only when you ask.</string>
+    <string name="nearby_explanation">See the stops around you. Hopwise only uses your location while the app is open, and only when you ask.</string>
     <string name="nearby_denied_title">Location permission denied</string>
     <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow approximate location.</string>
     <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
@@ -76,6 +81,7 @@
     <string name="stop_code">Stop code %1$s</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
+    <string name="stop_directions">Walking directions</string>
 
     <!-- Lines -->
     <string name="lines_empty">No lines available yet</string>
