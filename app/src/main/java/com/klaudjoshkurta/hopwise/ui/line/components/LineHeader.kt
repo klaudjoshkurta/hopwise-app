@@ -24,34 +24,36 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
 
 /**
- * The line's number on a large tinted block, with its name beside it and, once the selected
- * direction's stops are known, how many there are.
+ * The line's number on a large tinted block (left out until it's known), with its name beside it
+ * and, once the selected direction's stops are known, how many there are.
  */
 @Composable
-fun LineHeader(lineId: String, name: String, stopsCount: String?, modifier: Modifier = Modifier) {
+fun LineHeader(lineId: String?, name: String, stopsCount: String?, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .widthIn(min = 72.dp)
-                .height(56.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp),
-        ) {
-            Text(
-                text = lineId,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1,
-            )
+        if (lineId != null) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .widthIn(min = 72.dp)
+                    .height(56.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 12.dp),
+            ) {
+                Text(
+                    text = lineId,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                )
+            }
+            Spacer(Modifier.width(16.dp))
         }
-        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = name,

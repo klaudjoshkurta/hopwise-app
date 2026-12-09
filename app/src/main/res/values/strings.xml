@@ -123,7 +123,7 @@
         <item quantity="one">%d line</item>
         <item quantity="other">%d lines</item>
     </plurals>
-    <string name="line_title">Line %1$s</string>
+    <string name="line_title">Line</string>
     <string name="line_directions">Direction</string>
     <string name="line_routes_empty">No directions found for this line</string>
     <string name="line_stops_empty">No stops found for this direction</string>
@@ -167,7 +167,7 @@
     <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_appearance_description">Light, dark, or the same as your phone.</string>
-    <string name="theme_system">Auto (match system)</string>
+    <string name="theme_system">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 

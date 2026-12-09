@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.klaudjoshkurta.hopwise.domain.usecase.GetLineRoutesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetRouteStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshLineRoutesUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.RefreshLinesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshRouteStopsUseCase
 import com.klaudjoshkurta.hopwise.ui.common.RefreshStatus
 import com.klaudjoshkurta.hopwise.ui.common.isOffline
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -35,6 +37,7 @@ class LineViewModel @AssistedInject constructor(
     getLineRoutes: GetLineRoutesUseCase,
     private val getRouteStops: GetRouteStopsUseCase,
     private val refreshLineRoutes: RefreshLineRoutesUseCase,
+    private val refreshLines: RefreshLinesUseCase,
     private val refreshRouteStops: RefreshRouteStopsUseCase,
 ) : ViewModel() {
 
@@ -91,6 +94,11 @@ class LineViewModel @AssistedInject constructor(
 
     init {
         refreshRoutes(force = false)
+        // Opened straight from an arrival, the line list may never have been fetched, so the line's
+        // number and name aren't cached yet: fetch the list so the header doesn't show the internal code.
+        viewModelScope.launch {
+            if (lineWithRoutes.first().line == null) refreshLines(force = false)
+        }
         // Fetch each direction's stops the first time it's shown.
         viewModelScope.launch {
             effectiveRoute.collect { routeCode ->

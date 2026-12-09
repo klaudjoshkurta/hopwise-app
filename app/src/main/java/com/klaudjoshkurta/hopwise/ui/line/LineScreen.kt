@@ -88,12 +88,16 @@ fun LineScreen(
                     onRetry = viewModel::onRetry,
                 )
                 is LineUiState.Content -> {
+                    val preferGreek = preferGreekNames()
                     val line = current.line
                     val stopsCount = (current.stops as? RouteStopsState.Content)?.stops?.size
                     LineHeader(
-                        // Until the line itself is cached, its code stands in for the number.
-                        lineId = line?.id ?: lineCode,
-                        name = line?.localizedName(preferGreekNames()) ?: stringResource(R.string.line_title, lineCode),
+                        // Until the line itself is cached, leave the number out and name it after the
+                        // selected direction: the internal line code means nothing to riders.
+                        lineId = line?.id,
+                        name = line?.localizedName(preferGreek)
+                            ?: current.routes.firstOrNull { it.code == current.selectedRouteCode }?.localizedName(preferGreek)
+                            ?: stringResource(R.string.line_title),
                         stopsCount = stopsCount?.let { pluralStringResource(R.plurals.line_stops_count, it, it) },
                     )
                     FreshnessIndicator(current.lastUpdatedMillis, current.isOffline)

@@ -4,6 +4,8 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +40,7 @@ import com.klaudjoshkurta.hopwise.utils.agoText
  * [lastUpdatedMillis] is null to hide the freshness line (nothing loaded yet, or offline, where
  * the offline banner says it instead).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StopHeader(
     title: String,
@@ -62,7 +65,11 @@ fun StopHeader(
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Wraps the freshness text under the code when both don't fit (longer Greek labels, big fonts).
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Pill(text = stringResource(R.string.stop_code, stopCode))
                 if (lastUpdatedMillis != null) {
                     WithCurrentTime { now ->
@@ -71,6 +78,7 @@ fun StopHeader(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
+                            modifier = Modifier.align(Alignment.CenterVertically),
                         )
                     }
                 }
