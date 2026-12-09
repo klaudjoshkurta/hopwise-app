@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -23,8 +25,24 @@ android {
         versionName = "1.0"
     }
 
+    // Release signing: read from local.properties (git-ignored) or, on CI, from environment
+    // variables filled by repository secrets. Never commit the keystore or its passwords.
+    // When nothing is set the release build is left unsigned (bundleRelease still works).
+    val releaseKeystore = signingValue("HOPWISE_KEYSTORE_FILE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystore)
+                storePassword = signingValue("HOPWISE_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("HOPWISE_KEY_ALIAS")
+                keyPassword = signingValue("HOPWISE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -100,4 +118,19 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    /** Unit tests */
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
+/** A signing value from local.properties, else from the environment (CI secrets). */
+fun signingValue(key: String): String? {
+    val localProperties = rootProject.file("local.properties")
+    val fromFile = if (localProperties.exists()) {
+        Properties()
+            .apply { localProperties.inputStream().use { load(it) } }
+            .getProperty(key)
+    } else null
+    return fromFile?.takeIf { it.isNotBlank() } ?: System.getenv(key)?.takeIf { it.isNotBlank() }
 }

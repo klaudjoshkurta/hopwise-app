@@ -35,7 +35,6 @@
     <string name="profile_edit">Edit profile</string>
 
     <!-- Navigation -->
-    <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>
     <string name="nav_lines">Lines</string>
     <string name="nav_settings">Settings</string>
@@ -59,6 +58,9 @@
     </plurals>
     <string name="offline_updated_ago">Offline · updated %1$s</string>
     <string name="offline_no_data">Offline · showing saved data</string>
+    <string name="arrivals_refresh_failed">Couldn\'t refresh arrivals. Retrying automatically.</string>
+    <string name="map_stops_failed">Couldn\'t load stops for this area</string>
+    <string name="map_stops_offline">Offline · showing saved stops</string>
 
     <!-- Arrivals -->
     <string name="arrival_now">Now</string>
@@ -68,7 +70,6 @@
     </plurals>
     <string name="cd_arrival">Line %1$s, %2$s</string>
     <string name="cd_arrival_with_direction">Line %1$s towards %2$s, %3$s</string>
-    <string name="arrivals_header">Next arrivals</string>
     <string name="cd_close">Close</string>
     <string name="arrivals_empty_title">No upcoming buses</string>
     <string name="arrivals_empty_body">No buses or trolleys are expected at this stop right now.</string>
@@ -77,13 +78,10 @@
     <!-- Home -->
     <string name="map_bus_stops">Map of bus stops</string>
     <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
-    <string name="home_favorites">Favorite stops</string>
     <string name="home_favorites_empty_title">No favorite stops yet</string>
     <string name="home_favorites_empty_body">Tap the heart on a stop to see its next buses here.</string>
-    <string name="home_nearby">Nearby stops</string>
     <string name="tab_nearby">Nearby</string>
     <string name="tab_favorites">Favorites</string>
-    <string name="home_no_arrivals_short">No buses expected</string>
     <string name="nearby_use_location">Use my location</string>
     <string name="map_recenter">Back to my location</string>
     <string name="nearby_explanation">See the stops around you. Hopwise only uses your location while the app is open, and only when you ask.</string>
@@ -149,7 +147,11 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
     <string name="about_body">Hopwise shows live bus and trolley arrivals at Athens stops.</string>
-    <string name="about_data_source">OASA Telematics (unofficial). Data is provided as-is.</string>
+    <string name="about_data_source">From OASA Telematics. Hopwise is an independent app, not affiliated with or endorsed by OASA. Data is provided as-is.</string>
+    <string name="about_privacy_policy">Privacy policy</string>
+    <string name="about_privacy_policy_detail">What Hopwise stores and what it sends</string>
+    <!-- Swap for the policy page on the website once it is published. -->
+    <string name="privacy_policy_url" translatable="false">https://github.com/klaudjoshkurta/hopwise-app/blob/main/PRIVACY.md</string>
     <string name="about_version">Version %1$s</string>
     <string name="nav_about">About</string>
     <string name="menu_lines_subtitle">Every bus and trolley line in Athens</string>

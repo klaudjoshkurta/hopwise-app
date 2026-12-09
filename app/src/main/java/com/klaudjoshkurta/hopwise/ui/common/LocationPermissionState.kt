@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-/** Where the location permission (approximate or precise) stands, as far as the UI needs to know. */
+/** Where the (approximate) location permission stands, as far as the UI needs to know. */
 enum class LocationPermissionStatus {
     /** Granted: we can ask for a location. */
     Granted,
@@ -45,41 +45,28 @@ class LocationPermissionState internal constructor(
     var status by mutableStateOf(status)
         internal set
 
-    /** Whether precise (fine) location is granted, not just approximate. */
-    var isPrecise by mutableStateOf(false)
-        internal set
-
-    /** Whether we asked during this screen's lifetime, so an approximate grant isn't re-asked. */
-    var hasRequested by mutableStateOf(false)
-        internal set
-
     /** Shows the system dialog. Only ever called from a user action (never on screen open). */
     fun request() = onRequest()
 
     /** Re-reads the status, e.g. when returning from app settings. */
     fun refresh() {
         status = currentStatus()
-        isPrecise = isPreciseNow()
     }
-
-    internal var isPreciseNow: () -> Boolean = { false }
 }
 
 /**
- * Compose state for the location permission. We ask for precise location; Android lets the user
- * pick approximate instead, which is still enough to work (but blurred by up to a few kilometres). Android doesn't tell us directly whether a
- * denial is permanent, so we infer it: denied *and* no rationale to show *after* we've asked.
+ * Compose state for the location permission. Only approximate (coarse) location is requested: it
+ * is enough to find nearby stops. Android doesn't tell us directly whether a denial is permanent,
+ * so we infer it: denied *and* no rationale to show *after* we've asked.
  */
 @Composable
 fun rememberLocationPermissionState(onResult: (LocationPermissionStatus) -> Unit = {}): LocationPermissionState {
     val context = LocalContext.current
     var hasRequested by rememberSaveable { mutableStateOf(false) }
     lateinit var state: LocationPermissionState
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         hasRequested = true
-        state.hasRequested = true
-        state.isPrecise = context.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-        val granted = results.values.any { it } || context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val granted = isGranted || context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
         val status = when {
             granted -> LocationPermissionStatus.Granted
             context.findActivity()?.let {
@@ -93,21 +80,12 @@ fun rememberLocationPermissionState(onResult: (LocationPermissionStatus) -> Unit
     state = remember(launcher) {
         LocationPermissionState(
             status = context.currentLocationPermissionStatus(hasRequested),
-            onRequest = { launcher.launch(LOCATION_PERMISSIONS) },
+            onRequest = { launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
             currentStatus = { context.currentLocationPermissionStatus(hasRequested) },
-        ).apply {
-            isPreciseNow = { context.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) }
-            isPrecise = isPreciseNow()
-            this.hasRequested = hasRequested
-        }
+        )
     }
     return state
 }
-
-private val LOCATION_PERMISSIONS = arrayOf(
-    Manifest.permission.ACCESS_FINE_LOCATION,
-    Manifest.permission.ACCESS_COARSE_LOCATION,
-)
 
 private fun Context.hasPermission(permission: String): Boolean =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED

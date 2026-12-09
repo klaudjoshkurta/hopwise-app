@@ -1,0 +1,104 @@
+package com.klaudjoshkurta.hopwise.testing
+
+import com.klaudjoshkurta.hopwise.domain.model.Arrival
+import com.klaudjoshkurta.hopwise.domain.model.Cached
+import com.klaudjoshkurta.hopwise.domain.model.DataError
+import com.klaudjoshkurta.hopwise.domain.model.DataResult
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.Line
+import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
+import com.klaudjoshkurta.hopwise.domain.model.MapBounds
+import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
+import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
+import com.klaudjoshkurta.hopwise.domain.model.UserProfile
+import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
+import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
+import com.klaudjoshkurta.hopwise.domain.repository.RecentStopsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
+import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+
+/** Stops in memory. Search matches the way the database does: a substring of the search key. */
+class FakeStopsRepository(stops: List<Stop> = emptyList()) : StopsRepository {
+    val stops = MutableStateFlow(stops)
+
+    /** What [stopsInBounds] answers, and every call made to it as (bounds, force). */
+    var stopsInBoundsResult = StopsInBounds(emptyList())
+    val stopsInBoundsCalls = mutableListOf<Pair<MapBounds, Boolean>>()
+
+    override fun observeStop(stopCode: String): Flow<Stop?> = stops.map { all -> all.find { it.code == stopCode } }
+    override suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit> = DataResult.Success(Unit)
+    override suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops> =
+        DataResult.Failure(DataError.LocationUnavailable)
+
+    override suspend fun stopsInBounds(bounds: MapBounds, force: Boolean): StopsInBounds {
+        stopsInBoundsCalls += bounds to force
+        return stopsInBoundsResult
+    }
+
+    override fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>> = stops.map { all ->
+        all.filter { normalizedQuery in SearchNormalizer.searchKey(it.nameGreek, it.nameEnglish, it.code) }.take(limit)
+    }
+
+    override fun observeRouteStops(routeCode: String): Flow<Cached<List<Stop>>> = emptyFlow()
+    override suspend fun refreshRouteStops(routeCode: String, force: Boolean): DataResult<Unit> = DataResult.Success(Unit)
+}
+
+class FakeLinesRepository(lines: List<Line> = emptyList()) : LinesRepository {
+    val lines = MutableStateFlow(lines)
+    var refreshResult: DataResult<Unit> = DataResult.Success(Unit)
+
+    override fun observeLines(): Flow<Cached<List<Line>>> = lines.map { Cached(it, null) }
+    override suspend fun refreshLines(force: Boolean): DataResult<Unit> = refreshResult
+    override fun searchLines(normalizedQuery: String, limit: Int): Flow<List<Line>> = lines.map { all ->
+        all.filter {
+            normalizedQuery in SearchNormalizer.searchKey(it.nameGreek, it.nameEnglish) ||
+                SearchNormalizer.normalizeLineId(it.id).contains(normalizedQuery)
+        }.take(limit)
+    }
+
+    override fun observeLineWithRoutes(lineCode: String): Flow<LineWithRoutes> = emptyFlow()
+    override suspend fun refreshRoutes(lineCode: String, force: Boolean): DataResult<Unit> = DataResult.Success(Unit)
+}
+
+class FakeRecentStopsRepository : RecentStopsRepository {
+    override val recentStopCodes = MutableStateFlow<List<String>>(emptyList())
+    override suspend fun addRecentStop(stopCode: String, limit: Int) {
+        recentStopCodes.value = (listOf(stopCode) + recentStopCodes.value.minus(stopCode)).take(limit)
+    }
+    override suspend fun clearRecentStops() {
+        recentStopCodes.value = emptyList()
+    }
+}
+
+class FakeFavoritesRepository : FavoritesRepository {
+    val favorites = MutableStateFlow<List<Stop>>(emptyList())
+    override fun observeFavoriteStops(): Flow<List<Stop>> = favorites
+    override fun observeIsFavorite(stopCode: String): Flow<Boolean> = favorites.map { all -> all.any { it.code == stopCode } }
+    override suspend fun toggleFavorite(stopCode: String): Boolean = false
+}
+
+class FakeArrivalsRepository : ArrivalsRepository {
+    override fun observeArrivals(stopCode: String): Flow<Cached<List<Arrival>>> = flowOf(Cached(emptyList(), null))
+    override suspend fun refreshArrivals(stopCode: String): DataResult<Unit> = DataResult.Success(Unit)
+}
+
+class FakeLocationRepository : LocationRepository {
+    override suspend fun currentLocation(): DataResult<GeoPoint> = DataResult.Failure(DataError.LocationPermissionMissing)
+    override fun locationUpdates(): Flow<GeoPoint> = emptyFlow()
+}
+
+class FakeProfileRepository : ProfileRepository {
+    override val profile = MutableStateFlow<UserProfile?>(null)
+    override suspend fun saveProfile(profile: UserProfile) {
+        this.profile.value = profile
+    }
+}

@@ -1,0 +1,35 @@
+Hopwise
+Copyright (c) 2026 Klaudjo Shkurta. All rights reserved.
+
+This repository is published so that its source code can be read and evaluated, for example by
+recruiters, employers and reviewers. It is not open source software.
+
+PERMITTED
+You may view and read the source code, on GitHub or in a local copy made only for that purpose.
+
+NOT PERMITTED without prior written permission from the copyright holder
+- copying, modifying, merging or translating the source code or any part of it, or creating
+  derivative works from it;
+- building, compiling, running or distributing the software, or any version of it, whether for
+  commercial, personal or any other use;
+- publishing, sublicensing, selling or otherwise making the source code or the software available
+  to anyone else;
+- using the source code, or any part of it, in other software or to train machine-learning models.
+
+To use Hopwise, install it from Google Play.
+
+GITHUB
+Because this repository is public on GitHub, GitHub's Terms of Service allow GitHub users to view
+it and to fork it within GitHub. Doing so grants no other right: a fork is covered by this license
+in full.
+
+THIRD-PARTY COMPONENTS
+Third-party libraries, fonts, icons, avatars, map data and other material used by Hopwise remain
+under their own licenses, credited in the app's About screen. This license covers only the
+copyright holder's own work.
+
+NO WARRANTY
+The source code is provided "as is", without warranty of any kind, express or implied. In no event
+shall the copyright holder be liable for any claim, damages or other liability arising from it.
+
+For permission requests, open an issue at https://github.com/klaudjoshkurta/hopwise-app/issues.

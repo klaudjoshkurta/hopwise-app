@@ -41,8 +41,10 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
     // The field owns the text; the ViewModel only hears about changes (and restores it on return).
-    val textFieldState = rememberTextFieldState(viewModel.query.value)
+    // rememberTextFieldState only reads its initial value once, so later query changes don't reset it.
+    val textFieldState = rememberTextFieldState(query)
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(textFieldState) {

@@ -101,6 +101,24 @@ fun OfflineBanner(text: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** A refresh failed for a reason other than being offline; cached content still shows below. */
+@Composable
+fun ErrorBanner(text: String, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Icon(painterResource(R.drawable.ic_error), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
 /** Pulsing placeholder rows shown while the first data loads. */
 @Composable
 fun SkeletonList(loadingDescription: String, modifier: Modifier = Modifier, rows: Int = 6) {
@@ -152,5 +170,5 @@ fun WithCurrentTime(intervalMillis: Long = 15_000, content: @Composable (nowMill
     content(now)
 }
 
-/** Tests and previews provide a fixed "now" here so relative times are deterministic. */
+/** Previews (and any future UI tests) provide a fixed "now" here so relative times are deterministic. */
 val LocalFixedTime = staticCompositionLocalOf<Long?> { null }

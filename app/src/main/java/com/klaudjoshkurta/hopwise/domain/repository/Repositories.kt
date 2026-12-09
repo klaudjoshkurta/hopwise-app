@@ -10,6 +10,7 @@ import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
@@ -40,9 +41,10 @@ interface StopsRepository {
 
     /**
      * Stops inside [bounds]. OASA only returns the nearest handful for one coordinate, so the
-     * implementation samples the rectangle and merges the results with whatever is already cached.
+     * implementation looks up a few points in the rectangle (skipping ones looked up recently, and
+     * pausing after failures) and returns everything cached inside it. [force] skips the pause.
      */
-    suspend fun stopsInBounds(bounds: MapBounds): DataResult<List<Stop>>
+    suspend fun stopsInBounds(bounds: MapBounds, force: Boolean = false): StopsInBounds
 
     /** Cached stops whose names match the already-normalized [normalizedQuery]. */
     fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>>

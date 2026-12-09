@@ -3,6 +3,7 @@ package com.klaudjoshkurta.hopwise.ui.about.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
@@ -54,14 +56,18 @@ fun AboutCreditsCard(credits: List<AboutCredit>, modifier: Modifier = Modifier) 
     }
 }
 
-/** A credit: its icon on a soft blue square, the title, and the detail underneath in a muted colour. */
+/**
+ * A credit: its icon on a soft blue square, the title, and the detail underneath in a muted colour.
+ * With [onClick] the row becomes a link and shows a chevron.
+ */
 @Composable
-fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier) {
+fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Box(
@@ -84,6 +90,15 @@ fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier) {
                 text = stringResource(credit.detail),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
+            )
+        }
+        if (onClick != null) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
     }

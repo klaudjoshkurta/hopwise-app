@@ -32,6 +32,26 @@ jobs:
       - name: Lint and build
         run: ./gradlew lint assembleDebug
 
+      - name: Unit tests
+        run: ./gradlew test
+
+      # Signed only when the repository secrets are set (never on pull requests from forks, which
+      # don't get secrets); otherwise an unsigned bundle still proves the minified build works.
+      - name: Restore release keystore
+        env:
+          HOPWISE_KEYSTORE_BASE64: ${{ secrets.HOPWISE_KEYSTORE_BASE64 }}
+        if: env.HOPWISE_KEYSTORE_BASE64 != ''
+        run: |
+          echo "$HOPWISE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "HOPWISE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Release bundle (minified)
+        env:
+          HOPWISE_KEYSTORE_PASSWORD: ${{ secrets.HOPWISE_KEYSTORE_PASSWORD }}
+          HOPWISE_KEY_ALIAS: ${{ secrets.HOPWISE_KEY_ALIAS }}
+          HOPWISE_KEY_PASSWORD: ${{ secrets.HOPWISE_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease
+
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v4
@@ -39,3 +59,15 @@ jobs:
           name: lint-report
           path: app/build/reports/lint-results-*.*
 
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: app/build/outputs/bundle/release/*.aab

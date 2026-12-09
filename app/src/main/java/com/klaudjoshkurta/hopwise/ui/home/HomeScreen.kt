@@ -54,7 +54,9 @@ import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeAvatarButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapAttribution
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapStopsStatus
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeNearbySheet
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
@@ -77,6 +79,9 @@ private val MapButtonSpacing = 12.dp
 
 /** Distance of the map buttons from the screen edges and from the sheet's top. */
 private val MapButtonMargin = 16.dp
+
+/** Keeps the map status pill clear of the search and avatar buttons in the top-right corner. */
+private val MapStatusEndPadding = 140.dp
 
 /**
  * The start screen: the map edge to edge, with a permanent sheet that can be dragged up but not
@@ -123,9 +128,7 @@ fun HomeScreen(
     }
 
     val useLocation: () -> Unit = {
-        val granted = permission.status == LocationPermissionStatus.Granted
-        // Approximate-only grants are blurred by kilometres: offer the upgrade to precise once.
-        if (granted && (permission.isPrecise || permission.hasRequested)) viewModel.onLoadNearby()
+        if (permission.status == LocationPermissionStatus.Granted) viewModel.onLoadNearby()
         else permission.request()
     }
     val openAppSettings: () -> Unit = { context.openAppSettings() }
@@ -240,11 +243,37 @@ fun HomeScreen(
                             ?: (mapHeightPx - targetPeekHeight.toPx())
                         IntOffset(
                             x = 0,
-                            y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx()).roundToInt(),
+                            // Leaves room for the map attribution between the button and the sheet.
+                            y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx() - 8.dp.toPx()).roundToInt(),
                         )
                     },
             ) {
                 HomeRecenterButton(onClick = recenter)
+            }
+            // The tiles' licences ask for this on screen: bottom-left of the visible map, just above the sheet.
+            HomeMapAttribution(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset {
+                        val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
+                            ?: (mapHeightPx - targetPeekHeight.toPx())
+                        IntOffset(x = 8.dp.roundToPx(), y = (sheetTop - 20.dp.toPx()).roundToInt())
+                    },
+            )
+            // Pins may be missing when the area's stops couldn't be looked up: say so, top left.
+            AnimatedVisibility(
+                visible = state.mapStopsError != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(start = MapButtonMargin, top = MapButtonMargin, end = MapStatusEndPadding),
+            ) {
+                // Keep the last error while fading out.
+                var shownError by remember { mutableStateOf(state.mapStopsError) }
+                state.mapStopsError?.let { shownError = it }
+                shownError?.let { HomeMapStopsStatus(error = it, onRetry = viewModel::onRetryMapStops) }
             }
             // Search, then the avatar, in the top corner.
             Row(

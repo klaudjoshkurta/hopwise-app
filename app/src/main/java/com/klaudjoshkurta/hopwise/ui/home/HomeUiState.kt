@@ -24,6 +24,12 @@ data class HomeUiState(
     val userLocation: GeoPoint? = null,
     /** The profile avatar for the menu button; null until loaded. */
     val avatarId: String? = null,
+    /** Favourites' arrivals failed to refresh for a reason other than being offline. */
+    val favoritesRefreshError: DataError? = null,
+    /** Every nearby stop's arrivals failed to refresh in the latest round. */
+    val nearbyRefreshError: DataError? = null,
+    /** Stops for the map area couldn't be looked up, so pins may be missing. */
+    val mapStopsError: DataError? = null,
 )
 
 /** The Favorites tab of the Home sheet. */

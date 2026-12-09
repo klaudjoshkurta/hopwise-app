@@ -44,8 +44,8 @@ import com.klaudjoshkurta.hopwise.ui.lines.components.LinesList
 @Composable
 fun LinesScreen(
     onOpenLine: (lineCode: String) -> Unit,
-    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     viewModel: LinesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

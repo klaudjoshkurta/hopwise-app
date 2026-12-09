@@ -1,4 +1,4 @@
-# Hopwise: Athens Transit Tracker
+# Hopwise
 
 [![CI](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml/badge.svg)](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml)
 
@@ -82,7 +82,7 @@ Room is the single source of truth:
 2. A refresh fetches from OASA, writes to Room in a transaction, and records the time in a `sync_state` table.
 3. Room's Flow re-emits, and the UI updates. If the refresh fails, the cache is untouched and the UI shows it with an offline banner and the last-updated time.
 
-Static data (lines, routes, stops) refreshes at most daily. Arrivals refresh only for what's on screen, about every 30 s, with exponential backoff on errors and HTTP 403/429.
+Static data (lines, routes, stops) refreshes at most daily. Arrivals refresh only for what's on screen, about every 30 s, with exponential backoff on errors and HTTP 403/429. When a refresh keeps failing for a reason other than being offline, the screen says so (and offers *Try again* where it makes sense) instead of failing silently.
 
 ### Why a single module?
 
@@ -90,7 +90,11 @@ At this size (a handful of screens, one developer), multiple Gradle modules woul
 
 ## Data source
 
-Live data comes from **OASA Telematics (unofficial)**: `https://telematics.oasa.gr/api/`. It's community-documented at [oasa-telematics-api.readthedocs.io](https://oasa-telematics-api.readthedocs.io/en/latest/). The data is provided as-is, with no API key, and the service may only answer requests from Greek IP addresses. Hopwise isn't affiliated with OASA.
+Live data comes from **OASA Telematics (unofficial)**: `https://telematics.oasa.gr/api/`. It's community-documented at [oasa-telematics-api.readthedocs.io](https://oasa-telematics-api.readthedocs.io/en/latest/). The data is provided as-is, with no API key, and the service may only answer requests from Greek IP addresses. **Hopwise is an independent app, not affiliated with or endorsed by OASA.**
+
+Map tiles come from [OpenFreeMap](https://openfreemap.org) (Positron, and Dark in dark mode), © OpenMapTiles, © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+
+The map pins come from `getClosestStops`, which returns only the nearest 20 stops. So the visible area is split into a fixed grid of about 400 m cells. Each cell is looked up at most once every 30 minutes, at most 6 per map move, and lookups pause with exponential backoff after a failure.
 
 ## Build and run
 
@@ -99,9 +103,35 @@ Requirements: Android Studio (recent stable), JDK 17 (Gradle downloads it via to
 ```bash
 ./gradlew assembleDebug          # build the app
 ./gradlew installDebug           # install on a device/emulator
-./gradlew lint assembleDebug     # what CI runs
+./gradlew test                   # unit tests
+./gradlew bundleRelease          # minified release bundle
 ```
+
+CI runs lint, `assembleDebug`, `test` and `bundleRelease` on every push.
+
+### Release signing
+
+The release build is signed only when these keys are set, either in `local.properties` (git-ignored) or as environment variables:
+
+```properties
+HOPWISE_KEYSTORE_FILE=path/to/release.jks
+HOPWISE_KEYSTORE_PASSWORD=…
+HOPWISE_KEY_ALIAS=…
+HOPWISE_KEY_PASSWORD=…
+```
+
+A relative `HOPWISE_KEYSTORE_FILE` is resolved from the project root. On GitHub Actions, add the repository secrets `HOPWISE_KEYSTORE_BASE64` (the keystore, base64-encoded), `HOPWISE_KEYSTORE_PASSWORD`, `HOPWISE_KEY_ALIAS` and `HOPWISE_KEY_PASSWORD`. Never commit the keystore or its passwords: `*.jks` and `*.keystore` are git-ignored. Without them, `bundleRelease` still builds, unsigned.
 
 ## Tech stack
 
-Kotlin · Jetpack Compose · Material 3 · Navigation Compose (type-safe routes) · Coroutines & Flow · Hilt · Retrofit + OkHttp + Kotlinx Serialization · Room · DataStore · WorkManager · Glance · Fused Location · GitHub Actions
+Kotlin · Jetpack Compose · Material 3 · Navigation 3 (type-safe routes) · Coroutines & Flow · Hilt · Retrofit + OkHttp + Kotlinx Serialization · Room · DataStore · WorkManager · Glance · Fused Location · MapLibre Compose · Coil · JUnit + kotlinx-coroutines-test · GitHub Actions
+
+## Privacy
+
+Hopwise has no accounts, ads, analytics or tracking, and uses approximate location only. See [PRIVACY.md](PRIVACY.md) (English and Greek).
+
+## License
+
+Copyright © 2026 Klaudjo Shkurta. All rights reserved.
+
+The source is public so it can be read and evaluated, for example by recruiters and reviewers. It is **not** open source: you may not copy, modify, distribute or use it, commercially or personally, without written permission. See [LICENSE](LICENSE). To use Hopwise, install it from Google Play.

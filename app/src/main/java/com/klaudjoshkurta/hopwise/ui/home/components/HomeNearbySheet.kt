@@ -20,7 +20,9 @@ import com.klaudjoshkurta.hopwise.ui.common.components.AppButton
 import com.klaudjoshkurta.hopwise.ui.common.components.AppOutlinedButton
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorBanner
 import com.klaudjoshkurta.hopwise.ui.common.components.OfflineBanner
+import com.klaudjoshkurta.hopwise.domain.model.isOffline
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Stop
@@ -84,6 +86,7 @@ private fun LazyListScope.favoritesSection(
         }
         is FavoritesState.Content -> {
             if (uiState.isOffline) item { OfflineBanner(stringResource(R.string.offline_no_data)) }
+            else if (uiState.favoritesRefreshError != null) item { ErrorBanner(stringResource(R.string.arrivals_refresh_failed)) }
             itemsIndexed(state.favorites, key = { _, it -> "favorite-${it.stop.code}" }) { index, favorite ->
                 val stop = favorite.stop
                 if (index > 0) DashedDivider()
@@ -144,7 +147,12 @@ private fun LazyListScope.nearbySection(
         }
         NearbyState.Empty -> item { EmptyState(title = stringResource(R.string.nearby_empty), icon = R.drawable.ic_location) }
         is NearbyState.Content -> {
-            if (state.isFromCache) item { OfflineBanner(stringResource(R.string.nearby_cached)) }
+            val refreshError = uiState.nearbyRefreshError
+            when {
+                state.isFromCache -> item { OfflineBanner(stringResource(R.string.nearby_cached)) }
+                refreshError?.isOffline == true -> item { OfflineBanner(stringResource(R.string.offline_no_data)) }
+                refreshError != null -> item { ErrorBanner(stringResource(R.string.arrivals_refresh_failed)) }
+            }
             itemsIndexed(state.stops, key = { _, it -> "nearby-${it.stop.code}" }) { index, nearby ->
                 val stop = nearby.stop
                 if (index > 0) DashedDivider()

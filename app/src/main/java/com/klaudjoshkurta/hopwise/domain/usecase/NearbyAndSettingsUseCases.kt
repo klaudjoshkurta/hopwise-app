@@ -6,7 +6,7 @@ import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
-import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
@@ -32,8 +32,8 @@ class GetNearbyStopsUseCase @Inject constructor(
 class GetStopsInBoundsUseCase @Inject constructor(
     private val stopsRepository: StopsRepository,
 ) {
-    suspend operator fun invoke(bounds: MapBounds): DataResult<List<Stop>> =
-        stopsRepository.stopsInBounds(bounds)
+    suspend operator fun invoke(bounds: MapBounds, force: Boolean = false): StopsInBounds =
+        stopsRepository.stopsInBounds(bounds, force)
 }
 
 class ObserveLanguageUseCase @Inject constructor(

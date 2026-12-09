@@ -7,6 +7,8 @@ import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.errorOrNull
+import com.klaudjoshkurta.hopwise.domain.model.isOffline
 import com.klaudjoshkurta.hopwise.domain.usecase.GetNearbyStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetStopArrivalsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetStopsInBoundsUseCase
@@ -19,11 +21,14 @@ import com.klaudjoshkurta.hopwise.domain.usecase.RefreshBackoff
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshFavoriteArrivalsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleFavoriteStopUseCase
 import com.klaudjoshkurta.hopwise.ui.common.RefreshStatus
+import com.klaudjoshkurta.hopwise.ui.common.errorOrNull
 import com.klaudjoshkurta.hopwise.ui.common.isOffline
 import com.klaudjoshkurta.hopwise.ui.common.toRefreshStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +50,7 @@ import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -68,6 +74,10 @@ class HomeViewModel @Inject constructor(
 
     private val nearby = MutableStateFlow<NearbyState>(NearbyState.Idle)
     private val mapStops = MutableStateFlow<List<Stop>>(emptyList())
+    /** Why stops for the map area couldn't be looked up; null when they could. */
+    private val mapStopsError = MutableStateFlow<DataError?>(null)
+    /** Set when a whole round of nearby-arrival refreshes failed. */
+    private val nearbyRefreshError = MutableStateFlow<DataError?>(null)
     private var boundsJob: Job? = null
     private var requestedBounds: MapBounds? = null
 
@@ -84,22 +94,32 @@ class HomeViewModel @Inject constructor(
 
     /**
      * Cached arrivals of the nearby stops, kept fresh while Home is visible: each stop is refreshed
-     * every [NEARBY_REFRESH_INTERVAL], a few at a time. A new set of nearby stops restarts both.
+     * every [NEARBY_REFRESH_INTERVAL], a few at a time, backing off while every refresh in a round
+     * fails. A new set of nearby stops restarts both.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val nearbyArrivals = nearby
         .map { state -> (state as? NearbyState.Content)?.stops?.map { it.stop.code }.orEmpty() }
         .distinctUntilChanged()
         .flatMapLatest { codes ->
-            if (codes.isEmpty()) return@flatMapLatest flowOf(emptyMap())
+            if (codes.isEmpty()) {
+                nearbyRefreshError.value = null
+                return@flatMapLatest flowOf(emptyMap())
+            }
             channelFlow {
                 launch {
                     val gate = Semaphore(MAX_CONCURRENT_ARRIVAL_REFRESHES)
+                    val backoff = RefreshBackoff(interval = NEARBY_REFRESH_INTERVAL)
                     while (true) {
-                        coroutineScope {
-                            codes.forEach { code -> launch { gate.withPermit { refreshArrivals(code) } } }
+                        val results = coroutineScope {
+                            codes.map { code -> async { gate.withPermit { refreshArrivals(code) } } }.awaitAll()
                         }
-                        delay(NEARBY_REFRESH_INTERVAL)
+                        // One stop failing is noise; all of them failing means the service is down or we're offline.
+                        val roundResult = results.firstOrNull { it is DataResult.Success }
+                            ?: results.firstOrNull { (it as? DataResult.Failure)?.error == DataError.RateLimited }
+                            ?: results.first()
+                        nearbyRefreshError.value = roundResult.errorOrNull
+                        delay(backoff.nextDelay(roundResult))
                     }
                 }
                 combine(codes.map { code -> getStopArrivals(code).map { code to it } }) { it.toMap() }
@@ -133,6 +153,7 @@ class HomeViewModel @Inject constructor(
             nearby = nearbyState,
             mapStops = stops,
             isOffline = favorites.isNotEmpty() && refreshStatus.isOffline,
+            favoritesRefreshError = refreshStatus.errorOrNull?.takeIf { favorites.isNotEmpty() && !it.isOffline },
             lastUpdatedMillis = favorites.mapNotNull { it.lastUpdatedMillis }.maxOrNull(),
             nearbyArrivals = arrivals,
             favoriteStopCodes = favorites.mapTo(HashSet()) { it.stop.code },
@@ -141,6 +162,8 @@ class HomeViewModel @Inject constructor(
         state.copy(userLocation = live ?: (state.nearby as? NearbyState.Content)?.userLocation)
     }.combine(observeProfile()) { state, profile ->
         state.copy(avatarId = profile?.avatarId)
+    }.combine(combine(mapStopsError, nearbyRefreshError, ::Pair)) { state, (mapError, nearbyError) ->
+        state.copy(mapStopsError = mapError, nearbyRefreshError = nearbyError)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     /** Loads OASA stops for the rectangle on screen. Small pans of the same area are ignored. */
@@ -151,17 +174,36 @@ class HomeViewModel @Inject constructor(
         boundsJob?.cancel()
         boundsJob = viewModelScope.launch {
             delay(BOUNDS_DEBOUNCE)
-            when (val result = getStopsInBounds(snapped)) {
-                // Add to the pins we already have instead of replacing them: every change to the
-                // map's data makes MapLibre fade all pins out and back in.
-                is DataResult.Success -> {
-                    val merged = LinkedHashMap<String, Stop>()
-                    mapStops.value.associateByTo(merged) { it.code }
-                    result.data.associateByTo(merged) { it.code }
-                    if (merged.size != mapStops.value.size) mapStops.value = merged.values.toList()
-                }
-                is DataResult.Failure -> Unit
-            }
+            loadMapStops(snapped, force = false)
+        }
+    }
+
+    /** The map's "Try again": looks the area up again now, even while lookups are paused. */
+    fun onRetryMapStops() {
+        val bounds = requestedBounds ?: return
+        boundsJob?.cancel()
+        boundsJob = viewModelScope.launch { loadMapStops(bounds, force = true) }
+    }
+
+    /**
+     * Pins for [bounds]. While the lookup fails, the error shows on the map and the same area is
+     * tried again with growing delays, until it works or the user moves the map.
+     */
+    private suspend fun loadMapStops(bounds: MapBounds, force: Boolean) {
+        val backoff = RefreshBackoff(interval = MAP_RETRY_INTERVAL, maxDelay = MAP_RETRY_MAX_DELAY)
+        var forceNext = force
+        while (true) {
+            val result = getStopsInBounds(bounds, forceNext)
+            forceNext = false
+            // Add to the pins we already have instead of replacing them: every change to the
+            // map's data makes MapLibre fade all pins out and back in.
+            val merged = LinkedHashMap<String, Stop>()
+            mapStops.value.associateByTo(merged) { it.code }
+            result.stops.associateByTo(merged) { it.code }
+            if (merged.size != mapStops.value.size) mapStops.value = merged.values.toList()
+            mapStopsError.value = result.error
+            val error = result.error ?: return
+            delay(backoff.nextDelay(DataResult.Failure(error)))
         }
     }
 
@@ -210,7 +252,9 @@ class HomeViewModel @Inject constructor(
         val FAVORITES_REFRESH_INTERVAL = 60.seconds
         val NEARBY_REFRESH_INTERVAL = 30.seconds
         const val MAX_CONCURRENT_ARRIVAL_REFRESHES = 4
-        val BOUNDS_DEBOUNCE = 400.milliseconds
+        val BOUNDS_DEBOUNCE = 600.milliseconds
+        val MAP_RETRY_INTERVAL = 10.seconds
+        val MAP_RETRY_MAX_DELAY = 2.minutes
         const val BOUNDS_SNAP = 400.0
     }
 }

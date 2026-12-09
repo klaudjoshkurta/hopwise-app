@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import org.maplibre.compose.overlay.DisappearingCompassButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +69,9 @@ import org.maplibre.spatialk.geojson.Position
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val POSITRON_STYLE = "https://tiles.openfreemap.org/styles/positron"
+
+/** OpenFreeMap's dark counterpart to Positron, used when the app is in dark mode. */
+private const val DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
 private const val POI_SOURCE_LAYER = "poi"
 private const val AIRPORT_LAYER_ID = "airport"
 private const val OASA_STOPS_LAYER_ID = "oasa-stops"
@@ -110,7 +114,7 @@ private const val AWAY_METERS_AT_ZOOM_16 = 120.0
 data class HomeMapFocus(val point: GeoPoint, val id: Long)
 
 /**
- * OpenFreeMap Positron, edge to edge. POI symbols from the base style stay hidden. Pins are OASA
+ * OpenFreeMap Positron (Dark in dark mode), edge to edge. POI symbols from the base style stay hidden. Pins are OASA
  * stops, and a tap reports that stop's code.
  */
 @Composable
@@ -133,6 +137,10 @@ fun HomeMap(
         shadowBlur = 3.dp,
     )
     val preferGreek = preferGreekNames()
+    // Follows the app theme (which may differ from the system's), not isSystemInDarkTheme().
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val stopLabelColor = if (isDark) Color.White else MapStopLabel
+    val stopLabelHalo = if (isDark) Color.Black else Color.White
     // Clusters wear the bus's yellow stripe, with dark ink numbers.
     val clusterColor = MaterialTheme.colorScheme.secondary
     val clusterTextColor = MaterialTheme.colorScheme.onSecondary
@@ -142,7 +150,7 @@ fun HomeMap(
     val stopsData = remember(stops, preferGreek) { GeoJsonData.Features(stops.toFeatureCollection(preferGreek)) }
     val userData = remember(userLocation) { GeoJsonData.Features(userLocation.toFeatureCollection()) }
     val mapState = rememberMapState(
-        baseStyle = BaseStyle.Uri(POSITRON_STYLE),
+        baseStyle = BaseStyle.Uri(if (isDark) DARK_STYLE else POSITRON_STYLE),
         initialCameraPosition = CameraPosition(
             center = Position(latitude = ATHENS_LATITUDE, longitude = ATHENS_LONGITUDE),
             zoom = 15.0,
@@ -219,8 +227,8 @@ fun HomeMap(
             textField = feature["name"].asString().cast(),
             textFont = const(listOf(BOLD_FONT)),
             textSize = const(11.sp),
-            textColor = const(MapStopLabel),
-            textHaloColor = const(Color.White),
+            textColor = const(stopLabelColor),
+            textHaloColor = const(stopLabelHalo),
             textHaloWidth = const(2.dp),
             textHaloBlur = const(0.5.dp),
             textAnchor = const(SymbolAnchor.Top),
@@ -322,7 +330,7 @@ fun HomeMap(
         )
     }
 
-    // Our own overlay: only the compass. No MapLibre logo or attribution button for now.
+    // Our own overlay: only the compass. The attribution is drawn by Home, above the sheet.
     MaplibreMap(
         modifier = modifier,
         state = mapState,

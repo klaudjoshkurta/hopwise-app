@@ -33,7 +33,6 @@
     <string name="profile_save">Αποθήκευση</string>
     <string name="profile_edit">Επεξεργασία προφίλ</string>
 
-    <string name="nav_home">Αρχική</string>
     <string name="nav_search">Αναζήτηση</string>
     <string name="nav_lines">Γραμμές</string>
     <string name="nav_settings">Ρυθμίσεις</string>
@@ -56,6 +55,9 @@
     </plurals>
     <string name="offline_updated_ago">Εκτός σύνδεσης · ενημέρωση %1$s</string>
     <string name="offline_no_data">Εκτός σύνδεσης · αποθηκευμένα δεδομένα</string>
+    <string name="arrivals_refresh_failed">Δεν ανανεώθηκαν οι αφίξεις. Νέα προσπάθεια αυτόματα.</string>
+    <string name="map_stops_failed">Δεν φορτώθηκαν οι στάσεις της περιοχής</string>
+    <string name="map_stops_offline">Εκτός σύνδεσης · αποθηκευμένες στάσεις</string>
 
     <string name="arrival_now">Τώρα</string>
     <plurals name="minutes_short">
@@ -64,20 +66,16 @@
     </plurals>
     <string name="cd_arrival">Γραμμή %1$s, %2$s</string>
     <string name="cd_arrival_with_direction">Γραμμή %1$s προς %2$s, %3$s</string>
-    <string name="arrivals_header">Επόμενες αφίξεις</string>
     <string name="cd_close">Κλείσιμο</string>
     <string name="arrivals_empty_title">Δεν αναμένονται λεωφορεία</string>
     <string name="arrivals_empty_body">Δεν αναμένεται λεωφορείο ή τρόλεϊ σε αυτή τη στάση αυτή τη στιγμή.</string>
     <string name="unknown_line">Άγνωστη γραμμή</string>
 
     <string name="map_bus_stops">Χάρτης στάσεων</string>
-    <string name="home_favorites">Αγαπημένες στάσεις</string>
     <string name="home_favorites_empty_title">Δεν έχετε αγαπημένες στάσεις</string>
     <string name="home_favorites_empty_body">Πατήστε την καρδιά σε μια στάση για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
-    <string name="home_nearby">Κοντινές στάσεις</string>
     <string name="tab_nearby">Κοντινά</string>
     <string name="tab_favorites">Αγαπημένα</string>
-    <string name="home_no_arrivals_short">Δεν αναμένονται λεωφορεία</string>
     <string name="nearby_use_location">Χρήση της τοποθεσίας μου</string>
     <string name="map_recenter">Πίσω στην τοποθεσία μου</string>
     <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί την τοποθεσία σας μόνο όσο η εφαρμογή είναι ανοιχτή και μόνο όταν το ζητήσετε.</string>
@@ -136,7 +134,9 @@
     <string name="settings_language_description">Ορίζει επίσης αν τα ονόματα στάσεων και γραμμών εμφανίζονται στα ελληνικά ή στα αγγλικά.</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
     <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
-    <string name="about_data_source">OASA Telematics (ανεπίσημο). Τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_data_source">Από το OASA Telematics. Το Hopwise είναι ανεξάρτητη εφαρμογή, δεν συνδέεται με τον ΟΑΣΑ ούτε έχει την έγκρισή του. Τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_privacy_policy">Πολιτική απορρήτου</string>
+    <string name="about_privacy_policy_detail">Τι αποθηκεύει και τι στέλνει το Hopwise</string>
     <string name="about_version">Έκδοση %1$s</string>
     <string name="nav_about">Σχετικά</string>
     <string name="menu_lines_subtitle">Όλες οι γραμμές λεωφορείων και τρόλεϊ της Αθήνας</string>
