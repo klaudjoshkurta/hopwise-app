@@ -28,9 +28,13 @@ import com.klaudjoshkurta.hopwise.ui.common.errorMessage
 import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
 
 @Composable
-fun LinesScreen(onOpenLine: (String) -> Unit, viewModel: LinesViewModel = hiltViewModel()) {
+fun LinesScreen(
+    onOpenLine: (String) -> Unit,
+    onBack: (() -> Unit)? = null,
+    viewModel: LinesViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LinesContent(state, onOpenLine, viewModel::onRetry)
+    LinesContent(state, onOpenLine, viewModel::onRetry, onBack = onBack)
 }
 
 @Composable
@@ -38,10 +42,13 @@ fun LinesContent(
     state: LinesUiState,
     onOpenLine: (String) -> Unit,
     onRetry: () -> Unit,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val preferGreek = preferGreekNames()
-    AppScreen(modifier = modifier, topBar = { AppTopBar(stringResource(R.string.nav_lines)) }) { padding ->
+    AppScreen(modifier = modifier, topBar = {
+        AppTopBar(stringResource(R.string.nav_lines), onBack = onBack, backContentDescription = stringResource(R.string.cd_back))
+    }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 LinesUiState.Loading -> SkeletonList(stringResource(R.string.loading))

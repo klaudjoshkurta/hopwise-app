@@ -16,6 +16,7 @@ import com.klaudjoshkurta.hopwise.domain.usecase.GetStopArrivalsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetStopsInBoundsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveFavoriteStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshArrivalsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshBackoff
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshFavoriteArrivalsUseCase
@@ -80,6 +81,8 @@ data class HomeUiState(
     val favoriteStopCodes: Set<String> = emptySet(),
     /** Where to draw the user's pin: the live location, else the fix nearby stops came from. */
     val userLocation: GeoPoint? = null,
+    /** The profile avatar for the menu button; null until loaded. */
+    val avatarId: String? = null,
 )
 
 @HiltViewModel
@@ -92,6 +95,7 @@ class HomeViewModel @Inject constructor(
     private val refreshArrivals: RefreshArrivalsUseCase,
     private val toggleFavoriteStop: ToggleFavoriteStopUseCase,
     private val observeLocation: ObserveLocationUseCase,
+    observeProfile: ObserveProfileUseCase,
 ) : ViewModel() {
 
     private val nearby = MutableStateFlow<NearbyState>(NearbyState.Idle)
@@ -167,6 +171,8 @@ class HomeViewModel @Inject constructor(
         )
     }.combine(liveLocation) { state, live ->
         state.copy(userLocation = live ?: (state.nearby as? NearbyState.Content)?.userLocation)
+    }.combine(observeProfile()) { state, profile ->
+        state.copy(avatarId = profile?.avatarId)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     /** Loads OASA stops for the rectangle on screen. Small pans of the same area are ignored. */

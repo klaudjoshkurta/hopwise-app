@@ -10,6 +10,7 @@ import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 
 /*
@@ -80,6 +81,13 @@ interface SettingsRepository {
     val language: Flow<AppLanguage>
 
     suspend fun setLanguage(language: AppLanguage)
+}
+
+/** The local-only user profile. */
+interface ProfileRepository {
+    val profile: Flow<UserProfile?>
+
+    suspend fun saveProfile(profile: UserProfile)
 }
 
 /** The device's location, behind an interface so the domain never touches Android location APIs. */

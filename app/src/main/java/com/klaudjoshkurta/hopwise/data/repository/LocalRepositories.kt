@@ -6,7 +6,9 @@ import com.klaudjoshkurta.hopwise.data.local.entity.FavoriteStopEntity
 import com.klaudjoshkurta.hopwise.data.mapper.toDomain
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
 import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
 import kotlinx.coroutines.flow.Flow
@@ -37,4 +39,11 @@ class DataStoreSettingsRepository @Inject constructor(
 ) : SettingsRepository {
     override val language: Flow<AppLanguage> = dataSource.language
     override suspend fun setLanguage(language: AppLanguage) = dataSource.setLanguage(language)
+}
+
+class DataStoreProfileRepository @Inject constructor(
+    private val dataSource: SettingsDataSource,
+) : ProfileRepository {
+    override val profile: Flow<UserProfile?> = dataSource.profile
+    override suspend fun saveProfile(profile: UserProfile) = dataSource.saveProfile(profile)
 }

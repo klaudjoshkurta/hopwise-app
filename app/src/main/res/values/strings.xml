@@ -5,6 +5,20 @@
     <string name="cd_back">Back</string>
     <string name="cd_menu">Menu</string>
 
+    <!-- Onboarding and profile -->
+    <string name="onboarding_intro_title">Welcome to Hopwise</string>
+    <string name="onboarding_intro_body">Live bus arrivals for Athens, the stops around you on a map, and your favorite stops one tap away.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="profile_create_title">Create your profile</string>
+    <string name="profile_create_body">Just a name and an avatar. Your profile stays on this phone.</string>
+    <string name="profile_name_label">Your name</string>
+    <string name="profile_avatar_label">Pick an avatar</string>
+    <string name="cd_avatar">Avatar %1$d</string>
+    <string name="profile_done">Done</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_edit">Edit profile</string>
+
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>

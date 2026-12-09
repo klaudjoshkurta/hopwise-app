@@ -22,4 +22,7 @@ object HopwiseIcons {
     @DrawableRes val Directions = R.drawable.ic_directions
     @DrawableRes val Menu = R.drawable.ic_menu
     @DrawableRes val LocateFixed = R.drawable.ic_locate_fixed
+    @DrawableRes val Route = R.drawable.ic_route
+    @DrawableRes val ChevronRight = R.drawable.ic_chevron_right
+    @DrawableRes val Pencil = R.drawable.ic_pencil
 }

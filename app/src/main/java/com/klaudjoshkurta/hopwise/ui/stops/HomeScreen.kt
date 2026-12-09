@@ -1,5 +1,12 @@
 package com.klaudjoshkurta.hopwise.ui.stops
 
+import com.klaudjoshkurta.hopwise.ui.profile.AvatarImage
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -30,8 +37,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
@@ -89,13 +94,12 @@ private val DetailSheetPeekHeight = 340.dp
 
 private val LocateButtonSize = 40.dp
 private val LocateButtonMargin = 16.dp
+private val AvatarButtonSize = 44.dp
 
 @Composable
 fun HomeScreen(
     onOpenLine: (lineCode: String) -> Unit,
-    onOpenSearch: () -> Unit,
-    onOpenLines: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onOpenMenu: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -125,7 +129,7 @@ fun HomeScreen(
     HomeContent(
         state = state,
         onOpenLine = onOpenLine,
-        menuActions = HomeMenuActions(onOpenSearch, onOpenLines, onOpenSettings),
+        onOpenMenu = onOpenMenu,
         onVisibleBounds = viewModel::onVisibleBounds,
         onToggleFavorite = viewModel::onToggleFavorite,
         onUseLocation = {
@@ -147,7 +151,7 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeUiState,
     onOpenLine: (String) -> Unit,
-    menuActions: HomeMenuActions,
+    onOpenMenu: () -> Unit,
     onVisibleBounds: (MapBounds) -> Unit,
     onToggleFavorite: (stopCode: String) -> Unit,
     onUseLocation: () -> Unit,
@@ -256,8 +260,9 @@ fun HomeContent(
                     contentDescription = stringResource(R.string.nearby_use_location),
                 )
             }
-            HomeMenu(
-                actions = menuActions,
+            AvatarMenuButton(
+                avatarId = state.avatarId,
+                onClick = onOpenMenu,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
@@ -267,41 +272,21 @@ fun HomeContent(
     }
 }
 
-/** Where the top-right menu can take the user. */
-data class HomeMenuActions(
-    val onOpenSearch: () -> Unit,
-    val onOpenLines: () -> Unit,
-    val onOpenSettings: () -> Unit,
-)
-
+/** The user's avatar in a white ring with a soft shadow; opens the menu (profile, lines, settings). */
 @Composable
-private fun HomeMenu(actions: HomeMenuActions, modifier: Modifier = Modifier) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        SmallFloatingActionButton(
-            onClick = { expanded = true },
-            shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            Icon(painter = painterResource(HopwiseIcons.Menu), contentDescription = stringResource(R.string.cd_menu))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            listOf(
-                R.string.nav_search to actions.onOpenSearch,
-                R.string.nav_lines to actions.onOpenLines,
-                R.string.nav_settings to actions.onOpenSettings,
-            ).forEach { (label, action) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    onClick = {
-                        expanded = false
-                        action()
-                    },
-                )
-            }
-        }
-    }
+private fun AvatarMenuButton(avatarId: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.cd_menu)
+    AvatarImage(
+        avatarId = avatarId,
+        size = AvatarButtonSize,
+        modifier = modifier
+            .shadow(4.dp, CircleShape)
+            .background(Color.White, CircleShape)
+            .padding(2.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick, role = Role.Button)
+            .semantics { contentDescription = description },
+    )
 }
 
 @Composable

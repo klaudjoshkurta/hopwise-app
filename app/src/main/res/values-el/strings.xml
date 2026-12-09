@@ -4,6 +4,20 @@
     <string name="cd_back">Πίσω</string>
     <string name="cd_menu">Μενού</string>
 
+    <!-- Onboarding and profile -->
+    <string name="onboarding_intro_title">Καλώς ήρθατε στο Hopwise</string>
+    <string name="onboarding_intro_body">Ζωντανές αφίξεις λεωφορείων στην Αθήνα, οι στάσεις γύρω σας στον χάρτη και οι αγαπημένες σας στάσεις με ένα πάτημα.</string>
+    <string name="onboarding_get_started">Ας ξεκινήσουμε</string>
+    <string name="onboarding_step">Βήμα %1$d από %2$d</string>
+    <string name="profile_create_title">Δημιουργήστε το προφίλ σας</string>
+    <string name="profile_create_body">Μόνο ένα όνομα και ένα avatar. Το προφίλ σας μένει σε αυτό το κινητό.</string>
+    <string name="profile_name_label">Το όνομά σας</string>
+    <string name="profile_avatar_label">Διαλέξτε avatar</string>
+    <string name="cd_avatar">Avatar %1$d</string>
+    <string name="profile_done">Τέλος</string>
+    <string name="profile_save">Αποθήκευση</string>
+    <string name="profile_edit">Επεξεργασία προφίλ</string>
+
     <string name="nav_home">Αρχική</string>
     <string name="nav_search">Αναζήτηση</string>
     <string name="nav_lines">Γραμμές</string>

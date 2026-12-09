@@ -12,14 +12,18 @@ import org.maplibre.compose.overlay.DisappearingCompassButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.klaudjoshkurta.hopwise.ui.common.preferGreekNames
+import kotlinx.coroutines.launch
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
@@ -32,16 +36,23 @@ import kotlinx.coroutines.delay
 import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
+import org.maplibre.compose.expressions.dsl.asString
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.feature
+import org.maplibre.compose.expressions.dsl.not
+import org.maplibre.compose.expressions.dsl.textOffset
+import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.MapEvent
+import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.StyleLoadState
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.sources.GeoJsonData
+import org.maplibre.compose.sources.GeoJsonSource
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.VisibleBounds
@@ -55,6 +66,21 @@ private const val POSITRON_STYLE = "https://tiles.openfreemap.org/styles/positro
 private const val POI_SOURCE_LAYER = "poi"
 private const val AIRPORT_LAYER_ID = "airport"
 private const val OASA_STOPS_LAYER_ID = "oasa-stops"
+private const val CLUSTER_LAYER_ID = "oasa-stop-clusters"
+private const val CLUSTER_SHADOW_LAYER_ID = "oasa-stop-clusters-shadow"
+private const val CLUSTER_COUNT_LAYER_ID = "oasa-stop-cluster-counts"
+
+/** A font the OpenFreeMap style serves glyphs for (Greek included). */
+private const val BOLD_FONT = "Noto Sans Bold"
+
+/** The bus icon, and the white sticker border around it and around clusters. */
+private val STOP_ICON_SIZE = 36.dp
+private val STICKER_BORDER = 3.dp
+
+/** Stops within this many tile 512ths merge; clusters stop forming past this zoom. */
+private const val CLUSTER_RADIUS = 60
+private const val CLUSTER_MAX_ZOOM = 14
+private val CLUSTER_RADIUS_DP = 18.dp
 private const val USER_LAYER_ID = "user-location"
 private const val USER_SHADOW_LAYER_ID = "user-location-shadow"
 
@@ -88,9 +114,18 @@ fun StopsMap(
     modifier: Modifier = Modifier,
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
-    val busStopIcon = painterResource(R.drawable.ic_map_bus_stop)
-    // Rebuild the GeoJSON only when the stops change, not on every recomposition.
-    val stopsData = remember(stops) { GeoJsonData.Features(stops.toFeatureCollection()) }
+    val busSticker = rememberStickerIcon(
+        res = R.drawable.ic_map_bus_stop,
+        iconSize = STOP_ICON_SIZE,
+        border = STICKER_BORDER,
+        shadowBlur = 3.dp,
+    )
+    val preferGreek = preferGreekNames()
+    val clusterColor = MaterialTheme.colorScheme.primary
+    val scope = rememberCoroutineScope()
+    val clusterZoom = remember { ClusterZoom() }
+    // Rebuild the GeoJSON only when the stops (or the name language) change, not on every recomposition.
+    val stopsData = remember(stops, preferGreek) { GeoJsonData.Features(stops.toFeatureCollection(preferGreek)) }
     val userData = remember(userLocation) { GeoJsonData.Features(userLocation.toFeatureCollection()) }
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(POSITRON_STYLE),
@@ -99,14 +134,85 @@ fun StopsMap(
             zoom = 15.0,
         ),
     ) {
-        // Synchronous tiling shows each update in the next frame instead of an empty gap.
-        val stopsSource = rememberGeoJsonSource(stopsData) { synchronousTiling = true }
+        // Synchronous tiling shows each update in the next frame instead of an empty gap. Zoomed
+        // out, nearby stops merge into clusters that show how many stops they hold.
+        val stopsSource = rememberGeoJsonSource(stopsData) {
+            synchronousTiling = true
+            cluster = true
+            clusterRadius = CLUSTER_RADIUS
+            clusterMaxZoom = CLUSTER_MAX_ZOOM
+        }
+        clusterZoom.source = stopsSource
+        val isCluster = feature.has("point_count")
+
+        // Clusters: a blue sticker-style disc (white ring, soft shadow) with the stop count.
+        // Tapping one zooms in until it splits.
+        CircleLayer(
+            id = CLUSTER_SHADOW_LAYER_ID,
+            source = stopsSource,
+            filter = isCluster,
+            radius = const(CLUSTER_RADIUS_DP + STICKER_BORDER + 2.dp),
+            color = const(Color.Black),
+            opacity = const(0.25f),
+            blur = const(0.5f),
+            translate = const(DpOffset(0.dp, 2.dp)),
+        )
+        CircleLayer(
+            id = CLUSTER_LAYER_ID,
+            source = stopsSource,
+            filter = isCluster,
+            radius = const(CLUSTER_RADIUS_DP),
+            color = const(clusterColor),
+            strokeColor = const(Color.White),
+            strokeWidth = const(STICKER_BORDER),
+            onClick = { features ->
+                val cluster = features.firstOrNull() ?: return@CircleLayer ClickResult.Pass
+                val center = (cluster.geometry as? Point)?.coordinates ?: return@CircleLayer ClickResult.Pass
+                scope.launch {
+                    val state = clusterZoom.mapState ?: return@launch
+                    val source = clusterZoom.source ?: return@launch
+                    val zoom = state.style.sources[source]?.getClusterExpansionZoom(cluster)
+                        ?: (state.cameraPosition.zoom + 2)
+                    state.animateCamera(
+                        update = CameraUpdate(center = center, zoom = zoom + 0.5),
+                        animation = CameraAnimation.Ease { duration = 600.milliseconds },
+                    )
+                }
+                ClickResult.Consume
+            },
+        )
+        SymbolLayer(
+            id = CLUSTER_COUNT_LAYER_ID,
+            source = stopsSource,
+            filter = isCluster,
+            textField = feature["point_count_abbreviated"].asString().cast(),
+            textFont = const(listOf(BOLD_FONT)),
+            textSize = const(14.sp),
+            textColor = const(Color.White),
+            textAllowOverlap = const(true),
+            textIgnorePlacement = const(true),
+        )
+
+        // Single stops: the bus sticker with the stop name underneath. Names that would collide
+        // are hidden, but every bus still shows.
         SymbolLayer(
             id = OASA_STOPS_LAYER_ID,
             source = stopsSource,
-            iconImage = image(busStopIcon, size = DpSize(40.dp, 40.dp)),
+            filter = !isCluster,
+            iconImage = image(busSticker.painter, size = busSticker.size),
             iconAllowOverlap = const(true),
             iconIgnorePlacement = const(true),
+            textField = feature["name"].asString().cast(),
+            textFont = const(listOf(BOLD_FONT)),
+            textSize = const(11.sp),
+            textColor = const(Color(0xFF1F1F1F)),
+            textHaloColor = const(Color.White),
+            textHaloWidth = const(2.dp),
+            textHaloBlur = const(0.5.dp),
+            textAnchor = const(SymbolAnchor.Top),
+            textOffset = textOffset(0.dp, STOP_ICON_SIZE / 2 + STICKER_BORDER),
+            textMaxWidth = const(8f.em),
+            textOptional = const(true),
             hitPadding = 12.dp,
             onClick = { features ->
                 val code = features.firstNotNullOfOrNull { feature ->
@@ -137,6 +243,8 @@ fun StopsMap(
             strokeWidth = const(USER_DOT_BORDER),
         )
     }
+
+    clusterZoom.mapState = mapState
 
     val styleReady = mapState.style.loadState == StyleLoadState.Ready
     LaunchedEffect(styleReady) {
@@ -205,13 +313,25 @@ fun StopsMap(
     )
 }
 
-private fun List<Stop>.toFeatureCollection(): FeatureCollection<Point, JsonObject> =
+/**
+ * What a cluster tap needs to zoom in. The map's layers are declared before the map state exists,
+ * so the tap handler reads them from here once both are set.
+ */
+private class ClusterZoom {
+    var mapState: MapState? = null
+    var source: GeoJsonSource? = null
+}
+
+private fun List<Stop>.toFeatureCollection(preferGreek: Boolean): FeatureCollection<Point, JsonObject> =
     FeatureCollection(
         mapNotNull { stop ->
             val location = stop.location ?: return@mapNotNull null
             Feature(
                 geometry = Point(Position(latitude = location.latitude, longitude = location.longitude)),
-                properties = buildJsonObject { put("code", stop.code) },
+                properties = buildJsonObject {
+                    put("code", stop.code)
+                    put("name", stop.localizedName(preferGreek))
+                },
             )
         },
     )
