@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +65,7 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetTab
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeStopSheet
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.core.net.toUri
 
 /** Height of the sheet when collapsed: handle, header and about two stop rows. */
 private val SheetPeekHeight = 240.dp
@@ -278,9 +280,7 @@ fun HomeScreen(
 
 /** Opens walking directions to [destination] in a maps app. */
 private fun Context.openWalkingDirections(destination: GeoPoint) {
-    val uri = Uri.parse(
-        "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=walking",
-    )
+    val uri = "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=walking".toUri()
     try {
         startActivity(Intent(Intent.ACTION_VIEW, uri))
     } catch (_: ActivityNotFoundException) {
