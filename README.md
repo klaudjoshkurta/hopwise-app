@@ -84,10 +84,6 @@ Room is the single source of truth:
 
 Static data (lines, routes, stops) refreshes at most daily. Arrivals refresh only for what's on screen, about every 30 s, with exponential backoff on errors and HTTP 403/429. When a refresh keeps failing for a reason other than being offline, the screen says so (and offers *Try again* where it makes sense) instead of failing silently.
 
-### Why a single module?
-
-At this size (a handful of screens, one developer), multiple Gradle modules would add build configuration and wiring without much payoff. The package-by-layer structure and the dependency rule keep the boundaries clean. I'd modularize (`:core:domain`, `:core:data`, `:feature:*`) when build times start to hurt, when several people work on separate features, or when a second app (e.g. Wear OS) needs to reuse the domain and data layers. Because the packages already follow those boundaries, the split would be mostly mechanical.
-
 ## Data source
 
 Live data comes from **OASA Telematics (unofficial)**: `https://telematics.oasa.gr/api/`. It's community-documented at [oasa-telematics-api.readthedocs.io](https://oasa-telematics-api.readthedocs.io/en/latest/). The data is provided as-is, with no API key, and the service may only answer requests from Greek IP addresses. **Hopwise is an independent app, not affiliated with or endorsed by OASA.**
@@ -95,32 +91,6 @@ Live data comes from **OASA Telematics (unofficial)**: `https://telematics.oasa.
 Map tiles come from [OpenFreeMap](https://openfreemap.org) (Positron, and Dark in dark mode), © OpenMapTiles, © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 The map pins come from `getClosestStops`, which returns only the nearest 20 stops. So the visible area is split into a fixed grid of about 400 m cells. Each cell is looked up at most once every 30 minutes, at most 6 per map move, and lookups pause with exponential backoff after a failure.
-
-## Build and run
-
-Requirements: Android Studio (recent stable), JDK 17 (Gradle downloads it via toolchains if missing), Android SDK 37.
-
-```bash
-./gradlew assembleDebug          # build the app
-./gradlew installDebug           # install on a device/emulator
-./gradlew test                   # unit tests
-./gradlew bundleRelease          # minified release bundle
-```
-
-CI runs lint, `assembleDebug`, `test` and `bundleRelease` on every push.
-
-### Release signing
-
-The release build is signed only when these keys are set, either in `local.properties` (git-ignored) or as environment variables:
-
-```properties
-HOPWISE_KEYSTORE_FILE=path/to/release.jks
-HOPWISE_KEYSTORE_PASSWORD=…
-HOPWISE_KEY_ALIAS=…
-HOPWISE_KEY_PASSWORD=…
-```
-
-A relative `HOPWISE_KEYSTORE_FILE` is resolved from the project root. On GitHub Actions, add the repository secrets `HOPWISE_KEYSTORE_BASE64` (the keystore, base64-encoded), `HOPWISE_KEYSTORE_PASSWORD`, `HOPWISE_KEY_ALIAS` and `HOPWISE_KEY_PASSWORD`. Never commit the keystore or its passwords: `*.jks` and `*.keystore` are git-ignored. Without them, `bundleRelease` still builds, unsigned.
 
 ## Tech stack
 
