@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's palette for its static picker preview (layout/widget_preview), copied from
+     ui/theme/Color.kt like the live widget's WidgetColors. Dark values are in values-night. -->
+<resources>
+    <color name="widget_preview_background">#FFFFFFFF</color>
+    <color name="widget_preview_on_background">#FF1C1B19</color>
+    <color name="widget_preview_muted">#FF5F5A50</color>
+    <color name="widget_preview_accent">#FF2F6FCB</color>
+    <color name="widget_preview_on_accent">#FFFFFFFF</color>
+    <color name="widget_preview_card">#FFDCEBFB</color>
+    <color name="widget_preview_on_card">#FF0E3260</color>
+    <color name="widget_preview_icon">#FFFFF1C7</color>
+    <color name="widget_preview_on_icon">#FF3D2B00</color>
+</resources>

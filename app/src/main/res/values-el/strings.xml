@@ -185,6 +185,9 @@
     <string name="widget_empty_body">Πατήστε το αστέρι σε μια στάση στο Hopwise για να τη βλέπετε εδώ.</string>
     <string name="widget_next_bus">Επόμενο λεωφορείο</string>
     <string name="widget_then">Μετά</string>
+    <string name="widget_preview_stop">Σύνταγμα</string>
+    <string name="widget_preview_route">Πειραιάς – Σύνταγμα</string>
+    <string name="widget_preview_minutes_unit">λεπτά</string>
     <plurals name="widget_minutes_unit">
         <item quantity="one">λεπτό</item>
         <item quantity="other">λεπτά</item>

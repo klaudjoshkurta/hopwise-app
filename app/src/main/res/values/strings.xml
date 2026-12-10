@@ -200,6 +200,12 @@
     <string name="widget_empty_body">Star a stop in Hopwise to see its next buses here.</string>
     <string name="widget_next_bus">Next bus</string>
     <string name="widget_then">Then</string>
+    <!-- Sample content for the widget picker preview (layout/widget_preview). -->
+    <string name="widget_preview_stop">Syntagma</string>
+    <string name="widget_preview_route">Piraeus – Syntagma</string>
+    <string name="widget_preview_line" translatable="false">040</string>
+    <string name="widget_preview_minutes" translatable="false">3</string>
+    <string name="widget_preview_minutes_unit">min</string>
     <plurals name="widget_minutes_unit">
         <item quantity="one">min</item>
         <item quantity="other">min</item>

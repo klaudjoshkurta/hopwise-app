@@ -2,7 +2,6 @@ package com.klaudjoshkurta.hopwise.data.telemetry
 
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus
@@ -72,7 +71,6 @@ class FirebaseTelemetry @Inject constructor(
 
         appliedUsageStatistics = usageStatistics
         usageStatisticsEnabled = usageStatistics
-        Log.d(TAG, "Applied consent: usageStatistics=$usageStatistics crashReports=$crashReports firebase=$firebaseAvailable")
     }
 
     override fun logEvent(event: TelemetryEvent) {
@@ -95,9 +93,5 @@ class FirebaseTelemetry @Inject constructor(
         if (!usageStatisticsEnabled) return null
         val analytics = analytics ?: return null
         return runCatching { analytics.appInstanceId.await() }.getOrNull()
-    }
-
-    private companion object {
-        const val TAG = "HopwiseTelemetry"
     }
 }
