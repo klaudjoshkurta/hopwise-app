@@ -86,7 +86,7 @@
     <string name="map_recenter">Back to my location</string>
     <string name="nearby_explanation">See the stops around you. Hopwise only uses your location while the app is open, and only when you ask.</string>
     <string name="nearby_denied_title">Location permission denied</string>
-    <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow approximate location.</string>
+    <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow location access.</string>
     <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
     <string name="nearby_open_settings">Open app settings</string>
     <string name="nearby_empty">No stops found nearby</string>

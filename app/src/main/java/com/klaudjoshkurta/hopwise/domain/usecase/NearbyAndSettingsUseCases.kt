@@ -13,7 +13,7 @@ import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-/** Finds stops around the user's current (coarse) location. */
+/** Finds stops around the user's current location. */
 class GetNearbyStopsUseCase @Inject constructor(
     private val locationRepository: LocationRepository,
     private val stopsRepository: StopsRepository,

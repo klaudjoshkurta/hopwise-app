@@ -3,7 +3,9 @@ package com.klaudjoshkurta.hopwise.data.repository
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -26,9 +28,10 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Location from the fused provider, approximate only: the app holds just ACCESS_COARSE_LOCATION,
- * so every request uses balanced power accuracy. A one-shot fix finds nearby stops; slow live
- * updates move the user's map pin.
+ * Location from the fused provider. With precise permission it asks for high accuracy (GPS), so
+ * nearby stops really are nearby; if the user chose approximate only, it falls back to balanced
+ * power accuracy, which Android blurs to roughly a couple of kilometres. A one-shot fix finds
+ * nearby stops; live updates move the user's map pin.
  */
 class FusedLocationRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -36,13 +39,15 @@ class FusedLocationRepository @Inject constructor(
 ) : LocationRepository {
 
     override suspend fun currentLocation(): DataResult<GeoPoint> {
-        if (!hasCoarsePermission()) return DataResult.Failure(DataError.LocationPermissionMissing)
+        if (!hasAnyPermission()) return DataResult.Failure(DataError.LocationPermissionMissing)
 
+        val priority = if (hasFinePermission()) Priority.PRIORITY_HIGH_ACCURACY
+        else Priority.PRIORITY_BALANCED_POWER_ACCURACY
+        val tokenSource = CancellationTokenSource()
         return try {
-            val tokenSource = CancellationTokenSource()
             val location = withTimeoutOrNull(TIMEOUT_MILLIS) {
-                client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, tokenSource.token).await()
-            } ?: client.lastLocation.await()
+                client.getCurrentLocation(priority, tokenSource.token).await()
+            } ?: client.lastLocation.await()?.takeIf { it.isRecent() }
             if (location == null) DataResult.Failure(DataError.LocationUnavailable)
             else DataResult.Success(GeoPoint(location.latitude, location.longitude))
         } catch (e: CancellationException) {
@@ -51,27 +56,39 @@ class FusedLocationRepository @Inject constructor(
             DataResult.Failure(DataError.LocationPermissionMissing)
         } catch (e: Exception) {
             DataResult.Failure(DataError.LocationUnavailable)
+        } finally {
+            tokenSource.cancel()
         }
     }
 
     override fun locationUpdates(): Flow<GeoPoint> = callbackFlow {
-        val request = LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, UPDATE_INTERVAL_MILLIS)
-            .setMinUpdateIntervalMillis(MIN_UPDATE_INTERVAL_MILLIS)
-            .setMinUpdateDistanceMeters(MIN_UPDATE_DISTANCE_METERS)
-            .build()
+        // Checked right at the call (not in a helper) so lint can see it. The permission can still
+        // be revoked between the check and the call, hence the SecurityException catch.
+        val fine = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!fine && !coarse) {
+            close()
+            return@callbackFlow
+        }
+        val request = if (fine) {
+            LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, PRECISE_UPDATE_INTERVAL_MILLIS)
+                .setMinUpdateIntervalMillis(PRECISE_MIN_UPDATE_INTERVAL_MILLIS)
+                .setMinUpdateDistanceMeters(PRECISE_MIN_UPDATE_DISTANCE_METERS)
+                .build()
+        } else {
+            LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, APPROX_UPDATE_INTERVAL_MILLIS)
+                .setMinUpdateIntervalMillis(APPROX_MIN_UPDATE_INTERVAL_MILLIS)
+                .setMinUpdateDistanceMeters(APPROX_MIN_UPDATE_DISTANCE_METERS)
+                .build()
+        }
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { trySend(GeoPoint(it.latitude, it.longitude)) }
             }
-        }
-        // Checked right at the call (not in a helper) so lint can see it. The permission can still
-        // be revoked between the check and the call, hence the SecurityException catch.
-        val granted = ContextCompat.checkSelfPermission(
-            context, Manifest.permission.ACCESS_COARSE_LOCATION,
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!granted) {
-            close()
-            return@callbackFlow
         }
         try {
             client.requestLocationUpdates(request, callback, Looper.getMainLooper()).await()
@@ -88,16 +105,32 @@ class FusedLocationRepository @Inject constructor(
         awaitClose { client.removeLocationUpdates(callback) }
     }.conflate()
 
-    private fun hasCoarsePermission(): Boolean =
+    private fun hasFinePermission(): Boolean =
         ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+
+    private fun hasAnyPermission(): Boolean =
+        hasFinePermission() || ContextCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_COARSE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
 
+    /** A cached fix is only worth showing if it's fresh; an old one puts the user somewhere they left. */
+    private fun Location.isRecent(): Boolean =
+        SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos <= MAX_LAST_LOCATION_AGE_NANOS
+
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val MAX_LAST_LOCATION_AGE_NANOS = 2 * 60 * 1_000_000_000L
+
+        // Precise: frequent enough for the pin to follow someone walking to a stop.
+        const val PRECISE_UPDATE_INTERVAL_MILLIS = 10_000L
+        const val PRECISE_MIN_UPDATE_INTERVAL_MILLIS = 5_000L
+        const val PRECISE_MIN_UPDATE_DISTANCE_METERS = 10f
+
         // Approximate location only moves in coarse steps, so there's no point asking often.
-        const val UPDATE_INTERVAL_MILLIS = 30_000L
-        const val MIN_UPDATE_INTERVAL_MILLIS = 15_000L
-        const val MIN_UPDATE_DISTANCE_METERS = 50f
+        const val APPROX_UPDATE_INTERVAL_MILLIS = 30_000L
+        const val APPROX_MIN_UPDATE_INTERVAL_MILLIS = 15_000L
+        const val APPROX_MIN_UPDATE_DISTANCE_METERS = 50f
     }
 }

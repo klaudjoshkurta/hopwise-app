@@ -15,7 +15,7 @@ A native Android app built with Kotlin and Jetpack Compose. It's offline-first a
 - **Search:** stops and lines in one field. Matches Greek, accent-less Greek and Latin spellings (`Σύνταγμα` = `συνταγμα` = `Syntagma` = `sintagma`) and works offline.
 - **Stop detail:** live arrivals (line, direction, minutes), a favorite toggle and "updated X ago". It refreshes every 30 s while visible and backs off on errors.
 - **Lines:** every bus and trolley line, then each line's directions and ordered stops.
-- **Nearby stops:** uses approximate (coarse) location only, and asks only when you tap *Use my location*. Explains what happens if you deny, and links to settings if you deny permanently.
+- **Nearby stops:** asks for precise location (you can choose approximate in the system dialog, but it can be off by a couple of kilometres), only while the app is open, and only when you tap *Use my location*. Explains what happens if you deny, and links to settings if you deny permanently.
 - **Home-screen widget:** the first favorite stop and its next arrivals. Tap it to open the stop.
 - **Background refresh:** WorkManager refreshes favorites every 15 minutes while online and updates the widget.
 - **Offline everywhere:** cached data with an *Offline · updated X min ago* banner.
@@ -128,7 +128,7 @@ Kotlin · Jetpack Compose · Material 3 · Navigation 3 (type-safe routes) · Co
 
 ## Privacy
 
-Hopwise has no accounts or ads and uses approximate location only. Anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics) are opt-in: both are off until the user agrees on the first-launch consent screen, and can be changed in Settings → Privacy. See the [privacy policy](https://tryhopwise.app/en/privacy).
+Hopwise has no accounts or ads, and uses your location only while the app is open, to find nearby stops (it is sent to the OASA telematics API for that lookup and is not stored by Hopwise). Anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics) are opt-in: both are off until the user agrees on the first-launch consent screen, and can be changed in Settings → Privacy. See the [privacy policy](https://tryhopwise.app/en/privacy).
 
 Firebase needs `app/google-services.json` from the Firebase console. Without it the Firebase Gradle plugins are skipped and the app builds and runs with Firebase absent.
 

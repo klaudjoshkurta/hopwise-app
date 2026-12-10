@@ -25,7 +25,7 @@ sealed interface DataError {
     /** The response body could not be understood. */
     data object Parse : DataError
 
-    /** Coarse location permission has not been granted. */
+    /** Neither precise nor approximate location permission has been granted. */
     data object LocationPermissionMissing : DataError
 
     /** Location is enabled but no fix is available (e.g. location services off). */

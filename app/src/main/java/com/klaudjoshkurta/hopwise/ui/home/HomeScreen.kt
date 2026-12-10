@@ -127,9 +127,20 @@ fun HomeScreen(
         }
     }
 
+    // Approximate location can be a couple of kilometres off, so "nearby" stops aren't. If the user
+    // only has approximate (e.g. granted before Hopwise asked for precise), asking again shows
+    // Android's "change to precise" dialog; its result reloads nearby stops via the callback above.
+    // Only once per screen, and only on a tap, so a user who keeps approximate isn't nagged.
+    var askedForPrecise by rememberSaveable { mutableStateOf(false) }
     val useLocation: () -> Unit = {
-        if (permission.status == LocationPermissionStatus.Granted) viewModel.onLoadNearby()
-        else permission.request()
+        when {
+            permission.status != LocationPermissionStatus.Granted -> permission.request()
+            !permission.isPrecise && !askedForPrecise -> {
+                askedForPrecise = true
+                permission.request()
+            }
+            else -> viewModel.onLoadNearby()
+        }
     }
     val openAppSettings: () -> Unit = { context.openAppSettings() }
 

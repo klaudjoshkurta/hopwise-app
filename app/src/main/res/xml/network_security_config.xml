@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS only, for every host and every build type: Play's Data safety form declares that all
+     data is encrypted in transit. Only the system certificate store is trusted (no user-installed
+     CAs, no pinning overrides). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
