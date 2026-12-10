@@ -1,6 +1,6 @@
 # Hopwise
 
-[![CI](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml/badge.svg)](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml)
+<!--[![CI](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml/badge.svg)](https://github.com/klaudjoshkurta/hopwise-app/actions/workflows/ci.yml)-->
 
 **When's my bus?** Hopwise shows live bus and trolley arrivals at Athens stops. You can star the stops you use every day, find the ones around you, and check the next arrivals from your home screen. It works offline with the last data it fetched, in English and Greek.
 
