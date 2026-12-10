@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "486750431494",
+    "project_id": "hopwise-82746",
+    "storage_bucket": "hopwise-82746.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:486750431494:android:ffb35ee20035229ee49687",
+        "android_client_info": {
+          "package_name": "com.klaudjoshkurta.hopwise"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiRbLFUYfUCoPSiE-FC-kBPGWUe06EpHk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
