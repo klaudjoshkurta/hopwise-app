@@ -29,7 +29,7 @@ android {
         applicationId = "com.klaudjoshkurta.hopwise"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0"
     }
 
@@ -51,9 +51,12 @@ android {
     buildTypes {
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Optimize the whole app, not a packageScope subset: with packageScope limited to
+            // androidx/kotlin/kotlinx, R8 moved kotlin.text.StringsKt__StringBuilderKt out of
+            // kotlin.text while its package-private superclass stayed behind, and the Play build
+            // crashed at launch with IllegalAccessError (from Firebase sessions' UUID formatting).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
