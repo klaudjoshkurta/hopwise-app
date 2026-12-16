@@ -19,11 +19,19 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SupabaseModule {
+    private val json = Json { ignoreUnknownKeys = true }
+
     @Provides
     @Singleton
-    fun transitApi(): SupabaseTransitApi {
-        val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
-        val url = (BuildConfig.SUPABASE_URL.trimEnd('/') + "/").toHttpUrlOrNull()
+    fun transitApi(): SupabaseTransitApi =
+        create(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+
+    internal fun create(
+        baseUrl: String,
+        key: String,
+        configure: OkHttpClient.Builder.() -> Unit = {},
+    ): SupabaseTransitApi {
+        val url = (baseUrl.trimEnd('/') + "/").toHttpUrlOrNull()
         val client = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
@@ -38,11 +46,13 @@ object SupabaseModule {
                         .header("Accept-Profile", "transit")
                         .build(),
                 )
-            }.build()
+            }
+            .apply(configure)
+            .build()
         return Retrofit.Builder()
             .baseUrl(url?.toString() ?: "https://missing.invalid/")
             .client(client)
-            .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build().create()
     }
 }

@@ -2,6 +2,7 @@ package com.klaudjoshkurta.hopwise.data.local.entity
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -68,11 +69,11 @@ data class DatasetMeta(
 @Entity(
     tableName = "scheduled_departures",
     primaryKeys = ["stopCode", "routeCode", "scheduledAtMillis"],
-    foreignKeys = [androidx.room.ForeignKey(
+    foreignKeys = [ForeignKey(
         entity = FavoriteStopEntity::class,
         parentColumns = ["stopCode"],
         childColumns = ["stopCode"],
-        onDelete = androidx.room.ForeignKey.CASCADE,
+        onDelete = ForeignKey.CASCADE,
     )],
 )
 data class ScheduledEntity(

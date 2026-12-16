@@ -18,10 +18,6 @@ internal fun String?.toIntLenient(): Int? {
     return text.toIntOrNull() ?: text.toDoubleOrNull()?.toInt()
 }
 
-/** Parses a coordinate; zero means "unknown" in OASA data. */
-internal fun String?.toCoordinate(): Double? =
-    cleaned()?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it != 0.0 }
-
 /** Integer codes sometimes arrive as "2045.0"; keep them as clean strings. */
 internal fun String?.toCode(): String? {
     val text = cleaned() ?: return null

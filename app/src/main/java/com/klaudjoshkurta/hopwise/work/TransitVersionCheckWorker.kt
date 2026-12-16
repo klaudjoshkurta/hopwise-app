@@ -3,9 +3,7 @@ package com.klaudjoshkurta.hopwise.work
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.*
-import com.klaudjoshkurta.hopwise.data.remote.safeApiCall
-import com.klaudjoshkurta.hopwise.data.remote.supabase.SupabaseTransitApi
-import com.klaudjoshkurta.hopwise.data.repository.NetworkStore
+import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
 import dagger.assisted.Assisted
@@ -16,14 +14,13 @@ import java.util.concurrent.TimeUnit
 class TransitVersionCheckWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val api: SupabaseTransitApi,
-    private val store: NetworkStore,
     private val sync: TransitSyncRepository,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val changed = safeApiCall { api.currentVersion().id != store.version() }
-        if (changed is DataResult.Success && changed.data) sync.sync(force = true)
-        return Result.success()
+        val result = sync.checkVersion()
+        return if (result is DataResult.Failure && result.error == DataError.Network &&
+            runAttemptCount < 3
+        ) Result.retry() else Result.success()
     }
 
     companion object {

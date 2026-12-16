@@ -23,7 +23,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.klaudjoshkurta.hopwise.domain.model.Arrival
+import com.klaudjoshkurta.hopwise.domain.model.Departure
+import com.klaudjoshkurta.hopwise.domain.model.DepartureSource
+import com.klaudjoshkurta.hopwise.ui.common.components.Pill
+import com.klaudjoshkurta.hopwise.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Column
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import com.klaudjoshkurta.hopwise.utils.arrivalContentDescription
 import com.klaudjoshkurta.hopwise.utils.minutesText
 import com.klaudjoshkurta.hopwise.utils.preferGreekNames
@@ -36,7 +44,15 @@ private const val SOON_MINUTES = 2
  * the minutes left. Read by TalkBack as one sentence; tappable when [onClick] is set.
  */
 @Composable
-fun StopArrivalRow(arrival: Arrival, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun StopArrivalRow(departure: Departure, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val arrival = departure.arrival
+    val badge = when (departure.source) {
+        DepartureSource.LIVE -> stringResource(R.string.live_badge)
+        DepartureSource.SCHEDULED -> stringResource(
+            R.string.scheduled_badge,
+            athensTime.format(Instant.ofEpochMilli(requireNotNull(departure.scheduledAtMillis))),
+        )
+    }
     val preferGreek = preferGreekNames()
     val description = arrivalContentDescription(arrival, preferGreek)
     val soon = arrival.minutesUntilArrival <= SOON_MINUTES
@@ -47,7 +63,7 @@ fun StopArrivalRow(arrival: Arrival, onClick: (() -> Unit)?, modifier: Modifier 
             .heightIn(min = 72.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick, role = Role.Button) else Modifier)
             .padding(horizontal = 24.dp, vertical = 14.dp)
-            .clearAndSetSemantics { contentDescription = description },
+            .clearAndSetSemantics { contentDescription = "$badge, $description" },
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -66,13 +82,19 @@ fun StopArrivalRow(arrival: Arrival, onClick: (() -> Unit)?, modifier: Modifier 
             )
         }
         Spacer(Modifier.width(16.dp))
-        Text(
-            text = arrival.localizedRouteName(preferGreek).orEmpty(),
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            if (departure.source == DepartureSource.LIVE) {
+                Pill(text = badge)
+            } else {
+                Text(badge, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            }
+            Text(
+                text = arrival.localizedRouteName(preferGreek) ?: arrival.routeCode,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Spacer(Modifier.width(16.dp))
         Text(
             text = minutesText(arrival.minutesUntilArrival),
@@ -82,3 +104,5 @@ fun StopArrivalRow(arrival: Arrival, onClick: (() -> Unit)?, modifier: Modifier 
         )
     }
 }
+
+private val athensTime = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.of("Europe/Athens"))

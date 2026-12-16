@@ -29,6 +29,7 @@ fun agoText(lastUpdatedMillis: Long, nowMillis: Long): String {
 
 @Composable
 fun errorMessage(error: DataError): String = when (error) {
+    DataError.MissingTransitConfiguration -> stringResource(R.string.transit_config_missing)
     DataError.Network -> stringResource(R.string.error_network)
     DataError.RateLimited -> stringResource(R.string.error_rate_limited)
     is DataError.Http -> stringResource(R.string.error_server, error.code)

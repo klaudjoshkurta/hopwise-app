@@ -59,14 +59,23 @@ class SupabaseTransitSyncRepository @Inject constructor(
     private val mutableState = MutableStateFlow<TransitState>(TransitState.NotSynced)
     override val state = mutableState.asStateFlow()
 
+    override suspend fun checkVersion(): DataResult<Unit> =
+        when (val result = safeApiCall { api.currentVersion().id != store.version() }) {
+            is DataResult.Failure -> result
+            is DataResult.Success -> if (result.data) sync(force = true) else UNIT_SUCCESS
+        }
+
     override suspend fun sync(force: Boolean): DataResult<Unit> {
+        if (!force && state.value is TransitState.Ready) return UNIT_SUCCESS
         val before = generation
         return lock.withLock {
+            // A request that completed while this caller waited already checked the server.
             if (before != generation || (!force && state.value is TransitState.Ready)) {
                 val failed = state.value as? TransitState.Failed
                 if (failed != null) return@withLock DataResult.Failure(failed.error)
                 if (state.value is TransitState.Ready) return@withLock UNIT_SUCCESS
             }
+            // Reading an already installed network must never wait for the launch check.
             var local: Int? = null
             val result = safeApiCall {
                 local = store.version()

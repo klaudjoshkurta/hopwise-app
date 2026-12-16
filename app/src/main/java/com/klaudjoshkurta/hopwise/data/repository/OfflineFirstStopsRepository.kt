@@ -16,26 +16,26 @@ import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
+import com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
 import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 @Singleton
 class OfflineFirstStopsRepository @Inject constructor(
-    private val sync: com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository,
+    private val sync: TransitSyncRepository,
     private val stopDao: StopDao,
     private val routeDao: RouteDao,
     private val syncStateDao: SyncStateDao,
     @Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
 ) : StopsRepository {
-
 
     override fun observeStop(stopCode: String): Flow<Stop?> =
         stopDao.observe(stopCode).map { it?.toDomain() }
@@ -54,7 +54,6 @@ class OfflineFirstStopsRepository @Inject constructor(
             .map { it.toDomain() }
             .filter { it.location != null }
 
-
     private suspend fun cachedStopsAround(point: GeoPoint): List<NearbyStop> {
         val latDelta = NEARBY_RADIUS_METERS / METERS_PER_DEGREE
         val lngDelta = latDelta / cos(Math.toRadians(point.latitude))
@@ -72,7 +71,7 @@ class OfflineFirstStopsRepository @Inject constructor(
 
     override fun searchStops(query: String, limit: Int): Flow<List<Stop>> =
         stopDao.search(
-            escapeLike(SearchNormalizer.normalize(query)),
+            escapeLike(SearchNormalizer.normalize(query).ifEmpty { query }),
             escapeLike(SearchNormalizer.stripAccents(query).trim().replace(Regex("\\s+"), " ")),
             limit,
         ).map { list -> list.map { it.toDomain() } }

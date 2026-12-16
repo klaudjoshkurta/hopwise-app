@@ -34,5 +34,5 @@ interface TransitDao {
         JOIN routes r ON r.code = rs.routeCode JOIN lines l ON l.code = r.lineCode
         WHERE rs.stopCode = :code
     """)
-    fun serving(code: String): kotlinx.coroutines.flow.Flow<List<String>>
+    suspend fun serving(code: String): List<String>
 }

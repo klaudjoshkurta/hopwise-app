@@ -1,11 +1,6 @@
 package com.klaudjoshkurta.hopwise.ui.app
 
 import androidx.compose.foundation.background
-import androidx.compose.ui.res.stringResource
-import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.domain.repository.TransitState
-import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
-import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -13,9 +8,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.rememberNavBackStack
+import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.domain.model.DataError
+import com.klaudjoshkurta.hopwise.domain.repository.TransitState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.consent.ConsentScreen
 import com.klaudjoshkurta.hopwise.ui.navigation.HomeRoute
 import com.klaudjoshkurta.hopwise.ui.navigation.HopwiseNavigation
@@ -79,7 +80,9 @@ fun HopwiseApp(
             is TransitState.Failed -> if (!current.hasLocalData) {
                 ErrorState(
                     stringResource(R.string.error_title),
-                    stringResource(R.string.network_failed),
+                    if (current.error == DataError.MissingTransitConfiguration) {
+                        stringResource(R.string.transit_config_missing)
+                    } else stringResource(R.string.network_failed),
                     stringResource(R.string.retry),
                     viewModel::retrySync,
                     modifier.fillMaxSize(),

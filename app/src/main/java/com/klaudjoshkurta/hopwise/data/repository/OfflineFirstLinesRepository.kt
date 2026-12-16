@@ -10,13 +10,14 @@ import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
 import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 class OfflineFirstLinesRepository @Inject constructor(
-    private val sync: com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository,
+    private val sync: TransitSyncRepository,
     private val lineDao: LineDao,
     private val routeDao: RouteDao,
     private val syncStateDao: SyncStateDao,

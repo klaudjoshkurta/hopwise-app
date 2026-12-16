@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ArrivalDto(
     @SerialName("route_code") val routeCode: LenientString? = null,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.json.JsonNames("LineCode")
     @SerialName("line_code") val lineCode: LenientString? = null,
     @SerialName("veh_code") val vehicleCode: LenientString? = null,
     @SerialName("btime2") val minutes: LenientString? = null,

@@ -1,23 +1,24 @@
 package com.klaudjoshkurta.hopwise
 
 import android.app.Application
-import com.klaudjoshkurta.hopwise.domain.usecase.ObserveTransitSyncStateUseCase
-import com.klaudjoshkurta.hopwise.domain.repository.TransitState
-import com.klaudjoshkurta.hopwise.work.TransitVersionCheckWorker
-import kotlinx.coroutines.flow.first
+import androidx.core.content.edit
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.klaudjoshkurta.hopwise.domain.usecase.ApplyPrivacyConsentUseCase
 import com.klaudjoshkurta.hopwise.data.local.dao.FavoriteDao
+import com.klaudjoshkurta.hopwise.domain.repository.TransitState
+import com.klaudjoshkurta.hopwise.domain.usecase.ApplyPrivacyConsentUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveTransitSyncStateUseCase
 import com.klaudjoshkurta.hopwise.work.RefreshFavoritesWorker
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import com.klaudjoshkurta.hopwise.work.TransitVersionCheckWorker
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * `@HiltAndroidApp` generates the app-wide DI container. Implementing Configuration.Provider
@@ -49,7 +50,7 @@ class HopwiseApplication : Application(), Configuration.Provider {
             val prefs = getSharedPreferences("work", MODE_PRIVATE)
             if (!prefs.getBoolean("room_v2", false)) {
                 RefreshFavoritesWorker.cancel(this@HopwiseApplication)
-                prefs.edit().putBoolean("room_v2", true).apply()
+                prefs.edit { putBoolean("room_v2", true) }
             }
             favorites.observeAll().map { it.isNotEmpty() }.distinctUntilChanged().collect {
                 RefreshFavoritesWorker.reconcile(this@HopwiseApplication, it)

@@ -1,11 +1,12 @@
 package com.klaudjoshkurta.hopwise.data.remote
 
+import com.klaudjoshkurta.hopwise.data.remote.supabase.MissingTransitConfig
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
-import kotlinx.serialization.SerializationException
-import retrofit2.HttpException
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.SerializationException
+import retrofit2.HttpException
 
 /**
  * Runs a network call and converts every exception into a [DataError].
@@ -27,8 +28,8 @@ suspend fun <T> safeApiCall(block: suspend () -> T): DataResult<T> =
         DataResult.Failure(DataError.Parse)
     } catch (e: IllegalArgumentException) {
         DataResult.Failure(DataError.Parse)
-    } catch (e: com.klaudjoshkurta.hopwise.data.remote.supabase.MissingTransitConfig) {
-        DataResult.Failure(DataError.Unknown("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY"))
+    } catch (e: MissingTransitConfig) {
+        DataResult.Failure(DataError.MissingTransitConfiguration)
     } catch (e: IOException) {
         DataResult.Failure(DataError.Network)
     } catch (e: Exception) {

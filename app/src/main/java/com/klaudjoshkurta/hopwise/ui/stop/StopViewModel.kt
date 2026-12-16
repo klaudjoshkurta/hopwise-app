@@ -2,7 +2,7 @@ package com.klaudjoshkurta.hopwise.ui.stop
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.klaudjoshkurta.hopwise.domain.usecase.GetStopArrivalsUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveStopDeparturesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveIsFavoriteUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveStopUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.RefreshArrivalsUseCase
@@ -33,7 +33,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 @HiltViewModel(assistedFactory = StopViewModel.Factory::class)
 class StopViewModel @AssistedInject constructor(
     @Assisted private val stopCode: String,
-    getStopArrivals: GetStopArrivalsUseCase,
+    departures: ObserveStopDeparturesUseCase,
     observeStop: ObserveStopUseCase,
     observeIsFavorite: ObserveIsFavoriteUseCase,
     private val refreshArrivals: RefreshArrivalsUseCase,
@@ -65,20 +65,23 @@ class StopViewModel @AssistedInject constructor(
     }
 
     val uiState: StateFlow<StopUiState> = combine(
-        getStopArrivals(stopCode),
+        departures(stopCode),
         observeStop(stopCode),
         observeIsFavorite(stopCode),
         refreshStatus,
-    ) { cachedArrivals, stop, isFavorite, status ->
+    ) { input, stop, isFavorite, status ->
+        val rows = input.merge(status is RefreshStatus.Failed)
+        val cachedArrivals = input.live
         when {
-            cachedArrivals.lastUpdatedMillis == null && status is RefreshStatus.Running ->
+            rows.isEmpty() && cachedArrivals.lastUpdatedMillis == null && status is RefreshStatus.Running ->
                 StopUiState.Loading(stopCode)
-            cachedArrivals.lastUpdatedMillis == null && status is RefreshStatus.Failed ->
+            rows.isEmpty() && cachedArrivals.lastUpdatedMillis == null && status is RefreshStatus.Failed ->
                 StopUiState.Error(stopCode, status.error)
             else -> StopUiState.Content(
                 stopCode = stopCode,
                 stop = stop,
-                arrivals = cachedArrivals.data,
+                arrivals = rows,
+                validFrom = input.timetable?.validFrom,
                 isFavorite = isFavorite,
                 lastUpdatedMillis = cachedArrivals.lastUpdatedMillis,
                 isOffline = status.isOffline,

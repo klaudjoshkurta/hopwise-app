@@ -3,6 +3,7 @@ package com.klaudjoshkurta.hopwise.domain.repository
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.domain.model.Cached
+import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.Line
@@ -15,8 +16,10 @@ import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryScreen
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
+import com.klaudjoshkurta.hopwise.domain.model.Timetable
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 /*
  * Repository contracts. The data layer implements them; the rest of the app only sees these.
@@ -29,47 +32,43 @@ interface ArrivalsRepository {
     /** Cached arrivals for the stop, re-emitted whenever the cache changes. */
     fun observeArrivals(stopCode: String): Flow<Cached<List<Arrival>>>
 
-    /** Fetches live arrivals (and, at most daily, the routes serving the stop) into the cache. */
+    /** Fetches live arrivals into the cache. */
     suspend fun refreshArrivals(stopCode: String): DataResult<Unit>
 }
 
 interface StopsRepository {
     fun observeStop(stopCode: String): Flow<Stop?>
 
-    /** Fetches the stop's name and position if they aren't cached yet. */
+    /** Ensures the network is present before looking up a stop. */
     suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit>
 
-    /** Stops near [point]: from the network when possible, otherwise from cached stops. */
+    /** Nearest stops from the local network. */
     suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops>
 
-    /**
-     * Stops inside [bounds]. OASA only returns the nearest handful for one coordinate, so the
-     * implementation looks up a few points in the rectangle (skipping ones looked up recently, and
-     * pausing after failures) and returns everything cached inside it. [force] skips the pause.
-     */
+    /** Pins inside [bounds] from the local network. */
     suspend fun stopsInBounds(bounds: MapBounds, force: Boolean = false): StopsInBounds
 
-    /** Cached stops whose names match the already-normalized [normalizedQuery]. */
+    /** Cached stops whose names match the original [query]. */
     fun searchStops(query: String, limit: Int): Flow<List<Stop>>
 
     /** Ordered stops of a route (direction), from the cache. */
     fun observeRouteStops(routeCode: String): Flow<Cached<List<Stop>>>
 
-    /** Fetches a route's stops; skipped if refreshed in the last day unless [force]. */
+    /** Ensures a local network exists. [force] checks for a newer snapshot. */
     suspend fun refreshRouteStops(routeCode: String, force: Boolean = false): DataResult<Unit>
 }
 
 interface LinesRepository {
     fun observeLines(): Flow<Cached<List<Line>>>
 
-    /** Fetches all lines; skipped if refreshed in the last day unless [force]. */
+    /** Ensures a local network exists. [force] checks for a newer snapshot. */
     suspend fun refreshLines(force: Boolean = false): DataResult<Unit>
 
     fun searchLines(normalizedQuery: String, limit: Int): Flow<List<Line>>
 
     fun observeLineWithRoutes(lineCode: String): Flow<LineWithRoutes>
 
-    /** Fetches a line's directions; skipped if refreshed in the last day unless [force]. */
+    /** Ensures a local network exists. [force] checks for a newer snapshot. */
     suspend fun refreshRoutes(lineCode: String, force: Boolean = false): DataResult<Unit>
 }
 
@@ -151,10 +150,15 @@ sealed interface TransitState {
     data object NotSynced : TransitState
     data object Syncing : TransitState
     data class Ready(val version: Int) : TransitState
-    data class Failed(val error: com.klaudjoshkurta.hopwise.domain.model.DataError, val hasLocalData: Boolean) : TransitState
+    data class Failed(val error: DataError, val hasLocalData: Boolean) : TransitState
 }
 
 interface TransitSyncRepository {
-    val state: kotlinx.coroutines.flow.StateFlow<TransitState>
+    val state: StateFlow<TransitState>
+    suspend fun checkVersion(): DataResult<Unit>
     suspend fun sync(force: Boolean = false): DataResult<Unit>
+}
+
+interface ScheduledDeparturesRepository {
+    suspend fun getScheduledDepartures(stopCode: String, limit: Int = 200): DataResult<Timetable>
 }

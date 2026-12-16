@@ -1,6 +1,6 @@
 package com.klaudjoshkurta.hopwise.ui.stop
 
-import com.klaudjoshkurta.hopwise.domain.model.Arrival
+import com.klaudjoshkurta.hopwise.domain.model.Departure
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 
@@ -21,7 +21,8 @@ sealed interface StopUiState {
     data class Content(
         override val stopCode: String,
         val stop: Stop?,
-        val arrivals: List<Arrival>,
+        val arrivals: List<Departure>,
+        val validFrom: String?,
         val isFavorite: Boolean,
         val lastUpdatedMillis: Long?,
         val isOffline: Boolean = false,

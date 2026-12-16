@@ -147,7 +147,8 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
     <string name="about_body">Hopwise shows live bus and trolley arrivals at Athens stops.</string>
-    <string name="about_data_source">From OASA Telematics. Data is provided as-is.</string>
+    <string name="about_data_source">Live arrivals from OASA Telematics. OASA GTFS timetable from data.gov.gr.</string>
+    <string name="transit_config_missing">Supabase configuration missing. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY before building.</string>
     <string name="about_disclaimer">Hopwise is an independent app and is not affiliated with, endorsed by or connected to OASA or OSY. Arrival times come from an unofficial source and may be inaccurate.</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_privacy_policy_detail">What Hopwise stores and what it sends</string>

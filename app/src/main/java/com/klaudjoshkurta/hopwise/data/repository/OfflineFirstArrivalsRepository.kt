@@ -41,14 +41,11 @@ class OfflineFirstArrivalsRepository @Inject constructor(
         }
 
     override suspend fun refreshArrivals(stopCode: String): DataResult<Unit> = withContext(ioDispatcher) {
-        when (val result = safeApiCall { api.getStopArrivals(stopCode) }) {
-            is DataResult.Failure -> result
-            is DataResult.Success -> {
-                val now = time.nowMillis()
-                arrivalDao.replaceForStop(stopCode, result.data.mapNotNull { it.toEntity(stopCode, now) })
-                syncStateDao.markSuccess(SyncKeys.arrivals(stopCode), time)
-                UNIT_SUCCESS
-            }
+        safeApiCall {
+            val arrivals = api.getStopArrivals(stopCode)
+            val now = time.nowMillis()
+            arrivalDao.replaceForStop(stopCode, arrivals.mapNotNull { it.toEntity(stopCode, now) })
+            syncStateDao.markSuccess(SyncKeys.arrivals(stopCode), time)
         }
     }
 }
