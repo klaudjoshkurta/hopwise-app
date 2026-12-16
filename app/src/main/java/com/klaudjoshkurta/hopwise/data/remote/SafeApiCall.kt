@@ -27,6 +27,8 @@ suspend fun <T> safeApiCall(block: suspend () -> T): DataResult<T> =
         DataResult.Failure(DataError.Parse)
     } catch (e: IllegalArgumentException) {
         DataResult.Failure(DataError.Parse)
+    } catch (e: com.klaudjoshkurta.hopwise.data.remote.supabase.MissingTransitConfig) {
+        DataResult.Failure(DataError.Unknown("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY"))
     } catch (e: IOException) {
         DataResult.Failure(DataError.Network)
     } catch (e: Exception) {
