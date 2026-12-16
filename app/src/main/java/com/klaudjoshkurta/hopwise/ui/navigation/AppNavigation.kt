@@ -1,22 +1,41 @@
 package com.klaudjoshkurta.hopwise.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.klaudjoshkurta.hopwise.domain.model.SessionStatus
 import com.klaudjoshkurta.hopwise.ui.home.HomeScreen
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingScreen
 import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
 
 @Composable
 fun AppNavigation(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startRoute: NavKey,
+    sessionStatus: SessionStatus
 ) {
-    // Saved across rotation and process death, which is why the keys are @Serializable.
-    val backStack = rememberNavBackStack(OnboardingRoute)
+    // startRoute is only used the first time; after rotation or process death the saved stack wins.
+    val backStack = rememberNavBackStack(startRoute)
+
+    // Make "route" the only entry, so system back exits the app.
+    // Add first, then trim, so the stack is never empty.
+    fun resetTo(route: NavKey) {
+        backStack.add(route)
+        while (backStack.size > 1) backStack.removeAt(0)
+    }
+
+    // Signed out (the Sign-out button, or the session was revoked): back to onboarding.
+    LaunchedEffect(sessionStatus) {
+        if (sessionStatus == SessionStatus.SignedOut && backStack.lastOrNull() !is OnboardingRoute) {
+            resetTo(OnboardingRoute)
+        }
+    }
 
     NavDisplay(
         backStack = backStack,
@@ -27,11 +46,13 @@ fun AppNavigation(
             rememberViewModelStoreNavEntryDecorator(),      // ViewModel per screen
         ),
         entryProvider = entryProvider {
-            entry< OnboardingRoute> {
+            entry<OnboardingRoute> {
                 OnboardingScreen()
             }
             entry<HomeRoute> {
-                HomeScreen()
+                HomeScreen(
+
+                )
             }
             entry<ProfileRoute> {
                 ProfileScreen()
