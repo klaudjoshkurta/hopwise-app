@@ -7,13 +7,16 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.klaudjoshkurta.hopwise.ui.home.HomeScreen
+import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingScreen
+import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
 
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier
 ) {
     // Saved across rotation and process death, which is why the keys are @Serializable.
-    val backStack = rememberNavBackStack(ProfileRoute)
+    val backStack = rememberNavBackStack(OnboardingRoute)
 
     NavDisplay(
         backStack = backStack,
@@ -25,13 +28,13 @@ fun AppNavigation(
         ),
         entryProvider = entryProvider {
             entry< OnboardingRoute> {
-                // Todo: Implement screen
+                OnboardingScreen()
             }
             entry<HomeRoute> {
-                // Todo: Implement screen
+                HomeScreen()
             }
             entry<ProfileRoute> {
-                // Todo: Implement screen
+                ProfileScreen()
             }
         }
     )
