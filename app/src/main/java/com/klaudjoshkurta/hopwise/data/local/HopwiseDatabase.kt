@@ -14,7 +14,8 @@ import com.klaudjoshkurta.hopwise.data.local.entity.LineEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.RouteEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.RouteStopEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.StopEntity
-import com.klaudjoshkurta.hopwise.data.local.entity.StopRouteEntity
+import com.klaudjoshkurta.hopwise.data.local.entity.*
+import com.klaudjoshkurta.hopwise.data.local.dao.TransitDao
 import com.klaudjoshkurta.hopwise.data.local.entity.SyncStateEntity
 
 /**
@@ -27,15 +28,18 @@ import com.klaudjoshkurta.hopwise.data.local.entity.SyncStateEntity
         LineEntity::class,
         RouteEntity::class,
         RouteStopEntity::class,
-        StopRouteEntity::class,
+        ShapeEntity::class,
+        ScheduledEntity::class,
+        DatasetMeta::class,
         ArrivalEntity::class,
         FavoriteStopEntity::class,
         SyncStateEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class HopwiseDatabase : RoomDatabase() {
+    abstract fun transitDao(): TransitDao
     abstract fun stopDao(): StopDao
     abstract fun lineDao(): LineDao
     abstract fun routeDao(): RouteDao
@@ -52,7 +56,4 @@ abstract class HopwiseDatabase : RoomDatabase() {
 object SyncKeys {
     const val LINES = "lines"
     fun arrivals(stopCode: String) = "arrivals:$stopCode"
-    fun stopRoutes(stopCode: String) = "stop_routes:$stopCode"
-    fun lineRoutes(lineCode: String) = "line_routes:$lineCode"
-    fun routeStops(routeCode: String) = "route_stops:$routeCode"
 }

@@ -49,8 +49,8 @@ class FakeStopsRepository(stops: List<Stop> = emptyList()) : StopsRepository {
         return stopsInBoundsResult
     }
 
-    override fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>> = stops.map { all ->
-        all.filter { normalizedQuery in SearchNormalizer.searchKey(it.nameGreek, it.nameEnglish, it.code) }.take(limit)
+    override fun searchStops(query: String, limit: Int): Flow<List<Stop>> = stops.map { all ->
+        all.filter { SearchNormalizer.normalize(query) in SearchNormalizer.searchKey(it.nameGreek, it.nameEnglish, it.code) }.take(limit)
     }
 
     override fun observeRouteStops(routeCode: String): Flow<Cached<List<Stop>>> = emptyFlow()

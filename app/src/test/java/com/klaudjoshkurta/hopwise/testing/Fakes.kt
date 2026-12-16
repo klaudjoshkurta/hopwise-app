@@ -7,52 +7,9 @@ import com.klaudjoshkurta.hopwise.data.local.entity.RouteEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.RouteStopEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.StopEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.SyncStateEntity
-import com.klaudjoshkurta.hopwise.data.remote.OasaApi
-import com.klaudjoshkurta.hopwise.data.remote.dto.ArrivalDto
-import com.klaudjoshkurta.hopwise.data.remote.dto.ClosestStopDto
-import com.klaudjoshkurta.hopwise.data.remote.dto.LineDto
-import com.klaudjoshkurta.hopwise.data.remote.dto.RouteDto
-import com.klaudjoshkurta.hopwise.data.remote.dto.RouteForStopDto
-import com.klaudjoshkurta.hopwise.data.remote.dto.RouteStopDto
-import com.klaudjoshkurta.hopwise.data.remote.dto.StopNameDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import java.io.IOException
-
-/**
- * OASA in memory. getClosestStops answers with one stop exactly at the asked point (so each lookup
- * is countable and lands in the cache), or throws [failWith] to simulate an outage.
- */
-class FakeOasaApi : OasaApi {
-    var failWith: Exception? = null
-    val closestStopsCalls = mutableListOf<Pair<Double, Double>>()
-
-    override suspend fun getClosestStops(latitude: Double, longitude: Double): List<ClosestStopDto> {
-        closestStopsCalls += latitude to longitude
-        failWith?.let { throw it }
-        return listOf(
-            ClosestStopDto(
-                stopCode = "stop@$latitude,$longitude",
-                name = "Στάση",
-                nameEnglish = "Stop",
-                latitude = latitude.toString(),
-                longitude = longitude.toString(),
-            ),
-        )
-    }
-
-    override suspend fun getStopArrivals(stopCode: String): List<ArrivalDto> = unused()
-    override suspend fun getRoutesForStop(stopCode: String): List<RouteForStopDto> = unused()
-    override suspend fun getStopNameAndXY(stopCode: String): List<StopNameDto> = unused()
-    override suspend fun getLines(): List<LineDto> = unused()
-    override suspend fun getRoutes(lineCode: String): List<RouteDto> = unused()
-    override suspend fun getRouteStops(routeCode: String): List<RouteStopDto> = unused()
-
-    companion object {
-        fun offline() = IOException("offline")
-    }
-}
 
 /** The stops table in memory, with the same search and bounds semantics as the Room queries. */
 class FakeStopDao : StopDao {
@@ -66,8 +23,8 @@ class FakeStopDao : StopDao {
         this.stops.value = this.stops.value + stops.associateBy { it.code }
     }
 
-    override fun search(normalizedQuery: String, limit: Int): Flow<List<StopEntity>> = stops.map { all ->
-        all.values.filter { normalizedQuery in it.searchKey }.sortedBy { it.nameGreek }.take(limit)
+    override fun search(normalizedQuery: String, folded: String, limit: Int): Flow<List<StopEntity>> = stops.map { all ->
+        all.values.filter { normalizedQuery in it.searchKey || folded in it.nameSearch }.sortedBy { it.nameGreek }.take(limit)
     }
 
     override suspend fun inBounds(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double): List<StopEntity> =
@@ -80,10 +37,8 @@ class FakeStopDao : StopDao {
 
 class FakeRouteDao : RouteDao {
     override fun observeForLine(lineCode: String): Flow<List<RouteEntity>> = unused()
-    override suspend fun deleteForLine(lineCode: String) = unused()
     override suspend fun upsert(routes: List<RouteEntity>) = unused()
     override fun observeStopsForRoute(routeCode: String): Flow<List<StopEntity>> = unused()
-    override suspend fun deleteRouteStops(routeCode: String) = unused()
     override suspend fun insertRouteStops(routeStops: List<RouteStopEntity>) = unused()
 }
 

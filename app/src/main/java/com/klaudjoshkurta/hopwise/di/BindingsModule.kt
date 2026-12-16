@@ -40,6 +40,9 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
+    @Binds abstract fun networkStore(store: com.klaudjoshkurta.hopwise.data.repository.RoomNetworkStore): com.klaudjoshkurta.hopwise.data.repository.NetworkStore
+    @Binds abstract fun transitSync(repo: com.klaudjoshkurta.hopwise.data.repository.SupabaseTransitSyncRepository): com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
+
     @Binds abstract fun bindsArrivalsRepository(impl: OfflineFirstArrivalsRepository): ArrivalsRepository
     @Binds abstract fun bindsStopsRepository(impl: OfflineFirstStopsRepository): StopsRepository
     @Binds abstract fun bindsLinesRepository(impl: OfflineFirstLinesRepository): LinesRepository

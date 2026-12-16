@@ -50,7 +50,7 @@ interface StopsRepository {
     suspend fun stopsInBounds(bounds: MapBounds, force: Boolean = false): StopsInBounds
 
     /** Cached stops whose names match the already-normalized [normalizedQuery]. */
-    fun searchStops(normalizedQuery: String, limit: Int): Flow<List<Stop>>
+    fun searchStops(query: String, limit: Int): Flow<List<Stop>>
 
     /** Ordered stops of a route (direction), from the cache. */
     fun observeRouteStops(routeCode: String): Flow<Cached<List<Stop>>>
@@ -145,4 +145,16 @@ interface RecentStopsRepository {
     suspend fun addRecentStop(stopCode: String, limit: Int)
 
     suspend fun clearRecentStops()
+}
+
+sealed interface TransitState {
+    data object NotSynced : TransitState
+    data object Syncing : TransitState
+    data class Ready(val version: Int) : TransitState
+    data class Failed(val error: com.klaudjoshkurta.hopwise.domain.model.DataError, val hasLocalData: Boolean) : TransitState
+}
+
+interface TransitSyncRepository {
+    val state: kotlinx.coroutines.flow.StateFlow<TransitState>
+    suspend fun sync(force: Boolean = false): DataResult<Unit>
 }
