@@ -1,6 +1,9 @@
 package com.klaudjoshkurta.hopwise.work
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
+import com.klaudjoshkurta.hopwise.widget.FavoriteStopWidgetReceiver
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -53,6 +56,17 @@ class RefreshFavoritesWorker @AssistedInject constructor(
     companion object {
         const val UNIQUE_NAME = "refresh_favorites"
         private const val MAX_RETRIES = 3
+
+        fun cancel(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_NAME)
+        }
+
+        fun reconcile(context: Context, hasFavorites: Boolean) {
+            val provider = ComponentName(context, FavoriteStopWidgetReceiver::class.java)
+            if (hasFavorites || AppWidgetManager.getInstance(context).getAppWidgetIds(provider).isNotEmpty()) {
+                schedule(context)
+            } else cancel(context)
+        }
 
         /** Schedules the refresh every 15 minutes (WorkManager's minimum), only when online. */
         fun schedule(context: Context) {

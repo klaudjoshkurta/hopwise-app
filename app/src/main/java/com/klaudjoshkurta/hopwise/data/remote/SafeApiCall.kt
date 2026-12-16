@@ -19,7 +19,7 @@ suspend fun <T> safeApiCall(block: suspend () -> T): DataResult<T> =
     } catch (e: HttpException) {
         DataResult.Failure(
             when (e.code()) {
-                403, 429 -> DataError.RateLimited
+                429 -> DataError.RateLimited
                 else -> DataError.Http(e.code())
             },
         )

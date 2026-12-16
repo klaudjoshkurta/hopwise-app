@@ -4,7 +4,10 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.klaudjoshkurta.hopwise.domain.usecase.ApplyPrivacyConsentUseCase
+import com.klaudjoshkurta.hopwise.data.local.dao.FavoriteDao
 import com.klaudjoshkurta.hopwise.work.RefreshFavoritesWorker
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +25,7 @@ class HopwiseApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var applyPrivacyConsent: ApplyPrivacyConsentUseCase
 
-    /** Lives as long as the process; used only to keep the consent applied. */
+    @Inject lateinit var favorites: FavoriteDao
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val workManagerConfiguration: Configuration
@@ -33,6 +36,15 @@ class HopwiseApplication : Application(), Configuration.Provider {
         // Firebase starts with collection off (manifest). Turn on only what the user allowed, now
         // and whenever they change it in Settings.
         appScope.launch { applyPrivacyConsent() }
-        RefreshFavoritesWorker.schedule(this)
+        appScope.launch {
+            val prefs = getSharedPreferences("work", MODE_PRIVATE)
+            if (!prefs.getBoolean("room_v2", false)) {
+                RefreshFavoritesWorker.cancel(this@HopwiseApplication)
+                prefs.edit().putBoolean("room_v2", true).apply()
+            }
+            favorites.observeAll().map { it.isNotEmpty() }.distinctUntilChanged().collect {
+                RefreshFavoritesWorker.reconcile(this@HopwiseApplication, it)
+            }
+        }
     }
 }
