@@ -192,4 +192,10 @@
         <item quantity="one">λεπτό</item>
         <item quantity="other">λεπτά</item>
     </plurals>
+    <string name="network_loading">Λήψη δικτύου συγκοινωνιών…</string>
+    <string name="network_failed">Δεν ήταν δυνατή η λήψη του δικτύου. Η πρώτη λήψη απαιτεί σύνδεση στο διαδίκτυο.</string>
+    <string name="live_badge">Ζωντανά</string>
+    <string name="scheduled_badge">Προγραμματισμένο %1$s</string>
+    <string name="schedule_info">Εβδομαδιαίο πρόγραμμα %1$s · Ενδέχεται να διαφέρει τις αργίες</string>
+    <string name="live_age">Ζωντανές αφίξεις · %1$d δευτ. πριν</string>
 </resources>

@@ -1,6 +1,11 @@
 package com.klaudjoshkurta.hopwise.ui.app
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.domain.repository.TransitState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
+import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -63,5 +68,26 @@ fun HopwiseApp(
         currentScreen?.let(viewModel::onScreenShown)
     }
 
+    if (profileExists && backStack.lastOrNull() != OnboardingRoute) {
+        LaunchedEffect(viewModel) { viewModel.startSync() }
+        val state by viewModel.transit.collectAsStateWithLifecycle()
+        when (val current = state) {
+            TransitState.NotSynced, TransitState.Syncing -> {
+                SkeletonList(stringResource(R.string.network_loading), modifier.fillMaxSize())
+                return
+            }
+            is TransitState.Failed -> if (!current.hasLocalData) {
+                ErrorState(
+                    stringResource(R.string.error_title),
+                    stringResource(R.string.network_failed),
+                    stringResource(R.string.retry),
+                    viewModel::retrySync,
+                    modifier.fillMaxSize(),
+                )
+                return
+            }
+            is TransitState.Ready -> Unit
+        }
+    }
     HopwiseNavigation(backStack = backStack, modifier = modifier)
 }

@@ -1,6 +1,10 @@
 package com.klaudjoshkurta.hopwise
 
 import android.app.Application
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveTransitSyncStateUseCase
+import com.klaudjoshkurta.hopwise.domain.repository.TransitState
+import com.klaudjoshkurta.hopwise.work.TransitVersionCheckWorker
+import kotlinx.coroutines.flow.first
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.klaudjoshkurta.hopwise.domain.usecase.ApplyPrivacyConsentUseCase
@@ -25,6 +29,7 @@ class HopwiseApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var applyPrivacyConsent: ApplyPrivacyConsentUseCase
 
+    @Inject lateinit var transit: ObserveTransitSyncStateUseCase
     @Inject lateinit var favorites: FavoriteDao
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -36,6 +41,10 @@ class HopwiseApplication : Application(), Configuration.Provider {
         // Firebase starts with collection off (manifest). Turn on only what the user allowed, now
         // and whenever they change it in Settings.
         appScope.launch { applyPrivacyConsent() }
+        appScope.launch {
+            transit().first { it != TransitState.NotSynced }
+            TransitVersionCheckWorker.schedule(this@HopwiseApplication)
+        }
         appScope.launch {
             val prefs = getSharedPreferences("work", MODE_PRIVATE)
             if (!prefs.getBoolean("room_v2", false)) {
