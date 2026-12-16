@@ -15,6 +15,7 @@ class OfflineFirstStopsRepositoryTest {
         val dao = FakeStopDao()
         val sync = object : TransitSyncRepository {
             override val state = MutableStateFlow<TransitState>(TransitState.Ready(1))
+            override suspend fun checkVersion() = error("No version check needed")
             override suspend fun sync(force: Boolean) = error("No network needed")
         }
         val repo = OfflineFirstStopsRepository(sync, dao, FakeRouteDao(), FakeSyncStateDao(),
