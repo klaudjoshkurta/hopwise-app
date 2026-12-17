@@ -1,5 +1,6 @@
 package com.klaudjoshkurta.hopwise.testing
 
+import com.klaudjoshkurta.hopwise.domain.model.AlertAction
 import com.klaudjoshkurta.hopwise.domain.model.Arrival
 import com.klaudjoshkurta.hopwise.domain.model.Cached
 import com.klaudjoshkurta.hopwise.domain.model.DataError
@@ -11,25 +12,32 @@ import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
 import com.klaudjoshkurta.hopwise.domain.model.Stop
+import com.klaudjoshkurta.hopwise.domain.model.StopAmenity
+import com.klaudjoshkurta.hopwise.domain.model.StopCommunityInfo
+import com.klaudjoshkurta.hopwise.domain.model.StopIssue
 import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryScreen
+import com.klaudjoshkurta.hopwise.domain.model.Timetable
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
-import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
 import com.klaudjoshkurta.hopwise.domain.repository.RecentStopsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.ScheduledDeparturesRepository
+import com.klaudjoshkurta.hopwise.domain.repository.StopCommunityRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 /** Stops in memory. Search matches the way the database does: a substring of the search key. */
 class FakeStopsRepository(stops: List<Stop> = emptyList()) : StopsRepository {
@@ -92,8 +100,68 @@ class FakeFavoritesRepository : FavoritesRepository {
 }
 
 class FakeArrivalsRepository : ArrivalsRepository {
-    override fun observeArrivals(stopCode: String): Flow<Cached<List<Arrival>>> = flowOf(Cached(emptyList(), null))
-    override suspend fun refreshArrivals(stopCode: String): DataResult<Unit> = DataResult.Success(Unit)
+    val arrivalsByStop = MutableStateFlow<Map<String, Cached<List<Arrival>>>>(emptyMap())
+    var refreshResult: DataResult<Unit> = DataResult.Success(Unit)
+
+    override fun observeArrivals(stopCode: String): Flow<Cached<List<Arrival>>> =
+        arrivalsByStop.map { it[stopCode] ?: Cached(emptyList(), null) }
+
+    override suspend fun refreshArrivals(stopCode: String): DataResult<Unit> = refreshResult
+}
+
+class FakeScheduledDeparturesRepository : ScheduledDeparturesRepository {
+    var result: DataResult<Timetable> = DataResult.Success(Timetable(emptyList(), emptySet(), null))
+    override suspend fun getScheduledDepartures(stopCode: String, limit: Int): DataResult<Timetable> = result
+}
+
+class FakeStopCommunityRepository : StopCommunityRepository {
+    val infoByStop = MutableStateFlow<Map<String, StopCommunityInfo>>(emptyMap())
+    var refreshCalls = 0
+    var onRefresh: suspend (String) -> DataResult<Unit> = { DataResult.Success(Unit) }
+    var onVote: suspend (String, StopAmenity, Boolean) -> DataResult<StopCommunityInfo> = { _, _, _ ->
+        DataResult.Failure(DataError.Unknown("Not stubbed"))
+    }
+    var onSubmitIssue: suspend (String, StopIssue) -> DataResult<StopCommunityInfo> = { _, _ ->
+        DataResult.Failure(DataError.Unknown("Not stubbed"))
+    }
+    var onReact: suspend (String, String, AlertAction) -> DataResult<StopCommunityInfo> = { _, _, _ ->
+        DataResult.Failure(DataError.Unknown("Not stubbed"))
+    }
+
+    fun setInfo(info: StopCommunityInfo) {
+        infoByStop.update { it + (info.stopCode to info) }
+    }
+
+    override fun observeStopCommunityInfo(stopCode: String): Flow<StopCommunityInfo?> =
+        infoByStop.map { it[stopCode] }.distinctUntilChanged()
+
+    override suspend fun refreshStopCommunityInfo(stopCode: String): DataResult<Unit> {
+        refreshCalls++
+        return onRefresh(stopCode)
+    }
+
+    override suspend fun voteAmenity(
+        stopCode: String,
+        amenity: StopAmenity,
+        value: Boolean,
+    ): DataResult<StopCommunityInfo> = onVote(stopCode, amenity, value).also { result ->
+        if (result is DataResult.Success) setInfo(result.data)
+    }
+
+    override suspend fun submitLiveReport(
+        stopCode: String,
+        issue: StopIssue,
+    ): DataResult<StopCommunityInfo> = onSubmitIssue(stopCode, issue).also { result ->
+        if (result is DataResult.Success) setInfo(result.data)
+    }
+
+    override suspend fun reactToLiveReport(
+        stopCode: String,
+        reportId: String,
+        action: AlertAction,
+    ): DataResult<StopCommunityInfo> = onReact(stopCode, reportId, action).also { result ->
+        if (result is DataResult.Success) setInfo(result.data)
+    }
 }
 
 class FakeLocationRepository : LocationRepository {

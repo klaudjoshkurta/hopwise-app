@@ -184,13 +184,7 @@ fun HomeScreen(
         scaffoldState = scaffoldState,
         modifier = modifier,
         sheetPeekHeight = peekHeight,
-        // Stop details stay at their peek height: no swiping them up, by drag or by scrolling.
-        sheetSwipeEnabled = selectedStopCode == null,
-        sheetDragHandle = if (selectedStopCode == null) {
-            { HomeSheetHandle(fullyExpanded = sheetState.targetValue == SheetValue.Expanded) }
-        } else {
-            null
-        },
+        sheetDragHandle = { HomeSheetHandle(fullyExpanded = sheetState.targetValue == SheetValue.Expanded) },
         // White in the light theme, the regular dark surface in the dark theme.
         sheetContainerColor = MaterialTheme.colorScheme.surface,
         sheetContent = {

@@ -17,6 +17,7 @@ import com.klaudjoshkurta.hopwise.data.repository.RoomNetworkStore
 import com.klaudjoshkurta.hopwise.data.repository.RoomScheduleStore
 import com.klaudjoshkurta.hopwise.data.repository.ScheduleStore
 import com.klaudjoshkurta.hopwise.data.repository.SupabaseScheduledDeparturesRepository
+import com.klaudjoshkurta.hopwise.data.repository.SupabaseStopCommunityRepository
 import com.klaudjoshkurta.hopwise.data.repository.SupabaseTransitSyncRepository
 import com.klaudjoshkurta.hopwise.data.telemetry.FirebaseTelemetry
 import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
@@ -28,6 +29,7 @@ import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
 import com.klaudjoshkurta.hopwise.domain.repository.RecentStopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ScheduledDeparturesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
+import com.klaudjoshkurta.hopwise.domain.repository.StopCommunityRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
@@ -52,6 +54,7 @@ abstract class BindingsModule {
     @Binds abstract fun schedules(repo: SupabaseScheduledDeparturesRepository): ScheduledDeparturesRepository
     @Binds abstract fun networkStore(store: RoomNetworkStore): NetworkStore
     @Binds abstract fun transitSync(repo: SupabaseTransitSyncRepository): TransitSyncRepository
+    @Binds abstract fun stopCommunity(repo: SupabaseStopCommunityRepository): StopCommunityRepository
 
     @Binds abstract fun bindsArrivalsRepository(impl: OfflineFirstArrivalsRepository): ArrivalsRepository
     @Binds abstract fun bindsStopsRepository(impl: OfflineFirstStopsRepository): StopsRepository

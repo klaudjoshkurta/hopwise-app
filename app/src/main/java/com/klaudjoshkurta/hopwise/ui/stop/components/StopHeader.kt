@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
@@ -46,13 +47,14 @@ fun StopHeader(
     stopCode: String,
     lastUpdatedMillis: Long?,
     modifier: Modifier = Modifier,
+    topPadding: Dp = 24.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         verticalAlignment = Alignment.Top,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 16.dp, top = 24.dp, bottom = 16.dp),
+            .padding(start = 24.dp, end = 16.dp, top = topPadding, bottom = 16.dp),
     ) {
         Column(Modifier.weight(1f).padding(top = 2.dp)) {
             Text(

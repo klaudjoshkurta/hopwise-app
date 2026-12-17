@@ -217,4 +217,44 @@
     <string name="scheduled_badge">Scheduled %1$s</string>
     <string name="schedule_info">Weekly schedule %1$s · Holidays may differ</string>
     <string name="live_age">Live arrivals updated %1$d s ago</string>
+
+    <!-- Community stop reports -->
+    <string name="community_report_button">Report stop info</string>
+    <string name="community_sheet_title">Report stop info</string>
+    <string name="community_amenities_title">What\'s this stop like?</string>
+    <string name="community_issues_title">Happening now?</string>
+    <string name="community_active_alerts_title">Active alerts</string>
+    <string name="amenity_covered">Covered</string>
+    <string name="amenity_seating">Seating</string>
+    <string name="amenity_lit_at_night">Lit at night</string>
+    <string name="amenity_accessible">Wheelchair / stroller accessible</string>
+    <string name="amenity_electronic_board">Electronic arrival board</string>
+    <string name="amenity_no_covered">No shelter</string>
+    <string name="amenity_no_seating">No seating</string>
+    <string name="amenity_no_lit_at_night">Not lit at night</string>
+    <string name="amenity_no_accessible">Not accessible</string>
+    <string name="amenity_no_electronic_board">No arrival board</string>
+    <string name="amenity_one_report">%1$s · 1 report</string>
+    <string name="amenity_contested">%1$s · Riders disagree</string>
+    <string name="community_yes">Yes</string>
+    <string name="community_no">No</string>
+    <string name="issue_stop_closed">Stop closed or moved</string>
+    <string name="issue_very_crowded">Very crowded</string>
+    <string name="issue_board_broken">Arrival board broken</string>
+    <plurals name="alert_confirmations">
+        <item quantity="one">%d confirmation</item>
+        <item quantity="other">%d confirmations</item>
+    </plurals>
+    <string name="alert_banner_format">%1$s · %2$s</string>
+    <string name="alert_still_there">Still there</string>
+    <string name="alert_resolved">Resolved</string>
+    <string name="community_rate_limited">You already reported this recently. Try again later.</string>
+    <string name="community_alert_ended">This alert has already ended.</string>
+    <string name="community_thanks">Thanks for the update.</string>
+    <string name="community_offline">You\'re offline. Connect to report stop info.</string>
+    <string name="community_failed">Couldn\'t save your report. Try again.</string>
+    <string name="community_load_failed">Couldn\'t load stop info.</string>
+    <string name="cd_amenity_vote">%1$s: %2$s</string>
+    <string name="cd_report_issue">Report: %1$s</string>
+    <string name="cd_alert_open_sheet">%1$s, %2$s. Tap to view or update.</string>
 </resources>

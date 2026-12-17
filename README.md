@@ -114,6 +114,8 @@ Kotlin · Jetpack Compose · Material 3 · Navigation 3 (type-safe routes) · Co
 
 Hopwise has no accounts or ads, and uses your location only while the app is open, to find nearby stops (the nearby lookup runs locally). Opening a stop sends its code to OASA and Supabase. Anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics) are opt-in: both are off until the user agrees on the first-launch consent screen, and can be changed in Settings → Privacy. See the [privacy policy](https://tryhopwise.app/en/privacy).
 
+If you report stop information (for example whether a stop is covered) or a stop issue, Hopwise creates a random anonymous ID on your device and sends it with the report, together with the stop code and your choice. It is used only to count one vote per device and to limit repeated reports. It is not linked to your name, profile, location or advertising ID, is never shown to other users, and is not used for analytics. No free text is collected.
+
 Firebase needs `app/google-services.json` from the Firebase console. Without it the Firebase Gradle plugins are skipped and the app builds and runs with Firebase absent.
 
 ## License

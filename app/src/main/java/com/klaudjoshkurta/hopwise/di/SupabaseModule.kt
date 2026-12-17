@@ -26,11 +26,29 @@ object SupabaseModule {
     fun transitApi(): SupabaseTransitApi =
         create(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY)
 
+    @Provides
+    @Singleton
+    fun communityApi(): SupabaseCommunityApi =
+        createCommunity(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+
     internal fun create(
         baseUrl: String,
         key: String,
         configure: OkHttpClient.Builder.() -> Unit = {},
-    ): SupabaseTransitApi {
+    ): SupabaseTransitApi = createRetrofit(baseUrl, key, profile = "transit", configure).create()
+
+    internal fun createCommunity(
+        baseUrl: String,
+        key: String,
+        configure: OkHttpClient.Builder.() -> Unit = {},
+    ): SupabaseCommunityApi = createRetrofit(baseUrl, key, profile = null, configure).create()
+
+    private fun createRetrofit(
+        baseUrl: String,
+        key: String,
+        profile: String?,
+        configure: OkHttpClient.Builder.() -> Unit,
+    ): Retrofit {
         val url = (baseUrl.trimEnd('/') + "/").toHttpUrlOrNull()
         val client = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -38,14 +56,17 @@ object SupabaseModule {
             .followRedirects(false)
             .addInterceptor { chain ->
                 if (url?.isHttps != true || key.isBlank()) throw MissingTransitConfig()
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("apikey", key)
-                        .header("Authorization", "Bearer $key")
-                        .header("Content-Profile", "transit")
-                        .header("Accept-Profile", "transit")
-                        .build(),
-                )
+                val request = chain.request().newBuilder()
+                    .header("apikey", key)
+                    .header("Authorization", "Bearer $key")
+                    .apply {
+                        if (profile != null) {
+                            header("Content-Profile", profile)
+                            header("Accept-Profile", profile)
+                        }
+                    }
+                    .build()
+                chain.proceed(request)
             }
             .apply(configure)
             .build()
@@ -53,6 +74,6 @@ object SupabaseModule {
             .baseUrl(url?.toString() ?: "https://missing.invalid/")
             .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build().create()
+            .build()
     }
 }

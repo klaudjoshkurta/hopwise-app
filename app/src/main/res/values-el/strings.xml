@@ -199,4 +199,44 @@
     <string name="scheduled_badge">Προγραμματισμένο %1$s</string>
     <string name="schedule_info">Εβδομαδιαίο πρόγραμμα %1$s · Ενδέχεται να διαφέρει τις αργίες</string>
     <string name="live_age">Ζωντανές αφίξεις · %1$d δευτ. πριν</string>
+
+    <!-- Community stop reports -->
+    <string name="community_report_button">Αναφορά για τη στάση</string>
+    <string name="community_sheet_title">Αναφορά για τη στάση</string>
+    <string name="community_amenities_title">Πώς είναι αυτή η στάση;</string>
+    <string name="community_issues_title">Συμβαίνει κάτι τώρα;</string>
+    <string name="community_active_alerts_title">Ενεργές ειδοποιήσεις</string>
+    <string name="amenity_covered">Στεγασμένη</string>
+    <string name="amenity_seating">Καθίσματα</string>
+    <string name="amenity_lit_at_night">Φωτισμένη το βράδυ</string>
+    <string name="amenity_accessible">Προσβάσιμη με αμαξίδιο/καρότσι</string>
+    <string name="amenity_electronic_board">Ηλεκτρονική πινακίδα αφίξεων</string>
+    <string name="amenity_no_covered">Χωρίς στέγαστρο</string>
+    <string name="amenity_no_seating">Χωρίς καθίσματα</string>
+    <string name="amenity_no_lit_at_night">Χωρίς φωτισμό το βράδυ</string>
+    <string name="amenity_no_accessible">Μη προσβάσιμη</string>
+    <string name="amenity_no_electronic_board">Χωρίς πινακίδα αφίξεων</string>
+    <string name="amenity_one_report">%1$s · 1 αναφορά</string>
+    <string name="amenity_contested">%1$s · Διχασμένες αναφορές</string>
+    <string name="community_yes">Ναι</string>
+    <string name="community_no">Όχι</string>
+    <string name="issue_stop_closed">Η στάση είναι κλειστή ή μετακινήθηκε</string>
+    <string name="issue_very_crowded">Μεγάλος συνωστισμός</string>
+    <string name="issue_board_broken">Χαλασμένη πινακίδα</string>
+    <plurals name="alert_confirmations">
+        <item quantity="one">%d επιβεβαίωση</item>
+        <item quantity="other">%d επιβεβαιώσεις</item>
+    </plurals>
+    <string name="alert_banner_format">%1$s · %2$s</string>
+    <string name="alert_still_there">Ισχύει ακόμα</string>
+    <string name="alert_resolved">Επιλύθηκε</string>
+    <string name="community_rate_limited">Το έχετε ήδη αναφέρει πρόσφατα. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="community_alert_ended">Αυτή η ειδοποίηση έχει ήδη λήξει.</string>
+    <string name="community_thanks">Ευχαριστούμε για την ενημέρωση.</string>
+    <string name="community_offline">Είστε εκτός σύνδεσης. Συνδεθείτε για να κάνετε αναφορά.</string>
+    <string name="community_failed">Δεν ήταν δυνατή η αποθήκευση της αναφοράς. Δοκιμάστε ξανά.</string>
+    <string name="community_load_failed">Δεν φορτώθηκαν οι πληροφορίες στάσης.</string>
+    <string name="cd_amenity_vote">%1$s: %2$s</string>
+    <string name="cd_report_issue">Αναφορά: %1$s</string>
+    <string name="cd_alert_open_sheet">%1$s, %2$s. Πατήστε για προβολή ή ενημέρωση.</string>
 </resources>

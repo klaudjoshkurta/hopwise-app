@@ -13,6 +13,7 @@ import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.util.UUID
 import javax.inject.Inject
 
 /**
@@ -89,11 +90,26 @@ class SettingsDataSource @Inject constructor(
         }
     }
 
+    /**
+     * Random anonymous reporter ID persisted on this device for community stop reports.
+     * Generated lazily on first use inside a single [DataStore.edit] so concurrent callers get the
+     * same ID. Never shown, logged, or sent to analytics.
+     */
+    suspend fun reporterId(): String {
+        val prefs = dataStore.edit { mutable ->
+            if (mutable[COMMUNITY_REPORTER_ID].isNullOrBlank()) {
+                mutable[COMMUNITY_REPORTER_ID] = UUID.randomUUID().toString()
+            }
+        }
+        return requireNotNull(prefs[COMMUNITY_REPORTER_ID])
+    }
+
     private companion object {
         val CONSENT_USAGE_STATISTICS = booleanPreferencesKey("consent_usage_statistics")
         val CONSENT_CRASH_REPORTS = booleanPreferencesKey("consent_crash_reports")
         val CONSENT_DECIDED_AT = longPreferencesKey("consent_decided_at")
         val CONSENT_POLICY_VERSION = intPreferencesKey("consent_policy_version")
+        val COMMUNITY_REPORTER_ID = stringPreferencesKey("community_reporter_id")
         val LANGUAGE = stringPreferencesKey("language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PROFILE_NAME = stringPreferencesKey("profile_name")

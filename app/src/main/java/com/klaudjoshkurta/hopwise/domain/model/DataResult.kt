@@ -18,8 +18,11 @@ sealed interface DataError {
 
     data object MissingTransitConfiguration : DataError
 
-    /** The server asked us to slow down (HTTP 429). */
+    /** The server asked us to slow down (HTTP 429 or community rate limit). */
     data object RateLimited : DataError
+
+    /** A community stop alert no longer exists or has already ended. */
+    data object ReportNotActive : DataError
 
     /** Any other non-2xx HTTP response. */
     data class Http(val code: Int) : DataError

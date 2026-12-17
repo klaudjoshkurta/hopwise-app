@@ -40,16 +40,23 @@ fun StopArrivals(
     onOpenLine: (lineCode: String) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    header: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier.fillMaxSize()) {
         when (state) {
-            is StopUiState.Loading -> SkeletonList(stringResource(R.string.loading), rows = 3)
-            is StopUiState.Error -> ErrorState(
-                title = stringResource(R.string.error_title),
-                message = errorMessage(state.error),
-                retryLabel = stringResource(R.string.retry),
-                onRetry = onRetry,
-            )
+            is StopUiState.Loading -> {
+                header?.invoke()
+                SkeletonList(stringResource(R.string.loading), rows = 3)
+            }
+            is StopUiState.Error -> {
+                header?.invoke()
+                ErrorState(
+                    title = stringResource(R.string.error_title),
+                    message = errorMessage(state.error),
+                    retryLabel = stringResource(R.string.retry),
+                    onRetry = onRetry,
+                )
+            }
             is StopUiState.Content -> {
                 val offlineSince = state.lastUpdatedMillis
                 if (state.isOffline && offlineSince != null) {
@@ -60,6 +67,9 @@ fun StopArrivals(
                     OfflineBanner(stringResource(R.string.offline_no_data))
                 }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+                    if (header != null) {
+                        item(key = "header") { header() }
+                    }
                     state.refreshError?.let { error ->
                         item {
                             Text(
