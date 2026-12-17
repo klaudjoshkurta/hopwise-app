@@ -47,7 +47,7 @@ fun AppNavigation(
         ),
         entryProvider = entryProvider {
             entry<OnboardingRoute> {
-                OnboardingScreen()
+                OnboardingScreen(onFinished = { resetTo(HomeRoute) })
             }
             entry<HomeRoute> {
                 HomeScreen(
