@@ -1,6 +1,9 @@
 package com.klaudjoshkurta.hopwise.ui.app
 
 import androidx.lifecycle.ViewModel
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveTransitSyncStateUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.SyncTransitNetworkUseCase
+import kotlinx.coroutines.launch
 import androidx.lifecycle.viewModelScope
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryScreen
 import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
@@ -19,10 +22,24 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class HopwiseViewModel @Inject constructor(
+    observeTransit: ObserveTransitSyncStateUseCase,
+    private val sync: SyncTransitNetworkUseCase,
     observeProfile: ObserveProfileUseCase,
     observeConsentNeeded: ObserveConsentNeededUseCase,
     private val telemetry: Telemetry,
 ) : ViewModel() {
+    val transit = observeTransit()
+    private var started = false
+
+    fun startSync() {
+        if (!started) retrySync()
+    }
+
+    fun retrySync() {
+        started = true
+        viewModelScope.launch { sync() }
+    }
+
     /** Logs a generic screen view (a no-op unless usage statistics are allowed). */
     fun onScreenShown(screen: TelemetryScreen) = telemetry.logScreenView(screen)
 

@@ -1,6 +1,10 @@
 package com.klaudjoshkurta.hopwise.ui.stop.components
 
 import androidx.compose.foundation.layout.Column
+import com.klaudjoshkurta.hopwise.domain.model.DepartureSource
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -75,10 +79,24 @@ fun StopArrivals(
                             )
                         }
                     }
+                    if (state.arrivals.any { it.source == DepartureSource.SCHEDULED }) {
+                        item {
+                            val locale = LocalConfiguration.current.locales[0]
+                            val month = state.validFrom?.let {
+                                runCatching { LocalDate.parse(it).format(DateTimeFormatter.ofPattern("MMM yyyy", locale)) }
+                                    .getOrNull()
+                            }.orEmpty()
+                            Text(
+                                text = stringResource(R.string.schedule_info, month),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                            )
+                        }
+                    }
                     itemsIndexed(state.arrivals) { index, arrival ->
                         if (index > 0) DashedDivider(inset = 24.dp)
-                        val lineCode = arrival.lineCode
-                        StopArrivalRow(arrival = arrival, onClick = lineCode?.let { { onOpenLine(it) } })
+                        val lineCode = arrival.arrival.lineCode
+                        StopArrivalRow(departure = arrival, onClick = lineCode?.let { { onOpenLine(it) } })
                     }
                 }
             }

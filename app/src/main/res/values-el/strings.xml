@@ -134,7 +134,8 @@
     <string name="settings_language_description">Ορίζει επίσης αν τα ονόματα στάσεων και γραμμών εμφανίζονται στα ελληνικά ή στα αγγλικά.</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
     <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
-    <string name="about_data_source">Από το OASA Telematics. Τα δεδομένα παρέχονται ως έχουν.</string>
+    <string name="about_data_source">Ζωντανές αφίξεις από OASA Telematics. Πρόγραμμα ΟΑΣΑ GTFS από data.gov.gr.</string>
+    <string name="transit_config_missing">Λείπει η ρύθμιση Supabase. Ορίστε SUPABASE_URL και SUPABASE_PUBLISHABLE_KEY πριν τη μεταγλώττιση.</string>
     <string name="about_disclaimer">Το Hopwise είναι ανεξάρτητη εφαρμογή και δεν σχετίζεται, δεν έχει την έγκριση ούτε συνδέεται με τον ΟΑΣΑ ή την ΟΣΥ. Οι ώρες άφιξης προέρχονται από ανεπίσημη πηγή και μπορεί να μην είναι ακριβείς.</string>
     <string name="privacy_policy_url">https://tryhopwise.app/gr/privacy</string>
     <string name="terms_url">https://tryhopwise.app/gr/terms</string>
@@ -192,4 +193,10 @@
         <item quantity="one">λεπτό</item>
         <item quantity="other">λεπτά</item>
     </plurals>
+    <string name="network_loading">Λήψη δικτύου συγκοινωνιών…</string>
+    <string name="network_failed">Δεν ήταν δυνατή η λήψη του δικτύου. Η πρώτη λήψη απαιτεί σύνδεση στο διαδίκτυο.</string>
+    <string name="live_badge">Ζωντανά</string>
+    <string name="scheduled_badge">Προγραμματισμένο %1$s</string>
+    <string name="schedule_info">Εβδομαδιαίο πρόγραμμα %1$s · Ενδέχεται να διαφέρει τις αργίες</string>
+    <string name="live_age">Ζωντανές αφίξεις · %1$d δευτ. πριν</string>
 </resources>

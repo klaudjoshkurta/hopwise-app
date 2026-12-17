@@ -16,7 +16,9 @@ sealed interface DataError {
     /** No connectivity, timeout, DNS failure… The user is most likely offline. */
     data object Network : DataError
 
-    /** The server asked us to slow down (HTTP 403/429). */
+    data object MissingTransitConfiguration : DataError
+
+    /** The server asked us to slow down (HTTP 429). */
     data object RateLimited : DataError
 
     /** Any other non-2xx HTTP response. */

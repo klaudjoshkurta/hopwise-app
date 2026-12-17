@@ -21,7 +21,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun providesDatabase(@ApplicationContext context: Context): HopwiseDatabase =
-        Room.databaseBuilder(context, HopwiseDatabase::class.java, HopwiseDatabase.NAME).build()
+        Room.databaseBuilder(context, HopwiseDatabase::class.java, HopwiseDatabase.NAME)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
 
     @Provides fun providesStopDao(db: HopwiseDatabase) = db.stopDao()
     @Provides fun providesLineDao(db: HopwiseDatabase) = db.lineDao()

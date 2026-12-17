@@ -24,7 +24,7 @@ class SearchStopsAndLinesUseCase @Inject constructor(
         if (normalized.isEmpty()) return flowOf(SearchResults.EMPTY)
         val lineIdQuery = SearchNormalizer.normalizeLineId(query)
         return combine(
-            stopsRepository.searchStops(normalized, limit),
+            stopsRepository.searchStops(query, limit),
             linesRepository.searchLines(normalized, limit),
         ) { stops, lines ->
             SearchResults(

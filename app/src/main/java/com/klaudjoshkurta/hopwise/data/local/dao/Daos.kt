@@ -13,7 +13,6 @@ import com.klaudjoshkurta.hopwise.data.local.entity.LineEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.RouteEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.RouteStopEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.StopEntity
-import com.klaudjoshkurta.hopwise.data.local.entity.StopRouteEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.SyncStateEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -35,8 +34,11 @@ interface StopDao {
     @Upsert
     suspend fun upsert(stops: List<StopEntity>)
 
-    @Query("SELECT * FROM stops WHERE searchKey LIKE '%' || :normalizedQuery || '%' ORDER BY nameGreek LIMIT :limit")
-    fun search(normalizedQuery: String, limit: Int): Flow<List<StopEntity>>
+    @Query("""
+        SELECT * FROM stops WHERE searchKey LIKE '%' || :normalizedQuery || '%' ESCAPE '!'
+        OR nameSearch LIKE '%' || :folded || '%' ESCAPE '!' ORDER BY nameGreek LIMIT :limit
+    """)
+    fun search(normalizedQuery: String, folded: String, limit: Int): Flow<List<StopEntity>>
 
     @Query(
         """
@@ -55,7 +57,7 @@ interface LineDao {
     @Query("SELECT * FROM lines WHERE code = :code")
     fun observe(code: String): Flow<LineEntity?>
 
-    @Query("SELECT * FROM lines WHERE searchKey LIKE '%' || :normalizedQuery || '%' LIMIT :limit")
+    @Query("SELECT * FROM lines WHERE searchKey LIKE '%' || :normalizedQuery || '%' ESCAPE '!' LIMIT :limit")
     fun search(normalizedQuery: String, limit: Int): Flow<List<LineEntity>>
 
     @Upsert
@@ -67,17 +69,8 @@ interface RouteDao {
     @Query("SELECT * FROM routes WHERE lineCode = :lineCode ORDER BY code")
     fun observeForLine(lineCode: String): Flow<List<RouteEntity>>
 
-    @Query("DELETE FROM routes WHERE lineCode = :lineCode")
-    suspend fun deleteForLine(lineCode: String)
-
     @Upsert
     suspend fun upsert(routes: List<RouteEntity>)
-
-    @Transaction
-    suspend fun replaceForLine(lineCode: String, routes: List<RouteEntity>) {
-        deleteForLine(lineCode)
-        upsert(routes)
-    }
 
     @Query(
         """
@@ -89,17 +82,8 @@ interface RouteDao {
     )
     fun observeStopsForRoute(routeCode: String): Flow<List<StopEntity>>
 
-    @Query("DELETE FROM route_stops WHERE routeCode = :routeCode")
-    suspend fun deleteRouteStops(routeCode: String)
-
     @Insert
     suspend fun insertRouteStops(routeStops: List<RouteStopEntity>)
-
-    @Transaction
-    suspend fun replaceRouteStops(routeCode: String, routeStops: List<RouteStopEntity>) {
-        deleteRouteStops(routeCode)
-        insertRouteStops(routeStops)
-    }
 }
 
 @Dao
@@ -107,9 +91,10 @@ interface ArrivalDao {
     @Query(
         """
         SELECT a.routeCode, a.vehicleCode, a.minutes,
-               sr.lineCode, sr.lineId, sr.nameGreek, sr.nameEnglish
+               coalesce(r.lineCode, a.reportedLine) AS lineCode, l.lineId, r.nameGreek, r.nameEnglish
         FROM arrivals a
-        LEFT JOIN stop_routes sr ON sr.stopCode = a.stopCode AND sr.routeCode = a.routeCode
+        LEFT JOIN routes r ON r.code = a.routeCode
+        LEFT JOIN lines l ON l.code = coalesce(r.lineCode, a.reportedLine)
         WHERE a.stopCode = :stopCode
         ORDER BY a.minutes
         """,
@@ -129,17 +114,6 @@ interface ArrivalDao {
         insert(arrivals)
     }
 
-    @Query("DELETE FROM stop_routes WHERE stopCode = :stopCode")
-    suspend fun deleteStopRoutes(stopCode: String)
-
-    @Upsert
-    suspend fun upsertStopRoutes(routes: List<StopRouteEntity>)
-
-    @Transaction
-    suspend fun replaceStopRoutes(stopCode: String, routes: List<StopRouteEntity>) {
-        deleteStopRoutes(stopCode)
-        upsertStopRoutes(routes)
-    }
 }
 
 @Dao

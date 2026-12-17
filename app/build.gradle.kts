@@ -29,6 +29,11 @@ android {
         applicationId = "com.klaudjoshkurta.hopwise"
         minSdk = 26
         targetSdk = 37
+        for (key in listOf("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")) {
+            val value = signingValue(key).orEmpty().trim()
+            require(value.matches(Regex("[a-zA-Z0-9._:/-]*")) && !value.startsWith("sb_secret"))
+            buildConfigField("String", key, "\"$value\"")
+        }
         versionCode = 2
         versionName = "1.0"
     }
@@ -65,6 +70,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }

@@ -1,11 +1,12 @@
 package com.klaudjoshkurta.hopwise.data.remote
 
+import com.klaudjoshkurta.hopwise.data.remote.supabase.MissingTransitConfig
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
-import kotlinx.serialization.SerializationException
-import retrofit2.HttpException
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.SerializationException
+import retrofit2.HttpException
 
 /**
  * Runs a network call and converts every exception into a [DataError].
@@ -19,7 +20,7 @@ suspend fun <T> safeApiCall(block: suspend () -> T): DataResult<T> =
     } catch (e: HttpException) {
         DataResult.Failure(
             when (e.code()) {
-                403, 429 -> DataError.RateLimited
+                429 -> DataError.RateLimited
                 else -> DataError.Http(e.code())
             },
         )
@@ -27,6 +28,8 @@ suspend fun <T> safeApiCall(block: suspend () -> T): DataResult<T> =
         DataResult.Failure(DataError.Parse)
     } catch (e: IllegalArgumentException) {
         DataResult.Failure(DataError.Parse)
+    } catch (e: MissingTransitConfig) {
+        DataResult.Failure(DataError.MissingTransitConfiguration)
     } catch (e: IOException) {
         DataResult.Failure(DataError.Network)
     } catch (e: Exception) {

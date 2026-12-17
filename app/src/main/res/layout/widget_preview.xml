@@ -3,6 +3,7 @@
      like FavoriteStopWidget's header and next-bus card. It's a plain RemoteViews layout, so only
      LinearLayout, FrameLayout, TextView and ImageView are used. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_background"
@@ -26,7 +27,7 @@
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_bus"
-                android:tint="@color/widget_preview_on_icon" />
+                app:tint="@color/widget_preview_on_icon" />
         </FrameLayout>
 
         <LinearLayout

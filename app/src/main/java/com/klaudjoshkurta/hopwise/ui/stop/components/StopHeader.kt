@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
 import com.klaudjoshkurta.hopwise.ui.common.components.WithCurrentTime
-import com.klaudjoshkurta.hopwise.utils.agoText
 
 /**
  * A stop's name, its code in a pill and how fresh the arrivals are, with round [actions] (see
@@ -74,7 +73,7 @@ fun StopHeader(
                 if (lastUpdatedMillis != null) {
                     WithCurrentTime { now ->
                         Text(
-                            text = stringResource(R.string.updated_ago, agoText(lastUpdatedMillis, now)),
+                            text = stringResource(R.string.live_age, (now - lastUpdatedMillis).coerceAtLeast(0) / 1000),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

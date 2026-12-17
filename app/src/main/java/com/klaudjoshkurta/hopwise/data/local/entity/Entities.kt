@@ -2,6 +2,7 @@ package com.klaudjoshkurta.hopwise.data.local.entity
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -17,6 +18,7 @@ data class StopEntity(
     val latitude: Double?,
     val longitude: Double?,
     val searchKey: String,
+    val nameSearch: String = "",
 )
 
 @Entity(tableName = "lines")
@@ -26,11 +28,15 @@ data class LineEntity(
     val nameGreek: String,
     val nameEnglish: String?,
     val searchKey: String,
+    val kind: String,
+    val color: String?,
+    val hasTrips: Boolean,
 )
 
 /** One direction of a line. */
 @Entity(tableName = "routes", indices = [Index("lineCode")])
 data class RouteEntity(
+    val patternId: String,
     @PrimaryKey val code: String,
     val lineCode: String,
     val nameGreek: String,
@@ -49,18 +55,35 @@ data class RouteStopEntity(
     val stopCode: String,
 )
 
-/**
- * A route serving a stop, with its line number. Arrivals only carry a route code, so this
- * table is joined in to show "040 → Piraeus" instead of a bare code.
- */
-@Entity(tableName = "stop_routes", primaryKeys = ["stopCode", "routeCode"])
-data class StopRouteEntity(
+@Entity(tableName = "shapes")
+data class ShapeEntity(@PrimaryKey val shapeId: String, val polyline: String)
+
+@Entity(tableName = "dataset_meta")
+data class DatasetMeta(
+    val version: Int,
+    val validFrom: String?,
+    val validTo: String?,
+    @PrimaryKey val singleton: Int = 1,
+)
+
+@Entity(
+    tableName = "scheduled_departures",
+    primaryKeys = ["stopCode", "routeCode", "scheduledAtMillis"],
+    foreignKeys = [ForeignKey(
+        entity = FavoriteStopEntity::class,
+        parentColumns = ["stopCode"],
+        childColumns = ["stopCode"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+)
+data class ScheduledEntity(
     val stopCode: String,
     val routeCode: String,
-    val lineCode: String?,
-    val lineId: String?,
-    val nameGreek: String?,
-    val nameEnglish: String?,
+    val lineCode: String,
+    val lineNumber: String,
+    val headsign: String,
+    val scheduledAtMillis: Long,
+    val isLastStop: Boolean,
 )
 
 @Entity(tableName = "arrivals", indices = [Index("stopCode")])
@@ -71,6 +94,7 @@ data class ArrivalEntity(
     val vehicleCode: String,
     val minutes: Int,
     val fetchedAtMillis: Long,
+    val reportedLine: String? = null,
 )
 
 @Entity(tableName = "favorite_stops")

@@ -11,7 +11,7 @@ import kotlin.time.Duration.Companion.seconds
  * Decides how long to wait before the next automatic refresh.
  *
  * Success → the normal [interval]. Each consecutive failure doubles the wait, capped at [maxDelay];
- * a rate-limit response (HTTP 403/429) jumps straight to a longer wait.
+ * a rate-limit response (HTTP 429) jumps straight to a longer wait.
  */
 class RefreshBackoff(
     private val interval: Duration = 30.seconds,
