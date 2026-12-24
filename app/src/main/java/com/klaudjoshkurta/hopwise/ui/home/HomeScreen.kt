@@ -95,7 +95,7 @@ private val MapStatusEndPadding = 140.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onAddMarker: () -> Unit,
+    onAddMarker: (GeoPoint?) -> Unit,
     onOpenLine: (lineCode: String) -> Unit,
     onOpenMenu: () -> Unit,
     modifier: Modifier = Modifier,
@@ -231,6 +231,7 @@ fun HomeScreen(
                 },
                 onVisibleBounds = viewModel::onVisibleBounds,
                 onAwayFromUserChange = { awayFromUser = it },
+                onLongPress = { point -> onAddMarker(point) },
                 // Centre the camera in the part of the map the collapsed sheet leaves visible.
                 viewportInsets = PaddingValues(bottom = targetPeekHeight),
                 modifier = Modifier
@@ -290,7 +291,7 @@ fun HomeScreen(
                     .statusBarsPadding()
                     .padding(MapButtonMargin),
             ) {
-                HomeAddButton(onClick = onAddMarker)
+                HomeAddButton(onClick = { onAddMarker(null) })
                 HomeAvatarButton(avatarId = state.avatarId, onClick = onOpenMenu)
             }
         }

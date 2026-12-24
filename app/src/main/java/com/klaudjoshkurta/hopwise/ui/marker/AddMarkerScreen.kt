@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
@@ -72,7 +73,11 @@ private enum class AddMarkerStep { Name, Appearance }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddMarkerScreen(onBack: () -> Unit, vm: MarkerViewModel = hiltViewModel()) {
+fun AddMarkerScreen(
+    onBack: () -> Unit,
+    initialPoint: GeoPoint? = null,
+    vm: MarkerViewModel = hiltViewModel(),
+) {
     var step by rememberSaveable { mutableStateOf(AddMarkerStep.Name) }
     val nameState = rememberTextFieldState()
     var icon by rememberSaveable { mutableStateOf("map-pin") }
@@ -84,8 +89,9 @@ fun AddMarkerScreen(onBack: () -> Unit, vm: MarkerViewModel = hiltViewModel()) {
         onPauseOrDispose { }
     }
     val granted = permission.status == LocationPermissionStatus.Granted
-    LaunchedEffect(granted) {
-        if (granted && vm.position == null) vm.locate()
+    val hasExplicitPoint = initialPoint != null
+    LaunchedEffect(granted, hasExplicitPoint) {
+        if (!hasExplicitPoint && granted && vm.position == null) vm.locate()
     }
     LaunchedEffect(vm.saved) { if (vm.saved) onBack() }
 
@@ -100,10 +106,10 @@ fun AddMarkerScreen(onBack: () -> Unit, vm: MarkerViewModel = hiltViewModel()) {
     BackHandler(enabled = step == AddMarkerStep.Appearance) { handleBack() }
 
     val context = LocalContext.current
-    val point = (vm.position as? DataResult.Success)?.data
+    val point = initialPoint ?: (vm.position as? DataResult.Success)?.data
     val name = nameState.text.toString()
     val canContinue = name.isNotBlank()
-    val canSave = canContinue && point != null && granted && !vm.saving
+    val canSave = canContinue && point != null && (hasExplicitPoint || granted) && !vm.saving
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -139,7 +145,7 @@ fun AddMarkerScreen(onBack: () -> Unit, vm: MarkerViewModel = hiltViewModel()) {
                             )
                         }
                         AddMarkerStep.Appearance -> Button(
-                            onClick = { vm.save(name, icon, color) },
+                            onClick = { vm.save(name, icon, color, point) },
                             enabled = canSave,
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -174,7 +180,7 @@ fun AddMarkerScreen(onBack: () -> Unit, vm: MarkerViewModel = hiltViewModel()) {
                     val preview: @Composable (Modifier) -> Unit = { modifier ->
                         Box(modifier, contentAlignment = Alignment.Center) {
                             when {
-                                !granted -> {
+                                !hasExplicitPoint && !granted -> {
                                     val settings = permission.status == LocationPermissionStatus.PermanentlyDenied
                                     Button(onClick = { if (settings) context.openAppSettings() else permission.request() }) {
                                         Text(stringResource(if (settings) R.string.nearby_open_settings else R.string.nearby_use_location))
@@ -212,7 +218,7 @@ fun AddMarkerScreen(onBack: () -> Unit, vm: MarkerViewModel = hiltViewModel()) {
                                             }
                                         },
                                     )
-                                    if (!permission.isPrecise) {
+                                    if (!hasExplicitPoint && !permission.isPrecise) {
                                         Surface(Modifier.align(Alignment.TopStart).padding(10.dp), shape = CircleShape) {
                                             Text(
                                                 stringResource(R.string.marker_approximate),

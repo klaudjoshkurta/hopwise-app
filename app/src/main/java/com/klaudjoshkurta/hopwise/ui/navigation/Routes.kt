@@ -11,7 +11,10 @@ import kotlinx.serialization.Serializable
  * Being serializable lets the back stack survive configuration changes and process death.
  */
 
-@Serializable data object AddMarkerRoute : NavKey
+@Serializable data class AddMarkerRoute(
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+) : NavKey
 @Serializable data object HomeRoute : NavKey
 @Serializable data object SearchRoute : NavKey
 @Serializable data object LinesRoute : NavKey

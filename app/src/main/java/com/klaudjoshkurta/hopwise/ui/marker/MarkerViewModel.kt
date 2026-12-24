@@ -39,8 +39,8 @@ class MarkerViewModel @Inject constructor(
         }
     }
 
-    fun save(name: String, icon: String, color: Int) {
-        val point = (position as? DataResult.Success)?.data ?: return
+    fun save(name: String, icon: String, color: Int, target: GeoPoint? = null) {
+        val point = target ?: (position as? DataResult.Success)?.data ?: return
         if (saving || saved || name.isBlank() || icon.isBlank()) return
         saving = true
         failed = false

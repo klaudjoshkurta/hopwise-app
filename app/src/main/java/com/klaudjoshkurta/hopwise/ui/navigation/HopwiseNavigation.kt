@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.ui.about.AboutScreen
 import com.klaudjoshkurta.hopwise.ui.home.HomeScreen
 import com.klaudjoshkurta.hopwise.ui.marker.AddMarkerScreen
@@ -59,7 +60,7 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
         entryProvider = entryProvider {
             entry<HomeRoute> {
                 HomeScreen(
-                    onAddMarker = { navigate(AddMarkerRoute) },
+                    onAddMarker = { point -> navigate(AddMarkerRoute(point?.latitude, point?.longitude)) },
                     onOpenLine = openLine,
                     onOpenMenu = { navigate(MenuRoute) },
                 )
@@ -73,7 +74,14 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
                     },
                 )
             }
-            entry<AddMarkerRoute> { AddMarkerScreen(onBack = goBack) }
+            entry<AddMarkerRoute> { route ->
+                val initialPoint = if (route.latitude != null && route.longitude != null) {
+                    GeoPoint(route.latitude, route.longitude)
+                } else {
+                    null
+                }
+                AddMarkerScreen(onBack = goBack, initialPoint = initialPoint)
+            }
             entry<MenuRoute> {
                 MenuScreen(
                     onBack = goBack,

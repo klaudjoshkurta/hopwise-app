@@ -1,13 +1,19 @@
 package com.klaudjoshkurta.hopwise.ui.home.components
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import org.maplibre.compose.overlay.DisappearingCompassButton
 import androidx.compose.runtime.LaunchedEffect
@@ -51,11 +57,12 @@ import androidx.compose.runtime.key
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.marker.MarkerPin
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.DpSize
-import org.maplibre.compose.expressions.value.IconRotationAlignment
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.expressions.dsl.image
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.MapEvent
@@ -96,8 +103,6 @@ private val STICKER_BORDER = 3.dp
 private const val CLUSTER_RADIUS = 60
 private const val CLUSTER_MAX_ZOOM = 14
 private val CLUSTER_RADIUS_DP = 18.dp
-private const val USER_LAYER_ID = "user-location"
-private const val USER_SHADOW_LAYER_ID = "user-location-shadow"
 
 /** The user dot: blue fill inside a white border. */
 private val USER_DOT_RADIUS = 9.dp
@@ -134,6 +139,7 @@ fun HomeMap(
     onOpenStop: (stopCode: String) -> Unit,
     onVisibleBounds: (MapBounds) -> Unit,
     onAwayFromUserChange: (away: Boolean) -> Unit,
+    onLongPress: (GeoPoint) -> Unit,
     modifier: Modifier = Modifier,
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -156,8 +162,6 @@ fun HomeMap(
     // Rebuild the GeoJSON only when the stops (or the name language) change, not on every recomposition.
     val stopsData = remember(stops, preferGreek) { GeoJsonData.Features(stops.toFeatureCollection(preferGreek)) }
     val heading = userLocation?.let { rememberUserHeading(it) }
-    val headingCone = painterResource(R.drawable.ic_user_heading)
-    val userData = remember(userLocation) { GeoJsonData.Features(userLocation.toFeatureCollection()) }
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(if (isDark) DARK_STYLE else POSITRON_STYLE),
         initialCameraPosition = CameraPosition(
@@ -253,37 +257,6 @@ fun HomeMap(
                 ClickResult.Consume
             },
         )
-        // The user: a blue dot with a white ring over a soft shadow. Drawn after the stops so it
-        // stays on top. Not clickable.
-        val userSource = rememberGeoJsonSource(userData)
-        if (heading != null) {
-            SymbolLayer(
-                id = "user-heading",
-                source = userSource,
-                iconImage = image(headingCone, size = DpSize(128.dp, 128.dp)),
-                iconRotate = const(heading),
-                iconRotationAlignment = const(IconRotationAlignment.Map),
-                iconAllowOverlap = const(true),
-                iconIgnorePlacement = const(true),
-            )
-        }
-        CircleLayer(
-            id = USER_SHADOW_LAYER_ID,
-            source = userSource,
-            radius = const(USER_DOT_RADIUS + USER_DOT_BORDER + 2.dp),
-            color = const(Color.Black),
-            opacity = const(0.25f),
-            blur = const(0.6f),
-            translate = const(DpOffset(0.dp, 1.5.dp)),
-        )
-        CircleLayer(
-            id = USER_LAYER_ID,
-            source = userSource,
-            radius = const(USER_DOT_RADIUS),
-            color = const(Color(0xFF1674ED)),
-            strokeColor = const(Color.White),
-            strokeWidth = const(USER_DOT_BORDER),
-        )
     }
 
     clusterZoom.mapState = mapState
@@ -350,10 +323,29 @@ fun HomeMap(
         )
     }
 
+    val longPressCallback by rememberUpdatedState(onLongPress)
+    val haptic = LocalHapticFeedback.current
+    val interactions = remember(haptic) {
+        MapInteractions {
+            callbacks {
+                longClick {
+                    onEvent { event ->
+                        val pos = event.position ?: return@onEvent ClickResult.Pass
+                        val lon = ((pos.longitude + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        longPressCallback(GeoPoint(latitude = pos.latitude, longitude = lon))
+                        ClickResult.Consume
+                    }
+                }
+            }
+        }
+    }
+
     // Our own overlay: only the compass. The attribution is drawn by Home, above the sheet.
     MaplibreMap(
         modifier = modifier,
         state = mapState,
+        interactions = interactions,
         viewportInsets = viewportInsets,
         overlay = {
             markers.forEach { marker ->
@@ -366,12 +358,48 @@ fun HomeMap(
                     )
                 }
             }
+            // Drawn after stops (GL layers) and saved markers (overlay) so the user dot stays on top.
+            userLocation?.let { user ->
+                UserLocationMarker(
+                    heading = heading,
+                    bearing = { mapState.cameraPosition.bearing.toFloat() },
+                    modifier = Modifier.placedAt(Position(latitude = user.latitude, longitude = user.longitude), Alignment.Center),
+                )
+            }
             // Below the menu button in the top-right corner.
             Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 68.dp, end = 12.dp)) {
                 DisappearingCompassButton(modifier = Modifier.align(Alignment.TopEnd))
             }
         },
     )
+}
+
+@Composable
+private fun UserLocationMarker(
+    heading: Float?,
+    bearing: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val dotDiameter = (USER_DOT_RADIUS + USER_DOT_BORDER) * 2
+    Box(modifier, contentAlignment = Alignment.Center) {
+        if (heading != null) {
+            Image(
+                painter = painterResource(R.drawable.ic_user_heading),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(128.dp)
+                    .graphicsLayer { rotationZ = heading - bearing() },
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(dotDiameter)
+                .shadow(elevation = 4.dp, shape = CircleShape)
+                .background(Color.White, CircleShape)
+                .padding(USER_DOT_BORDER)
+                .background(Color(0xFF1674ED), CircleShape),
+        )
+    }
 }
 
 /**
@@ -395,13 +423,6 @@ private fun List<Stop>.toFeatureCollection(preferGreek: Boolean): FeatureCollect
                 },
             )
         },
-    )
-
-private fun GeoPoint?.toFeatureCollection(): FeatureCollection<Point, JsonObject> =
-    FeatureCollection(
-        listOfNotNull(
-            this?.let { Feature(geometry = Point(Position(latitude = it.latitude, longitude = it.longitude)), properties = JsonObject(emptyMap())) },
-        ),
     )
 
 private fun VisibleBounds.toMapBounds(): MapBounds = MapBounds(
