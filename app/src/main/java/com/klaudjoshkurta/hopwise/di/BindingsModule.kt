@@ -8,17 +8,12 @@ import com.klaudjoshkurta.hopwise.data.repository.DataStoreProfileRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreRecentStopsRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreSettingsRepository
 import com.klaudjoshkurta.hopwise.data.repository.FusedLocationRepository
-import com.klaudjoshkurta.hopwise.data.repository.NetworkStore
 import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstArrivalsRepository
 import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstLinesRepository
 import com.klaudjoshkurta.hopwise.data.repository.OfflineFirstStopsRepository
 import com.klaudjoshkurta.hopwise.data.repository.RoomFavoritesRepository
-import com.klaudjoshkurta.hopwise.data.repository.RoomNetworkStore
-import com.klaudjoshkurta.hopwise.data.repository.RoomScheduleStore
-import com.klaudjoshkurta.hopwise.data.repository.ScheduleStore
-import com.klaudjoshkurta.hopwise.data.repository.SupabaseScheduledDeparturesRepository
+import com.klaudjoshkurta.hopwise.data.repository.EmptyScheduleRepository
 import com.klaudjoshkurta.hopwise.data.repository.SupabaseStopCommunityRepository
-import com.klaudjoshkurta.hopwise.data.repository.SupabaseTransitSyncRepository
 import com.klaudjoshkurta.hopwise.data.telemetry.FirebaseTelemetry
 import com.klaudjoshkurta.hopwise.domain.repository.ArrivalsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
@@ -33,9 +28,10 @@ import com.klaudjoshkurta.hopwise.domain.repository.StopCommunityRepository
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
-import com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
 import com.klaudjoshkurta.hopwise.widget.GlanceWidgetUpdater
 import com.klaudjoshkurta.hopwise.work.WidgetUpdater
+import com.klaudjoshkurta.hopwise.data.repository.LocalMarkerRepository
+import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -50,10 +46,7 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
-    @Binds abstract fun scheduleStore(store: RoomScheduleStore): ScheduleStore
-    @Binds abstract fun schedules(repo: SupabaseScheduledDeparturesRepository): ScheduledDeparturesRepository
-    @Binds abstract fun networkStore(store: RoomNetworkStore): NetworkStore
-    @Binds abstract fun transitSync(repo: SupabaseTransitSyncRepository): TransitSyncRepository
+    @Binds abstract fun schedules(repo: EmptyScheduleRepository): ScheduledDeparturesRepository
     @Binds abstract fun stopCommunity(repo: SupabaseStopCommunityRepository): StopCommunityRepository
 
     @Binds abstract fun bindsArrivalsRepository(impl: OfflineFirstArrivalsRepository): ArrivalsRepository
@@ -64,6 +57,7 @@ abstract class BindingsModule {
     @Binds abstract fun bindsProfileRepository(impl: DataStoreProfileRepository): ProfileRepository
     @Binds abstract fun bindsRecentStopsRepository(impl: DataStoreRecentStopsRepository): RecentStopsRepository
     @Binds abstract fun bindsLocationRepository(impl: FusedLocationRepository): LocationRepository
+    @Binds abstract fun markers(repo: LocalMarkerRepository): MarkerRepository
     @Binds abstract fun bindsWidgetUpdater(impl: GlanceWidgetUpdater): WidgetUpdater
     @Binds abstract fun bindsConsentRepository(impl: DataStoreConsentRepository): ConsentRepository
     @Binds abstract fun bindsTelemetry(impl: FirebaseTelemetry): Telemetry

@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration.Companion.milliseconds
@@ -70,8 +71,10 @@ class HomeViewModel @Inject constructor(
     private val addRecentStop: AddRecentStopUseCase,
     private val observeLocation: ObserveLocationUseCase,
     observeProfile: ObserveProfileUseCase,
+    observeMarkers: ObserveMarkersUseCase,
 ) : ViewModel() {
 
+    val markers = observeMarkers()
     private val nearby = MutableStateFlow<NearbyState>(NearbyState.Idle)
     private val mapStops = MutableStateFlow<List<Stop>>(emptyList())
     /** Why stops for the map area couldn't be looked up; null when they could. */
@@ -166,7 +169,7 @@ class HomeViewModel @Inject constructor(
         state.copy(mapStopsError = mapError, nearbyRefreshError = nearbyError)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    /** Loads OASA stops for the rectangle on screen. Small pans of the same area are ignored. */
+    /** Loads stops for the rectangle on screen. Small pans of the same area are ignored. */
     fun onVisibleBounds(bounds: MapBounds) {
         val snapped = bounds.snapped()
         if (snapped == requestedBounds) return
@@ -218,8 +221,7 @@ class HomeViewModel @Inject constructor(
                     else -> NearbyState.Error(result.error)
                 }
                 is DataResult.Success ->
-                    if (result.data.stops.isEmpty()) NearbyState.Empty
-                    else NearbyState.Content(result.data.stops, result.data.isFromCache, result.data.origin)
+                    NearbyState.Content(result.data.stops, result.data.isFromCache, result.data.origin)
             }
         }
     }

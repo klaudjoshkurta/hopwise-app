@@ -6,11 +6,11 @@
 
     <!-- Onboarding and profile -->
     <string name="onboarding_intro_title">Καλώς ήρθατε στο Hopwise</string>
-    <string name="onboarding_intro_body">Ζωντανές αφίξεις λεωφορείων στην Αθήνα, οι στάσεις γύρω σας στον χάρτη και οι αγαπημένες σας στάσεις με ένα πάτημα.</string>
+    <string name="onboarding_intro_body">Εξερευνήστε την Αθήνα στον χάρτη και βρείτε τα αγαπημένα σας με ένα πάτημα.</string>
     <string name="onboarding_get_started">Ας ξεκινήσουμε</string>
     <string name="onboarding_step">Βήμα %1$d από %2$d</string>
-    <string name="onboarding_feature_live_title">Αφίξεις σε πραγματικό χρόνο</string>
-    <string name="onboarding_feature_live_body">Δείτε πότε φτάνει το επόμενο λεωφορείο στη στάση σας, ενημερωμένα καθώς κινείται.</string>
+    <string name="onboarding_feature_live_title">Στάσεις</string>
+    <string name="onboarding_feature_live_body">Δείτε τις πληροφορίες μιας στάσης όταν είναι διαθέσιμες.</string>
     <string name="onboarding_feature_map_title">Στάσεις γύρω σας</string>
     <string name="onboarding_feature_map_body">Βρείτε τις κοντινότερες στάσεις στον χάρτη και πάρτε οδηγίες με τα πόδια.</string>
     <string name="onboarding_feature_favorites_title">Τα αγαπημένα σας</string>
@@ -67,18 +67,18 @@
     <string name="cd_arrival">Γραμμή %1$s, %2$s</string>
     <string name="cd_arrival_with_direction">Γραμμή %1$s προς %2$s, %3$s</string>
     <string name="cd_close">Κλείσιμο</string>
-    <string name="arrivals_empty_title">Δεν αναμένονται λεωφορεία</string>
-    <string name="arrivals_empty_body">Δεν αναμένεται λεωφορείο ή τρόλεϊ σε αυτή τη στάση αυτή τη στιγμή.</string>
+    <string name="arrivals_empty_title">Δεν υπάρχουν αφίξεις</string>
+    <string name="arrivals_empty_body">Δεν υπάρχουν διαθέσιμες πληροφορίες για αυτή τη στάση.</string>
     <string name="unknown_line">Άγνωστη γραμμή</string>
 
     <string name="map_bus_stops">Χάρτης στάσεων</string>
     <string name="home_favorites_empty_title">Δεν έχετε αγαπημένες στάσεις</string>
-    <string name="home_favorites_empty_body">Πατήστε την καρδιά σε μια στάση για να βλέπετε εδώ τα επόμενα λεωφορεία.</string>
+    <string name="home_favorites_empty_body">Πατήστε την καρδιά σε μια στάση για να βλέπετε εδώ τις επόμενες αφίξεις.</string>
     <string name="tab_nearby">Κοντινά</string>
     <string name="tab_favorites">Αγαπημένα</string>
     <string name="nearby_use_location">Χρήση της τοποθεσίας μου</string>
     <string name="map_recenter">Πίσω στην τοποθεσία μου</string>
-    <string name="nearby_explanation">Δείτε τις στάσεις γύρω σας. Το Hopwise χρησιμοποιεί την τοποθεσία σας μόνο όσο η εφαρμογή είναι ανοιχτή και μόνο όταν το ζητήσετε.</string>
+    <string name="nearby_explanation">Η εφαρμογή εντοπίζει τη θέση σας όταν ανοίγει ο χάρτης, μόνο όσο είναι ανοιχτή.</string>
     <string name="nearby_denied_title">Η άδεια τοποθεσίας απορρίφθηκε</string>
     <string name="nearby_denied_body">Κανένα πρόβλημα: μπορείτε ακόμα να αναζητάτε στάσεις. Για κοντινές στάσεις, επιτρέψτε την κατά προσέγγιση τοποθεσία.</string>
     <string name="nearby_permanently_denied_body">Η πρόσβαση στην τοποθεσία είναι απενεργοποιημένη για το Hopwise. Μπορείτε να την ενεργοποιήσετε από τις ρυθμίσεις της εφαρμογής.</string>
@@ -89,7 +89,7 @@
     <string name="distance_meters">%1$d μ.</string>
     <string name="distance_kilometers">%1$s χλμ.</string>
 
-    <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα ή 040</string>
+    <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα</string>
     <string name="search_recent">Πρόσφατα</string>
     <string name="search_recent_clear">Διαγραφή</string>
     <string name="search_clear">Καθαρισμός αναζήτησης</string>
@@ -133,17 +133,17 @@
     <string name="settings_language">Γλώσσα</string>
     <string name="settings_language_description">Ορίζει επίσης αν τα ονόματα στάσεων και γραμμών εμφανίζονται στα ελληνικά ή στα αγγλικά.</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
-    <string name="about_body">Το Hopwise δείχνει ζωντανά τις αφίξεις λεωφορείων και τρόλεϊ στις στάσεις της Αθήνας.</string>
-    <string name="about_data_source">Ζωντανές αφίξεις από OASA Telematics. Πρόγραμμα ΟΑΣΑ GTFS από data.gov.gr.</string>
+    <string name="about_body">Εξερευνήστε την Αθήνα με το Hopwise.</string>
+    <string name="about_data_source">Δεν υπάρχει συνδεδεμένη πηγή δεδομένων.</string>
     <string name="transit_config_missing">Λείπει η ρύθμιση Supabase. Ορίστε SUPABASE_URL και SUPABASE_PUBLISHABLE_KEY πριν τη μεταγλώττιση.</string>
-    <string name="about_disclaimer">Το Hopwise είναι ανεξάρτητη εφαρμογή και δεν σχετίζεται, δεν έχει την έγκριση ούτε συνδέεται με τον ΟΑΣΑ ή την ΟΣΥ. Οι ώρες άφιξης προέρχονται από ανεπίσημη πηγή και μπορεί να μην είναι ακριβείς.</string>
+    <string name="about_disclaimer">Το Hopwise είναι ανεξάρτητη εφαρμογή.</string>
     <string name="privacy_policy_url">https://tryhopwise.app/gr/privacy</string>
     <string name="terms_url">https://tryhopwise.app/gr/terms</string>
     <string name="about_privacy_policy">Πολιτική απορρήτου</string>
     <string name="about_privacy_policy_detail">Τι αποθηκεύει και τι στέλνει το Hopwise</string>
     <string name="about_version">Έκδοση %1$s</string>
     <string name="nav_about">Σχετικά</string>
-    <string name="menu_lines_subtitle">Όλες οι γραμμές λεωφορείων και τρόλεϊ της Αθήνας</string>
+    <string name="menu_lines_subtitle">Διαθέσιμες γραμμές στην Αθήνα</string>
     <string name="menu_settings_subtitle">Γλώσσα, εμφάνιση και απόρρητο</string>
 
     <!-- Privacy consent (first launch, Settings → Privacy) -->
@@ -166,7 +166,7 @@
     <string name="settings_app_id_copy">Αντιγραφή αναγνωριστικού</string>
     <string name="menu_about_subtitle">Έκδοση, πηγές δεδομένων και ευχαριστίες</string>
     <string name="about_credits">Ευχαριστίες</string>
-    <string name="about_credit_data">Αφίξεις σε πραγματικό χρόνο</string>
+    <string name="about_credit_data">Δεδομένα μετακινήσεων</string>
     <string name="about_credit_map">Χάρτης</string>
     <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © συντελεστές του OpenStreetMap.</string>
     <string name="about_credit_avatars">Άβαταρ</string>
@@ -183,8 +183,8 @@
 
     <string name="widget_description">Επόμενες αφίξεις στην πρώτη αγαπημένη σας στάση</string>
     <string name="widget_empty_title">Προσθέστε μια αγαπημένη στάση</string>
-    <string name="widget_empty_body">Πατήστε το αστέρι σε μια στάση στο Hopwise για να τη βλέπετε εδώ.</string>
-    <string name="widget_next_bus">Επόμενο λεωφορείο</string>
+    <string name="widget_empty_body">Προσθέστε μια στάση στα αγαπημένα για να δείτε τις επόμενες αφίξεις.</string>
+    <string name="widget_next_bus">Επόμενη άφιξη</string>
     <string name="widget_then">Μετά</string>
     <string name="widget_preview_stop">Σύνταγμα</string>
     <string name="widget_preview_route">Πειραιάς – Σύνταγμα</string>
@@ -193,8 +193,6 @@
         <item quantity="one">λεπτό</item>
         <item quantity="other">λεπτά</item>
     </plurals>
-    <string name="network_loading">Λήψη δικτύου συγκοινωνιών…</string>
-    <string name="network_failed">Δεν ήταν δυνατή η λήψη του δικτύου. Η πρώτη λήψη απαιτεί σύνδεση στο διαδίκτυο.</string>
     <string name="live_badge">Ζωντανά</string>
     <string name="scheduled_badge">Προγραμματισμένο %1$s</string>
     <string name="schedule_info">Εβδομαδιαίο πρόγραμμα %1$s · Ενδέχεται να διαφέρει τις αργίες</string>
@@ -239,4 +237,11 @@
     <string name="cd_amenity_vote">%1$s: %2$s</string>
     <string name="cd_report_issue">Αναφορά: %1$s</string>
     <string name="cd_alert_open_sheet">%1$s, %2$s. Πατήστε για προβολή ή ενημέρωση.</string>
+    <string name="marker_add">Νέος δείκτης</string>
+    <string name="marker_save">Αποθήκευση</string>
+    <string name="marker_name">Όνομα δείκτη</string>
+    <string name="marker_icon">Εικονίδιο</string>
+    <string name="marker_approximate">Τοποθεσία κατά προσέγγιση</string>
+    <string name="marker_error">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="marker_retry_icons">Επανάληψη φόρτωσης εικονιδίων</string>
 </resources>

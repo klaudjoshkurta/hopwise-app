@@ -60,7 +60,7 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapStopsStatus
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeNearbySheet
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
-import com.klaudjoshkurta.hopwise.ui.home.components.HomeSearchButton
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeAddButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetHandle
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetTab
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeStopSheet
@@ -86,7 +86,7 @@ private val MapStatusEndPadding = 140.dp
 /**
  * The start screen: the map edge to edge, with a permanent sheet that can be dragged up but not
  * hidden. The sheet lists nearby or favourite stops; tapping a pin or a stop shows that stop's
- * arrivals in its place. Search and the avatar (which opens the menu) sit in the top corner, and a
+ * arrivals in its place. The add button and the avatar (which opens the menu) sit in the top corner, and a
  * "back to my location" pill rides just above the sheet once the user pans away from their pin.
  *
  * Location permission is never asked on open: only when the user taps "Use my location". If it was
@@ -95,12 +95,13 @@ private val MapStatusEndPadding = 140.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    onAddMarker: () -> Unit,
     onOpenLine: (lineCode: String) -> Unit,
     onOpenMenu: () -> Unit,
-    onOpenSearch: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
+    val markers by viewModel.markers.collectAsStateWithLifecycle(emptyList())
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -219,6 +220,7 @@ fun HomeScreen(
             val mapHeightPx = constraints.maxHeight
             HomeMap(
                 stops = state.mapStops,
+                markers = markers,
                 userLocation = state.userLocation,
                 cameraTarget = state.nearby.cameraTarget(),
                 recenterSignal = recenterSignal,
@@ -280,7 +282,7 @@ fun HomeScreen(
                 state.mapStopsError?.let { shownError = it }
                 shownError?.let { HomeMapStopsStatus(error = it, onRetry = viewModel::onRetryMapStops) }
             }
-            // Search, then the avatar, in the top corner.
+            // Add, then the avatar, in the top corner.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MapButtonSpacing),
                 modifier = Modifier
@@ -288,7 +290,7 @@ fun HomeScreen(
                     .statusBarsPadding()
                     .padding(MapButtonMargin),
             ) {
-                HomeSearchButton(onClick = onOpenSearch)
+                HomeAddButton(onClick = onAddMarker)
                 HomeAvatarButton(avatarId = state.avatarId, onClick = onOpenMenu)
             }
         }

@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.klaudjoshkurta.hopwise.ui.about.AboutScreen
 import com.klaudjoshkurta.hopwise.ui.home.HomeScreen
+import com.klaudjoshkurta.hopwise.ui.marker.AddMarkerScreen
 import com.klaudjoshkurta.hopwise.ui.line.LineScreen
 import com.klaudjoshkurta.hopwise.ui.lines.LinesScreen
 import com.klaudjoshkurta.hopwise.ui.menu.MenuScreen
@@ -58,9 +59,9 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
         entryProvider = entryProvider {
             entry<HomeRoute> {
                 HomeScreen(
+                    onAddMarker = { navigate(AddMarkerRoute) },
                     onOpenLine = openLine,
                     onOpenMenu = { navigate(MenuRoute) },
-                    onOpenSearch = { navigate(SearchRoute) },
                 )
             }
             entry<OnboardingRoute> {
@@ -72,6 +73,7 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
                     },
                 )
             }
+            entry<AddMarkerRoute> { AddMarkerScreen(onBack = goBack) }
             entry<MenuRoute> {
                 MenuScreen(
                     onBack = goBack,

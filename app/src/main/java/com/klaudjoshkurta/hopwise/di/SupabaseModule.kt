@@ -23,30 +23,18 @@ object SupabaseModule {
 
     @Provides
     @Singleton
-    fun transitApi(): SupabaseTransitApi =
-        create(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY)
-
-    @Provides
-    @Singleton
     fun communityApi(): SupabaseCommunityApi =
         createCommunity(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY)
-
-    internal fun create(
-        baseUrl: String,
-        key: String,
-        configure: OkHttpClient.Builder.() -> Unit = {},
-    ): SupabaseTransitApi = createRetrofit(baseUrl, key, profile = "transit", configure).create()
 
     internal fun createCommunity(
         baseUrl: String,
         key: String,
         configure: OkHttpClient.Builder.() -> Unit = {},
-    ): SupabaseCommunityApi = createRetrofit(baseUrl, key, profile = null, configure).create()
+    ): SupabaseCommunityApi = createRetrofit(baseUrl, key, configure).create()
 
     private fun createRetrofit(
         baseUrl: String,
         key: String,
-        profile: String?,
         configure: OkHttpClient.Builder.() -> Unit,
     ): Retrofit {
         val url = (baseUrl.trimEnd('/') + "/").toHttpUrlOrNull()
@@ -59,12 +47,6 @@ object SupabaseModule {
                 val request = chain.request().newBuilder()
                     .header("apikey", key)
                     .header("Authorization", "Bearer $key")
-                    .apply {
-                        if (profile != null) {
-                            header("Content-Profile", profile)
-                            header("Accept-Profile", profile)
-                        }
-                    }
                     .build()
                 chain.proceed(request)
             }

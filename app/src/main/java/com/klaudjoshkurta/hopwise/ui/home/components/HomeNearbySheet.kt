@@ -145,8 +145,10 @@ private fun LazyListScope.nearbySection(
                 onRetry = onUseLocation,
             )
         }
-        NearbyState.Empty -> item { EmptyState(title = stringResource(R.string.nearby_empty), icon = R.drawable.ic_location) }
         is NearbyState.Content -> {
+            if (state.stops.isEmpty()) {
+                item { EmptyState(title = stringResource(R.string.nearby_empty), icon = R.drawable.ic_location) }
+            }
             val refreshError = uiState.nearbyRefreshError
             when {
                 state.isFromCache -> item { OfflineBanner(stringResource(R.string.nearby_cached)) }

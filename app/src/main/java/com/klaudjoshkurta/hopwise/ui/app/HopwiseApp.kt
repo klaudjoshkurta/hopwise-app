@@ -14,7 +14,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.DataError
-import com.klaudjoshkurta.hopwise.domain.repository.TransitState
 import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.consent.ConsentScreen
@@ -69,28 +68,5 @@ fun HopwiseApp(
         currentScreen?.let(viewModel::onScreenShown)
     }
 
-    if (profileExists && backStack.lastOrNull() != OnboardingRoute) {
-        LaunchedEffect(viewModel) { viewModel.startSync() }
-        val state by viewModel.transit.collectAsStateWithLifecycle()
-        when (val current = state) {
-            TransitState.NotSynced, TransitState.Syncing -> {
-                SkeletonList(stringResource(R.string.network_loading), modifier.fillMaxSize())
-                return
-            }
-            is TransitState.Failed -> if (!current.hasLocalData) {
-                ErrorState(
-                    stringResource(R.string.error_title),
-                    if (current.error == DataError.MissingTransitConfiguration) {
-                        stringResource(R.string.transit_config_missing)
-                    } else stringResource(R.string.network_failed),
-                    stringResource(R.string.retry),
-                    viewModel::retrySync,
-                    modifier.fillMaxSize(),
-                )
-                return
-            }
-            is TransitState.Ready -> Unit
-        }
-    }
     HopwiseNavigation(backStack = backStack, modifier = modifier)
 }

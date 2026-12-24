@@ -4,12 +4,7 @@ import android.app.Application
 import androidx.core.content.edit
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.klaudjoshkurta.hopwise.data.local.dao.FavoriteDao
-import com.klaudjoshkurta.hopwise.domain.repository.TransitState
 import com.klaudjoshkurta.hopwise.domain.usecase.ApplyPrivacyConsentUseCase
-import com.klaudjoshkurta.hopwise.domain.usecase.ObserveTransitSyncStateUseCase
-import com.klaudjoshkurta.hopwise.work.RefreshFavoritesWorker
-import com.klaudjoshkurta.hopwise.work.TransitVersionCheckWorker
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -30,8 +25,7 @@ class HopwiseApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var applyPrivacyConsent: ApplyPrivacyConsentUseCase
 
-    @Inject lateinit var transit: ObserveTransitSyncStateUseCase
-    @Inject lateinit var favorites: FavoriteDao
+    @Inject lateinit var widgetUpdater: com.klaudjoshkurta.hopwise.work.WidgetUpdater
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val workManagerConfiguration: Configuration
@@ -43,17 +37,13 @@ class HopwiseApplication : Application(), Configuration.Provider {
         // and whenever they change it in Settings.
         appScope.launch { applyPrivacyConsent() }
         appScope.launch {
-            transit().first { it != TransitState.NotSynced }
-            TransitVersionCheckWorker.schedule(this@HopwiseApplication)
-        }
-        appScope.launch {
             val prefs = getSharedPreferences("work", MODE_PRIVATE)
-            if (!prefs.getBoolean("room_v2", false)) {
-                RefreshFavoritesWorker.cancel(this@HopwiseApplication)
-                prefs.edit { putBoolean("room_v2", true) }
-            }
-            favorites.observeAll().map { it.isNotEmpty() }.distinctUntilChanged().collect {
-                RefreshFavoritesWorker.reconcile(this@HopwiseApplication, it)
+            if (!prefs.getBoolean("local_only", false)) {
+                val manager = androidx.work.WorkManager.getInstance(this@HopwiseApplication)
+                manager.cancelUniqueWork("refresh_favorites")
+                manager.cancelUniqueWork("transit_version")
+                widgetUpdater.updateAll()
+                prefs.edit { putBoolean("local_only", true) }
             }
         }
     }

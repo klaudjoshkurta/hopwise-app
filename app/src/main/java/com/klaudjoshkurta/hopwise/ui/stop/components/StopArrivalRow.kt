@@ -36,11 +36,11 @@ import com.klaudjoshkurta.hopwise.utils.arrivalContentDescription
 import com.klaudjoshkurta.hopwise.utils.minutesText
 import com.klaudjoshkurta.hopwise.utils.preferGreekNames
 
-/** Arrivals this close are shown in the accent colour: the bus is about to pull in. */
+/** Arrivals this close are shown in the accent colour: the vehicle is about to pull in. */
 private const val SOON_MINUTES = 2
 
 /**
- * One arrival at a stop: the line number on a tinted block, where the bus is heading, and
+ * One arrival at a stop: the line number on a tinted block, where the vehicle is heading, and
  * the minutes left. Read by TalkBack as one sentence; tappable when [onClick] is set.
  */
 @Composable

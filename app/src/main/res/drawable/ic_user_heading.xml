@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="128dp" android:height="128dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <!-- A 70-degree sector rotating around the centre of the location dot. -->
+    <path android:pathData="M64,64 L28.44,13.21 A62,62 0,0 1,99.56,13.21 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="64"
+                android:centerY="64"
+                android:gradientRadius="62">
+                <item android:offset="0.0" android:color="#991674ED" />
+                <item android:offset="0.18" android:color="#991674ED" />
+                <item android:offset="0.55" android:color="#501674ED" />
+                <item android:offset="0.85" android:color="#141674ED" />
+                <item android:offset="1.0" android:color="#001674ED" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

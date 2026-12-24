@@ -55,37 +55,6 @@ data class RouteStopEntity(
     val stopCode: String,
 )
 
-@Entity(tableName = "shapes")
-data class ShapeEntity(@PrimaryKey val shapeId: String, val polyline: String)
-
-@Entity(tableName = "dataset_meta")
-data class DatasetMeta(
-    val version: Int,
-    val validFrom: String?,
-    val validTo: String?,
-    @PrimaryKey val singleton: Int = 1,
-)
-
-@Entity(
-    tableName = "scheduled_departures",
-    primaryKeys = ["stopCode", "routeCode", "scheduledAtMillis"],
-    foreignKeys = [ForeignKey(
-        entity = FavoriteStopEntity::class,
-        parentColumns = ["stopCode"],
-        childColumns = ["stopCode"],
-        onDelete = ForeignKey.CASCADE,
-    )],
-)
-data class ScheduledEntity(
-    val stopCode: String,
-    val routeCode: String,
-    val lineCode: String,
-    val lineNumber: String,
-    val headsign: String,
-    val scheduledAtMillis: Long,
-    val isLastStop: Boolean,
-)
-
 @Entity(tableName = "arrivals", indices = [Index("stopCode")])
 data class ArrivalEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

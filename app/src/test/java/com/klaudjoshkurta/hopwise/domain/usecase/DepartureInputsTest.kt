@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DepartureInputsTest {
-    private val live = Arrival("a", "bus", 6, "1")
+    private val live = Arrival("a", "vehicle", 6, "1")
     private val schedule = Timetable(
         listOf(
             ScheduledDeparture("a", "1", "01", "A", 300_000, false),

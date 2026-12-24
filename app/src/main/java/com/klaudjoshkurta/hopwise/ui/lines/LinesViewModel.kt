@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** All OASA lines: read from the cache, refreshed when the screen opens and again on retry. */
+/** All lines: read from the cache, refreshed when the screen opens and again on retry. */
 @HiltViewModel
 class LinesViewModel @Inject constructor(
     getLines: GetLinesUseCase,

@@ -1,8 +1,6 @@
 package com.klaudjoshkurta.hopwise.widget
 
 import android.content.Context
-import com.klaudjoshkurta.hopwise.work.RefreshFavoritesWorker
-import com.klaudjoshkurta.hopwise.data.local.dao.FavoriteDao
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -127,7 +125,6 @@ class FavoriteStopWidget : GlanceAppWidget() {
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface WidgetEntryPoint {
-        fun favoritesDao(): FavoriteDao
         fun observeFavoriteStops(): ObserveFavoriteStopsUseCase
         fun observePrivacyConsent(): ObservePrivacyConsentUseCase
         fun telemetry(): Telemetry
@@ -418,22 +415,8 @@ class FavoriteStopWidgetReceiver : GlanceAppWidgetReceiver() {
      * allowed). The process may have just been started for this broadcast, so the stored consent
      * is applied first rather than racing the Application's own apply.
      */
-    override fun onDisabled(context: Context) {
-        super.onDisabled(context)
-        val entry = EntryPointAccessors.fromApplication(context, FavoriteStopWidget.WidgetEntryPoint::class.java)
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
-            try {
-                if (entry.favoritesDao().observeAll().first().isEmpty()) RefreshFavoritesWorker.cancel(context)
-            } finally {
-                pending.finish()
-            }
-        }
-    }
-
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
-        RefreshFavoritesWorker.schedule(context)
         val entryPoint = EntryPointAccessors.fromApplication(context, FavoriteStopWidget.WidgetEntryPoint::class.java)
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {

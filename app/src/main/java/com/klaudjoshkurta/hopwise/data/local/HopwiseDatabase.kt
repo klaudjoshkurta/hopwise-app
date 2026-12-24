@@ -15,7 +15,6 @@ import com.klaudjoshkurta.hopwise.data.local.entity.RouteEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.RouteStopEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.StopEntity
 import com.klaudjoshkurta.hopwise.data.local.entity.*
-import com.klaudjoshkurta.hopwise.data.local.dao.TransitDao
 import com.klaudjoshkurta.hopwise.data.local.entity.SyncStateEntity
 
 /**
@@ -28,18 +27,14 @@ import com.klaudjoshkurta.hopwise.data.local.entity.SyncStateEntity
         LineEntity::class,
         RouteEntity::class,
         RouteStopEntity::class,
-        ShapeEntity::class,
-        ScheduledEntity::class,
-        DatasetMeta::class,
         ArrivalEntity::class,
         FavoriteStopEntity::class,
         SyncStateEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class HopwiseDatabase : RoomDatabase() {
-    abstract fun transitDao(): TransitDao
     abstract fun stopDao(): StopDao
     abstract fun lineDao(): LineDao
     abstract fun routeDao(): RouteDao

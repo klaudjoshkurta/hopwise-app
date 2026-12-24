@@ -126,6 +126,7 @@ dependencies {
 
     /** Images (DiceBear avatars) */
     implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
     implementation(libs.coil.network.okhttp)
 
     /** Background work, widget, location */

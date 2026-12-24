@@ -49,8 +49,8 @@ class FakeStopsRepository(stops: List<Stop> = emptyList()) : StopsRepository {
 
     override fun observeStop(stopCode: String): Flow<Stop?> = stops.map { all -> all.find { it.code == stopCode } }
     override suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit> = DataResult.Success(Unit)
-    override suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops> =
-        DataResult.Failure(DataError.LocationUnavailable)
+    var nearbyResult: DataResult<NearbyStops> = DataResult.Failure(DataError.LocationUnavailable)
+    override suspend fun getNearbyStops(point: GeoPoint) = nearbyResult
 
     override suspend fun stopsInBounds(bounds: MapBounds, force: Boolean): StopsInBounds {
         stopsInBoundsCalls += bounds to force
@@ -165,7 +165,8 @@ class FakeStopCommunityRepository : StopCommunityRepository {
 }
 
 class FakeLocationRepository : LocationRepository {
-    override suspend fun currentLocation(): DataResult<GeoPoint> = DataResult.Failure(DataError.LocationPermissionMissing)
+    var locationResult: DataResult<GeoPoint> = DataResult.Failure(DataError.LocationPermissionMissing)
+    override suspend fun currentLocation() = locationResult
     override fun locationUpdates(): Flow<GeoPoint> = emptyFlow()
 }
 

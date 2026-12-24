@@ -1,7 +1,13 @@
 package com.klaudjoshkurta.hopwise.ui.home
 
 import com.klaudjoshkurta.hopwise.domain.model.DataError
+import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
+import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
+import kotlinx.coroutines.flow.flowOf
+import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
@@ -52,6 +58,10 @@ class HomeViewModelTest {
     private fun viewModel(): HomeViewModel {
         val refreshArrivals = RefreshArrivalsUseCase(arrivals, stops)
         return HomeViewModel(
+            observeMarkers = ObserveMarkersUseCase(object : MarkerRepository {
+                override val markers = flowOf(emptyList<SavedMarker>())
+                override suspend fun add(marker: SavedMarker) = Unit
+            }),
             observeFavoriteStops = ObserveFavoriteStopsUseCase(favorites, arrivals),
             refreshFavoriteArrivals = RefreshFavoriteArrivalsUseCase(favorites, refreshArrivals),
             getNearbyStops = GetNearbyStopsUseCase(location, stops),
@@ -69,6 +79,21 @@ class HomeViewModelTest {
     private fun TestScope.settle() {
         advanceTimeBy(1_000)
         runCurrent()
+    }
+
+    @Test
+    fun `locating the user keeps the map pin even without nearby stops`() = runTest(main.dispatcher) {
+        val point = GeoPoint(37.9755, 23.7348)
+        location.locationResult = DataResult.Success(point)
+        stops.nearbyResult = DataResult.Success(NearbyStops(emptyList(), isFromCache = false))
+        val vm = viewModel()
+        backgroundScope.launch { vm.uiState.collect {} }
+
+        vm.onLoadNearby()
+        runCurrent()
+
+        assertEquals(point, vm.uiState.value.userLocation)
+        assertEquals(point, (vm.uiState.value.nearby as NearbyState.Content).userLocation)
     }
 
     @Test

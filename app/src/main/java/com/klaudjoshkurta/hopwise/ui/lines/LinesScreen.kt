@@ -37,7 +37,7 @@ import com.klaudjoshkurta.hopwise.ui.lines.components.LinesFilterField
 import com.klaudjoshkurta.hopwise.ui.lines.components.LinesList
 
 /**
- * Every OASA line: a large title with the line count that shrinks into the bar as you scroll, a
+ * Every line: a large title with the line count that shrinks into the bar as you scroll, a
  * filter field, then the grouped list with its jump-to-group chips (see [LinesList]).
  */
 @OptIn(ExperimentalMaterial3Api::class)

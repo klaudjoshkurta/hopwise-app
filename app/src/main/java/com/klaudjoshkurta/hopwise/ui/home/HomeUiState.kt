@@ -12,7 +12,7 @@ import com.klaudjoshkurta.hopwise.domain.model.Stop
 data class HomeUiState(
     val favorites: FavoritesState = FavoritesState.Loading,
     val nearby: NearbyState = NearbyState.Idle,
-    /** OASA stops loaded for the map so far (grows as the user pans). */
+    /** stops loaded for the map so far (grows as the user pans). */
     val mapStops: List<Stop> = emptyList(),
     /** Favourites' arrivals couldn't be refreshed because we're offline. */
     val isOffline: Boolean = false,
@@ -46,7 +46,6 @@ sealed interface NearbyState {
     data object Loading : NearbyState
     data class PermissionDenied(val permanently: Boolean) : NearbyState
     data class Error(val error: DataError) : NearbyState
-    data object Empty : NearbyState
     data class Content(
         val stops: List<NearbyStop>,
         val isFromCache: Boolean,

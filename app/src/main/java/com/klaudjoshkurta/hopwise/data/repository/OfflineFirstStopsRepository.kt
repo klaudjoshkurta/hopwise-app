@@ -16,7 +16,6 @@ import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.StopsInBounds
 import com.klaudjoshkurta.hopwise.domain.repository.StopsRepository
-import com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
 import com.klaudjoshkurta.hopwise.utils.SearchNormalizer
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +29,6 @@ import kotlinx.coroutines.withContext
 
 @Singleton
 class OfflineFirstStopsRepository @Inject constructor(
-    private val sync: TransitSyncRepository,
     private val stopDao: StopDao,
     private val routeDao: RouteDao,
     private val syncStateDao: SyncStateDao,
@@ -40,7 +38,7 @@ class OfflineFirstStopsRepository @Inject constructor(
     override fun observeStop(stopCode: String): Flow<Stop?> =
         stopDao.observe(stopCode).map { it?.toDomain() }
 
-    override suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit> = sync.sync()
+    override suspend fun refreshStopIfMissing(stopCode: String): DataResult<Unit> = DataResult.Success(Unit)
 
     override suspend fun getNearbyStops(point: GeoPoint): DataResult<NearbyStops> = withContext(ioDispatcher) {
         DataResult.Success(NearbyStops(cachedStopsAround(point), isFromCache = false))
@@ -83,7 +81,7 @@ class OfflineFirstStopsRepository @Inject constructor(
         ) { stops, lastUpdated -> Cached(stops.map { it.toDomain() }, lastUpdated) }
 
     override suspend fun refreshRouteStops(routeCode: String, force: Boolean): DataResult<Unit> =
-        sync.sync(force)
+        DataResult.Success(Unit)
 
     private companion object {
         const val NEARBY_RADIUS_METERS = 1_000.0

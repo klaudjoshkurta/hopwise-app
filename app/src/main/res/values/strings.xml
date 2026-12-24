@@ -7,11 +7,11 @@
 
     <!-- Onboarding and profile -->
     <string name="onboarding_intro_title">Welcome to Hopwise</string>
-    <string name="onboarding_intro_body">Live bus arrivals for Athens, the stops around you on a map, and your favorite stops one tap away.</string>
+    <string name="onboarding_intro_body">Explore Athens on the map and keep your favorite places one tap away.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
-    <string name="onboarding_feature_live_title">Live arrivals</string>
-    <string name="onboarding_feature_live_body">See when the next bus reaches your stop, updated as it moves.</string>
+    <string name="onboarding_feature_live_title">Stop details</string>
+    <string name="onboarding_feature_live_body">View information about a stop when available.</string>
     <string name="onboarding_feature_map_title">Stops around you</string>
     <string name="onboarding_feature_map_body">Find the nearest stops on the map and get walking directions.</string>
     <string name="onboarding_feature_favorites_title">Your favorites</string>
@@ -71,20 +71,20 @@
     <string name="cd_arrival">Line %1$s, %2$s</string>
     <string name="cd_arrival_with_direction">Line %1$s towards %2$s, %3$s</string>
     <string name="cd_close">Close</string>
-    <string name="arrivals_empty_title">No upcoming buses</string>
-    <string name="arrivals_empty_body">No buses or trolleys are expected at this stop right now.</string>
+    <string name="arrivals_empty_title">No upcoming arrivals</string>
+    <string name="arrivals_empty_body">Arrival information is unavailable for this stop.</string>
     <string name="unknown_line">Unknown line</string>
 
     <!-- Home -->
-    <string name="map_bus_stops">Map of bus stops</string>
+    <string name="map_bus_stops">Map of stops</string>
     <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
     <string name="home_favorites_empty_title">No favorite stops yet</string>
-    <string name="home_favorites_empty_body">Tap the heart on a stop to see its next buses here.</string>
+    <string name="home_favorites_empty_body">Tap the heart on a stop to see its next arrivals here.</string>
     <string name="tab_nearby">Nearby</string>
     <string name="tab_favorites">Favorites</string>
     <string name="nearby_use_location">Use my location</string>
     <string name="map_recenter">Back to my location</string>
-    <string name="nearby_explanation">See the stops around you. Hopwise only uses your location while the app is open, and only when you ask.</string>
+    <string name="nearby_explanation">With permission, Hopwise finds your position when the map opens and only while the app is open.</string>
     <string name="nearby_denied_title">Location permission denied</string>
     <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow location access.</string>
     <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
@@ -96,7 +96,7 @@
     <string name="distance_kilometers">%1$s km</string>
 
     <!-- Search -->
-    <string name="search_placeholder">Stop or line, e.g. Σύνταγμα or 040</string>
+    <string name="search_placeholder">Stop or line, e.g. Syntagma</string>
     <string name="search_recent">Recent</string>
     <string name="search_recent_clear">Clear</string>
     <string name="search_clear">Clear search</string>
@@ -146,10 +146,10 @@
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
-    <string name="about_body">Hopwise shows live bus and trolley arrivals at Athens stops.</string>
-    <string name="about_data_source">Live arrivals from OASA Telematics. OASA GTFS timetable from data.gov.gr.</string>
+    <string name="about_body">Explore Athens with Hopwise.</string>
+    <string name="about_data_source">No transit feed is connected.</string>
     <string name="transit_config_missing">Supabase configuration missing. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY before building.</string>
-    <string name="about_disclaimer">Hopwise is an independent app and is not affiliated with, endorsed by or connected to OASA or OSY. Arrival times come from an unofficial source and may be inaccurate.</string>
+    <string name="about_disclaimer">Hopwise is an independent app.</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_privacy_policy_detail">What Hopwise stores and what it sends</string>
     <!-- Localised: values-el points to the Greek pages. -->
@@ -157,11 +157,11 @@
     <string name="terms_url">https://tryhopwise.app/en/terms</string>
     <string name="about_version">Version %1$s</string>
     <string name="nav_about">About</string>
-    <string name="menu_lines_subtitle">Every bus and trolley line in Athens</string>
+    <string name="menu_lines_subtitle">Available lines in Athens</string>
     <string name="menu_settings_subtitle">Language, appearance and privacy</string>
     <string name="menu_about_subtitle">Version, data sources and credits</string>
     <string name="about_credits">Credits</string>
-    <string name="about_credit_data">Live arrivals</string>
+    <string name="about_credit_data">Transit data</string>
     <string name="about_credit_map">Map</string>
     <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © OpenStreetMap contributors.</string>
     <string name="about_credit_avatars">Avatars</string>
@@ -198,21 +198,19 @@
     <!-- Widget -->
     <string name="widget_description">Next arrivals at your first favorite stop</string>
     <string name="widget_empty_title">Add a favorite stop</string>
-    <string name="widget_empty_body">Star a stop in Hopwise to see its next buses here.</string>
-    <string name="widget_next_bus">Next bus</string>
+    <string name="widget_empty_body">Star a stop in Hopwise to see its next arrivals here.</string>
+    <string name="widget_next_bus">Next arrival</string>
     <string name="widget_then">Then</string>
     <!-- Sample content for the widget picker preview (layout/widget_preview). -->
     <string name="widget_preview_stop">Syntagma</string>
     <string name="widget_preview_route">Piraeus – Syntagma</string>
-    <string name="widget_preview_line" translatable="false">040</string>
+    <string name="widget_preview_line" translatable="false">A</string>
     <string name="widget_preview_minutes" translatable="false">3</string>
     <string name="widget_preview_minutes_unit">min</string>
     <plurals name="widget_minutes_unit">
         <item quantity="one">min</item>
         <item quantity="other">min</item>
     </plurals>
-    <string name="network_loading">Downloading the transit network…</string>
-    <string name="network_failed">Could not load the transit network. The first download needs an internet connection.</string>
     <string name="live_badge">Live</string>
     <string name="scheduled_badge">Scheduled %1$s</string>
     <string name="schedule_info">Weekly schedule %1$s · Holidays may differ</string>
@@ -257,4 +255,11 @@
     <string name="cd_amenity_vote">%1$s: %2$s</string>
     <string name="cd_report_issue">Report: %1$s</string>
     <string name="cd_alert_open_sheet">%1$s, %2$s. Tap to view or update.</string>
+    <string name="marker_add">New marker</string>
+    <string name="marker_save">Save</string>
+    <string name="marker_name">Marker name</string>
+    <string name="marker_icon">Marker icon</string>
+    <string name="marker_approximate">Approximate location</string>
+    <string name="marker_error">Could not save your marker. Try again.</string>
+    <string name="marker_retry_icons">Retry loading more icons</string>
 </resources>

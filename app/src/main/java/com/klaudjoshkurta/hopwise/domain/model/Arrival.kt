@@ -3,10 +3,10 @@ package com.klaudjoshkurta.hopwise.domain.model
 /**
  * An upcoming arrival of a vehicle at a stop.
  *
- * OASA only returns a route code with each arrival; [lineId] and the route descriptions are
+ * For each arrival, [lineId] and the route descriptions are
  * filled in from the routes that serve the stop, and are null until those are cached.
  *
- * @property lineId the public line number, e.g. "040" or "Α1".
+ * @property lineId the public line number.
  */
 data class Arrival(
     val routeCode: String,

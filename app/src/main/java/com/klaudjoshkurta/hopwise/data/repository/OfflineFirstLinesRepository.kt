@@ -10,14 +10,12 @@ import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.Line
 import com.klaudjoshkurta.hopwise.domain.model.LineWithRoutes
 import com.klaudjoshkurta.hopwise.domain.repository.LinesRepository
-import com.klaudjoshkurta.hopwise.domain.repository.TransitSyncRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class OfflineFirstLinesRepository @Inject constructor(
-    private val sync: TransitSyncRepository,
     private val lineDao: LineDao,
     private val routeDao: RouteDao,
     private val syncStateDao: SyncStateDao,
@@ -28,7 +26,7 @@ class OfflineFirstLinesRepository @Inject constructor(
             Cached(lines.map { it.toDomain() }, lastUpdated)
         }
 
-    override suspend fun refreshLines(force: Boolean) = sync.sync(force)
+    override suspend fun refreshLines(force: Boolean) = DataResult.Success(Unit)
 
     override fun searchLines(normalizedQuery: String, limit: Int): Flow<List<Line>> =
         lineDao.search(escapeLike(normalizedQuery), limit).map { list -> list.map { it.toDomain() } }
@@ -43,5 +41,5 @@ class OfflineFirstLinesRepository @Inject constructor(
         }
 
     override suspend fun refreshRoutes(lineCode: String, force: Boolean): DataResult<Unit> =
-        sync.sync(force)
+        DataResult.Success(Unit)
 }

@@ -146,19 +146,6 @@ interface RecentStopsRepository {
     suspend fun clearRecentStops()
 }
 
-sealed interface TransitState {
-    data object NotSynced : TransitState
-    data object Syncing : TransitState
-    data class Ready(val version: Int) : TransitState
-    data class Failed(val error: DataError, val hasLocalData: Boolean) : TransitState
-}
-
-interface TransitSyncRepository {
-    val state: StateFlow<TransitState>
-    suspend fun checkVersion(): DataResult<Unit>
-    suspend fun sync(force: Boolean = false): DataResult<Unit>
-}
-
 interface ScheduledDeparturesRepository {
     suspend fun getScheduledDepartures(stopCode: String, limit: Int = 200): DataResult<Timetable>
 }

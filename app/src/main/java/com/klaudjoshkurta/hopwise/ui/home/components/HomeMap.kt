@@ -47,6 +47,12 @@ import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.feature
 import org.maplibre.compose.expressions.dsl.not
 import org.maplibre.compose.expressions.dsl.textOffset
+import androidx.compose.runtime.key
+import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
+import com.klaudjoshkurta.hopwise.ui.marker.MarkerPin
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.DpSize
+import org.maplibre.compose.expressions.value.IconRotationAlignment
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.interaction.ClickResult
@@ -68,16 +74,16 @@ import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val POSITRON_STYLE = "https://tiles.openfreemap.org/styles/positron"
+internal const val POSITRON_STYLE = "https://tiles.openfreemap.org/styles/positron"
 
 /** OpenFreeMap's dark counterpart to Positron, used when the app is in dark mode. */
-private const val DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
+internal const val DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
 private const val POI_SOURCE_LAYER = "poi"
 private const val AIRPORT_LAYER_ID = "airport"
-private const val OASA_STOPS_LAYER_ID = "oasa-stops"
-private const val CLUSTER_LAYER_ID = "oasa-stop-clusters"
-private const val CLUSTER_SHADOW_LAYER_ID = "oasa-stop-clusters-shadow"
-private const val CLUSTER_COUNT_LAYER_ID = "oasa-stop-cluster-counts"
+private const val STOPS_LAYER_ID = "hopwise-stops"
+private const val CLUSTER_LAYER_ID = "hopwise-stop-clusters"
+private const val CLUSTER_SHADOW_LAYER_ID = "hopwise-stop-clusters-shadow"
+private const val CLUSTER_COUNT_LAYER_ID = "hopwise-stop-cluster-counts"
 
 /** A font the OpenFreeMap style serves glyphs for (Greek included). */
 private const val BOLD_FONT = "Noto Sans Bold"
@@ -93,8 +99,8 @@ private val CLUSTER_RADIUS_DP = 18.dp
 private const val USER_LAYER_ID = "user-location"
 private const val USER_SHADOW_LAYER_ID = "user-location-shadow"
 
-/** The user dot: black fill inside a white border. */
-private val USER_DOT_RADIUS = 7.dp
+/** The user dot: blue fill inside a white border. */
+private val USER_DOT_RADIUS = 9.dp
 private val USER_DOT_BORDER = 2.dp
 
 /** Centre of Athens, used until we have a location to move to. */
@@ -114,12 +120,13 @@ private const val AWAY_METERS_AT_ZOOM_16 = 120.0
 data class HomeMapFocus(val point: GeoPoint, val id: Long)
 
 /**
- * OpenFreeMap Positron (Dark in dark mode), edge to edge. POI symbols from the base style stay hidden. Pins are OASA
+ * OpenFreeMap Positron (Dark in dark mode), edge to edge. POI symbols from the base style stay hidden. Pins are
  * stops, and a tap reports that stop's code.
  */
 @Composable
 fun HomeMap(
     stops: List<Stop>,
+    markers: List<SavedMarker>,
     userLocation: GeoPoint?,
     cameraTarget: GeoPoint?,
     recenterSignal: Int,
@@ -148,6 +155,8 @@ fun HomeMap(
     val clusterZoom = remember { ClusterZoom() }
     // Rebuild the GeoJSON only when the stops (or the name language) change, not on every recomposition.
     val stopsData = remember(stops, preferGreek) { GeoJsonData.Features(stops.toFeatureCollection(preferGreek)) }
+    val heading = userLocation?.let { rememberUserHeading(it) }
+    val headingCone = painterResource(R.drawable.ic_user_heading)
     val userData = remember(userLocation) { GeoJsonData.Features(userLocation.toFeatureCollection()) }
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(if (isDark) DARK_STYLE else POSITRON_STYLE),
@@ -218,7 +227,7 @@ fun HomeMap(
         // Single stops: the bus sticker with the stop name underneath. Names that would collide
         // are hidden, but every bus still shows.
         SymbolLayer(
-            id = OASA_STOPS_LAYER_ID,
+            id = STOPS_LAYER_ID,
             source = stopsSource,
             filter = !isCluster,
             iconImage = image(busSticker.painter, size = busSticker.size),
@@ -244,9 +253,20 @@ fun HomeMap(
                 ClickResult.Consume
             },
         )
-        // The user: a black dot with a white ring over a soft shadow. Drawn after the stops so it
+        // The user: a blue dot with a white ring over a soft shadow. Drawn after the stops so it
         // stays on top. Not clickable.
         val userSource = rememberGeoJsonSource(userData)
+        if (heading != null) {
+            SymbolLayer(
+                id = "user-heading",
+                source = userSource,
+                iconImage = image(headingCone, size = DpSize(128.dp, 128.dp)),
+                iconRotate = const(heading),
+                iconRotationAlignment = const(IconRotationAlignment.Map),
+                iconAllowOverlap = const(true),
+                iconIgnorePlacement = const(true),
+            )
+        }
         CircleLayer(
             id = USER_SHADOW_LAYER_ID,
             source = userSource,
@@ -260,7 +280,7 @@ fun HomeMap(
             id = USER_LAYER_ID,
             source = userSource,
             radius = const(USER_DOT_RADIUS),
-            color = const(Color.Black),
+            color = const(Color(0xFF1674ED)),
             strokeColor = const(Color.White),
             strokeWidth = const(USER_DOT_BORDER),
         )
@@ -336,6 +356,14 @@ fun HomeMap(
         state = mapState,
         viewportInsets = viewportInsets,
         overlay = {
+            markers.forEach { marker ->
+                key(marker.id) {
+                    MarkerPin(
+                        marker.name, marker.icon,
+                        Modifier.placedAt(Position(latitude = marker.latitude, longitude = marker.longitude), Alignment.BottomCenter),
+                    )
+                }
+            }
             // Below the menu button in the top-right corner.
             Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 68.dp, end = 12.dp)) {
                 DisappearingCompassButton(modifier = Modifier.align(Alignment.TopEnd))

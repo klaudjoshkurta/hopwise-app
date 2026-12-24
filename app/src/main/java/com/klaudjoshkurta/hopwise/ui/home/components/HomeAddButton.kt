@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.theme.InkBlack
 
-/** Round white search button, the same size as [HomeAvatarButton] so the two sit as a pair. */
+/** Round white add button, the same size as [HomeAvatarButton] so the two sit as a pair. */
 @Composable
-fun HomeSearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
@@ -29,8 +29,8 @@ fun HomeSearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = stringResource(R.string.nav_search),
+                painter = painterResource(R.drawable.ic_plus),
+                contentDescription = stringResource(R.string.marker_add),
                 modifier = Modifier.size(24.dp),
             )
         }

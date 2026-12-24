@@ -1,10 +1,10 @@
 package com.klaudjoshkurta.hopwise.domain.model
 
 /**
- * A bus or trolley line.
+ * A transit line.
  *
- * @property code OASA's internal line code, used in API calls.
- * @property id the public line number shown on the bus, e.g. "040" or "Α1".
+ * @property code internal line code.
+ * @property id the public line number.
  */
 data class Line(
     val code: String,

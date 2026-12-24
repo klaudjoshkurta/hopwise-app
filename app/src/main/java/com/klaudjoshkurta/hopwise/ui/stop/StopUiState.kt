@@ -16,7 +16,7 @@ sealed interface StopUiState {
     data class Error(override val stopCode: String, val error: DataError) : StopUiState
 
     /**
-     * Cached arrivals (possibly empty → "no upcoming buses").
+     * Cached arrivals (possibly empty → "no upcoming arrivals").
      * [isOffline] shows the offline banner; [refreshError] is a non-offline failure of the latest refresh.
      */
     data class Content(

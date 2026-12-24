@@ -3,7 +3,7 @@ package com.klaudjoshkurta.hopwise.domain.model
 /**
  * A public transport stop.
  *
- * @property nameEnglish may be null: OASA doesn't always provide an English name.
+ * @property nameEnglish may be null: an English name may be unavailable.
  * @property location may be null when the stop is only known by its code so far.
  */
 data class Stop(
