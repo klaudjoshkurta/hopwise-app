@@ -1,14 +1,10 @@
 package com.klaudjoshkurta.hopwise.domain.usecase
 
 import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
-import com.klaudjoshkurta.hopwise.domain.model.Stop
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
-import com.klaudjoshkurta.hopwise.domain.repository.FavoritesRepository
 import com.klaudjoshkurta.hopwise.domain.repository.TimeProvider
 import com.klaudjoshkurta.hopwise.testing.FakeConsentRepository
 import com.klaudjoshkurta.hopwise.testing.FakeTelemetry
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -43,16 +39,14 @@ class PrivacyUseCasesTest {
 
     @Test
     fun `no events before consent or after rejecting, events after accepting`() = runTest {
-        val toggle = ToggleFavoriteStopUseCase(AlwaysAddsFavorites, telemetry)
-
-        toggle("400075")
+        telemetry.logEvent(TelemetryEvent.MarkerAdded)
         telemetry.applyConsent(PrivacyConsent(false, false, 1L, PrivacyConsent.CURRENT_POLICY_VERSION))
-        toggle("400075")
+        telemetry.logEvent(TelemetryEvent.MarkerAdded)
         assertTrue(telemetry.events.isEmpty())
 
         telemetry.applyConsent(PrivacyConsent(true, false, 2L, PrivacyConsent.CURRENT_POLICY_VERSION))
-        toggle("400075")
-        assertEquals(listOf(TelemetryEvent.FavoriteAdded), telemetry.events)
+        telemetry.logEvent(TelemetryEvent.MarkerAdded)
+        assertEquals(listOf(TelemetryEvent.MarkerAdded), telemetry.events)
     }
 
     @Test
@@ -60,7 +54,7 @@ class PrivacyUseCasesTest {
         telemetry.applyConsent(PrivacyConsent(true, true, 1L, PrivacyConsent.CURRENT_POLICY_VERSION - 1))
 
         assertNull(GetAppInstanceIdUseCase(telemetry)(telemetry.consent))
-        ToggleFavoriteStopUseCase(AlwaysAddsFavorites, telemetry)("400075")
+        telemetry.logEvent(TelemetryEvent.MarkerAdded)
         assertTrue(telemetry.events.isEmpty())
     }
 
@@ -70,12 +64,5 @@ class PrivacyUseCasesTest {
         assertNull(getId(null))
         assertEquals("test-instance-id", getId(PrivacyConsent(true, false, 1L, PrivacyConsent.CURRENT_POLICY_VERSION)))
         assertNull(getId(PrivacyConsent(false, true, 2L, PrivacyConsent.CURRENT_POLICY_VERSION)))
-    }
-
-    /** Every toggle stars the stop. */
-    private object AlwaysAddsFavorites : FavoritesRepository {
-        override fun observeFavoriteStops(): Flow<List<Stop>> = emptyFlow()
-        override fun observeIsFavorite(stopCode: String): Flow<Boolean> = emptyFlow()
-        override suspend fun toggleFavorite(stopCode: String): Boolean = true
     }
 }

@@ -23,25 +23,17 @@ data class PrivacyConsent(
     }
 }
 
-/**
- * The only events Hopwise sends to Analytics. Names only, never parameters: no stop codes, names,
- * locations or anything the user typed.
- */
+/** Generic event names sent to Analytics, with no user content or locations attached. */
 enum class TelemetryEvent(val eventName: String) {
-    FavoriteAdded("favorite_added"),
-    WidgetAdded("widget_added"),
+    MarkerAdded("marker_added"),
 }
 
-/** Generic screen names for screen-view events (a stop screen is "stop", never which stop). */
+/** Generic screen names for screen-view events. */
 enum class TelemetryScreen(val screenName: String) {
     Home("home"),
     Onboarding("onboarding"),
     Menu("menu"),
     Profile("profile"),
-    Search("search"),
-    Lines("lines"),
-    Line("line"),
-    Stop("stop"),
     Settings("settings"),
     About("about"),
 }
