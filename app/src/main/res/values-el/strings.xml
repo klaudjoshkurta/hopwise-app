@@ -268,6 +268,15 @@
     <string name="marker_todos_save">Αποθήκευση</string>
     <string name="marker_todos_error">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
     <string name="marker_todos_progress">%1$d από %2$d ολοκληρωμένες</string>
+    <string name="marker_todos_all_done">Ολοκληρώθηκαν</string>
+    <string name="tab_places">Μέρη</string>
+    <string name="nearby_todos_empty_title">Δεν υπάρχουν εργασίες εντός 500 μ.</string>
+    <string name="nearby_todos_empty_body">Κρατήστε πατημένο στον χάρτη ή πατήστε + για να προσθέσετε ένα μέρος με εργασίες.</string>
+    <string name="places_empty_title">Δεν υπάρχουν μέρη ακόμα</string>
+    <string name="places_empty_body">Κρατήστε πατημένο στον χάρτη ή πατήστε + για να αποθηκεύσετε το πρώτο σας μέρος.</string>
+    <string name="nav_todos">Εργασίες</string>
+    <string name="menu_todos_subtitle">Εργασίες χωρίς τοποθεσία</string>
+    <string name="general_todos_empty_body">Προσθέστε εργασίες που δεν συνδέονται με κάποιο συγκεκριμένο μέρος.</string>
     <plurals name="marker_open_todos">
         <item quantity="one">%d ανοιχτή εργασία</item>
         <item quantity="other">%d ανοιχτές εργασίες</item>

@@ -20,15 +20,12 @@ import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.ui.about.AboutScreen
 import com.klaudjoshkurta.hopwise.ui.home.HomeScreen
 import com.klaudjoshkurta.hopwise.ui.marker.AddMarkerScreen
-import com.klaudjoshkurta.hopwise.ui.line.LineScreen
-import com.klaudjoshkurta.hopwise.ui.lines.LinesScreen
 import com.klaudjoshkurta.hopwise.ui.menu.MenuScreen
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingScreen
 import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
-import com.klaudjoshkurta.hopwise.ui.search.SearchScreen
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsScreen
-import com.klaudjoshkurta.hopwise.ui.stop.StopScreen
 import com.klaudjoshkurta.hopwise.ui.todo.AddTodoScreen
+import com.klaudjoshkurta.hopwise.ui.todo.GeneralTodosScreen
 
 /**
  * The navigation graph, on Navigation 3: [backStack] is a plain list of [NavKey]s that we own,
@@ -42,8 +39,6 @@ import com.klaudjoshkurta.hopwise.ui.todo.AddTodoScreen
 fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modifier) {
     val navigate: (NavKey) -> Unit = { backStack.add(it) }
     val goBack: () -> Unit = { backStack.removeLastOrNull() }
-    val openStop: (String) -> Unit = { navigate(StopRoute(it)) }
-    val openLine: (String) -> Unit = { navigate(LineRoute(it)) }
 
     NavDisplay(
         backStack = backStack,
@@ -63,7 +58,6 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
                 HomeScreen(
                     onAddMarker = { point -> navigate(AddMarkerRoute(point?.latitude, point?.longitude)) },
                     onAddTodo = { markerId -> navigate(AddTodoRoute(markerId)) },
-                    onOpenLine = openLine,
                     onOpenMenu = { navigate(MenuRoute) },
                 )
             }
@@ -87,28 +81,24 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
             entry<AddTodoRoute> { route ->
                 AddTodoScreen(markerId = route.markerId, onBack = goBack)
             }
+            entry<GeneralTodosRoute> {
+                GeneralTodosScreen(
+                    onBack = goBack,
+                    onAddTodo = { navigate(AddTodoRoute()) },
+                )
+            }
             entry<MenuRoute> {
                 MenuScreen(
                     onBack = goBack,
                     onEditProfile = { navigate(ProfileRoute) },
-                    onOpenLines = { navigate(LinesRoute) },
+                    onOpenTodos = { navigate(GeneralTodosRoute) },
                     onOpenSettings = { navigate(SettingsRoute) },
                     onOpenAbout = { navigate(AboutRoute) },
                 )
             }
             entry<ProfileRoute> { ProfileScreen(onBack = goBack) }
-            entry<SearchRoute> {
-                SearchScreen(onOpenStop = openStop, onOpenLine = openLine, onBack = goBack)
-            }
-            entry<LinesRoute> { LinesScreen(onOpenLine = openLine, onBack = goBack) }
             entry<SettingsRoute> { SettingsScreen(onBack = goBack) }
             entry<AboutRoute> { AboutScreen(onBack = goBack) }
-            entry<StopRoute> { route ->
-                StopScreen(stopCode = route.stopCode, onBack = goBack, onOpenLine = openLine)
-            }
-            entry<LineRoute> { route ->
-                LineScreen(lineCode = route.lineCode, onBack = goBack, onOpenStop = openStop)
-            }
         },
     )
 }

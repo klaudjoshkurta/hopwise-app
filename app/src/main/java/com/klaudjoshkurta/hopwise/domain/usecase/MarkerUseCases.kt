@@ -64,3 +64,33 @@ class DeleteMarkerTodoUseCase @Inject constructor(private val repository: Marker
         repository.deleteTodo(markerId, todoId)
     }
 }
+
+class ObserveGeneralTodosUseCase @Inject constructor(private val repository: MarkerRepository) {
+    operator fun invoke() = repository.generalTodos
+}
+
+class AddGeneralTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(title: String, notes: String = "") {
+        val trimmedTitle = title.trim()
+        if (trimmedTitle.isEmpty()) return
+        repository.addGeneralTodo(
+            MarkerTodo(
+                id = UUID.randomUUID().toString(),
+                title = trimmedTitle,
+                notes = notes.trim(),
+            ),
+        )
+    }
+}
+
+class ToggleGeneralTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(todoId: String) {
+        repository.toggleGeneralTodo(todoId)
+    }
+}
+
+class DeleteGeneralTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(todoId: String) {
+        repository.deleteGeneralTodo(todoId)
+    }
+}

@@ -57,10 +57,10 @@ import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTodoScreen(
-    markerId: String,
+    markerId: String?,
     onBack: () -> Unit,
     vm: AddTodoViewModel = hiltViewModel<AddTodoViewModel, AddTodoViewModel.Factory>(
-        key = "add-todo-$markerId",
+        key = "add-todo-${markerId ?: "general"}",
         creationCallback = { factory -> factory.create(markerId) },
     ),
 ) {

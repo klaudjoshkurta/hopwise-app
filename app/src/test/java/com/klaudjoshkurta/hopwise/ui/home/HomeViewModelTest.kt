@@ -62,10 +62,14 @@ class HomeViewModelTest {
         val refreshArrivals = RefreshArrivalsUseCase(arrivals, stops)
         val markerRepository = object : MarkerRepository {
             override val markers = flowOf(emptyList<SavedMarker>())
+            override val generalTodos = flowOf(emptyList<MarkerTodo>())
             override suspend fun add(marker: SavedMarker) = Unit
             override suspend fun addTodo(markerId: String, todo: MarkerTodo) = Unit
             override suspend fun toggleTodo(markerId: String, todoId: String) = Unit
             override suspend fun deleteTodo(markerId: String, todoId: String) = Unit
+            override suspend fun addGeneralTodo(todo: MarkerTodo) = Unit
+            override suspend fun toggleGeneralTodo(todoId: String) = Unit
+            override suspend fun deleteGeneralTodo(todoId: String) = Unit
         }
         return HomeViewModel(
             observeMarkers = ObserveMarkersUseCase(markerRepository),

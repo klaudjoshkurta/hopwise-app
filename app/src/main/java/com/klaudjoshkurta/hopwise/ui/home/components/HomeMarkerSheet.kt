@@ -1,9 +1,11 @@
 package com.klaudjoshkurta.hopwise.ui.home.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,11 +25,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,7 +68,6 @@ import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
 import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
-import com.klaudjoshkurta.hopwise.ui.stop.components.StopHeaderAction
 import com.klaudjoshkurta.hopwise.utils.distanceText
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -136,13 +139,13 @@ fun HomeMarkerSheet(
             }
             Spacer(Modifier.width(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StopHeaderAction(
+                MarkerSheetHeaderAction(
                     icon = R.drawable.ic_directions,
                     contentDescription = stringResource(R.string.stop_directions),
                     tint = MaterialTheme.colorScheme.primary,
                     onClick = { onDirections(markerPoint) },
                 )
-                StopHeaderAction(
+                MarkerSheetHeaderAction(
                     icon = R.drawable.ic_x,
                     contentDescription = stringResource(R.string.cd_close),
                     onClick = onClose,
@@ -204,9 +207,34 @@ fun HomeMarkerSheet(
     }
 }
 
+@Composable
+private fun MarkerSheetHeaderAction(
+    @DrawableRes icon: Int,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.size(40.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun MarkerTodoRow(
+internal fun MarkerTodoRow(
     todo: MarkerTodo,
     onToggle: () -> Unit,
     onDelete: () -> Unit,

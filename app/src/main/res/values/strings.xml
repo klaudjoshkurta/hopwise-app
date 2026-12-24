@@ -286,6 +286,15 @@
     <string name="marker_todos_save">Save todo</string>
     <string name="marker_todos_error">Could not save your todo. Try again.</string>
     <string name="marker_todos_progress">%1$d of %2$d done</string>
+    <string name="marker_todos_all_done">All done</string>
+    <string name="tab_places">Places</string>
+    <string name="nearby_todos_empty_title">No todos within 500 m</string>
+    <string name="nearby_todos_empty_body">Long-press the map or tap + to add a place and attach todos to it.</string>
+    <string name="places_empty_title">No places yet</string>
+    <string name="places_empty_body">Long-press anywhere on the map or tap + to save your first place.</string>
+    <string name="nav_todos">Todos</string>
+    <string name="menu_todos_subtitle">Tasks without a location</string>
+    <string name="general_todos_empty_body">Add todos that aren\'t tied to a specific place.</string>
     <plurals name="marker_open_todos">
         <item quantity="one">%d open todo</item>
         <item quantity="other">%d open todos</item>

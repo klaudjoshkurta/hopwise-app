@@ -16,11 +16,17 @@ class LocalMarkerRepository @Inject constructor(
     private val store: DataStore<Preferences>,
 ) : MarkerRepository {
     private val key = stringPreferencesKey("saved_markers")
+    private val generalTodosKey = stringPreferencesKey("general_todos")
 
     private fun read(prefs: Preferences): List<SavedMarker> =
         prefs[key]?.let { Json.decodeFromString<List<SavedMarker>>(it) }.orEmpty()
 
+    private fun readGeneralTodos(prefs: Preferences): List<MarkerTodo> =
+        prefs[generalTodosKey]?.let { Json.decodeFromString<List<MarkerTodo>>(it) }.orEmpty()
+
     override val markers = store.data.map(::read).distinctUntilChanged()
+
+    override val generalTodos = store.data.map(::readGeneralTodos).distinctUntilChanged()
 
     override suspend fun add(marker: SavedMarker) {
         store.edit { prefs ->
@@ -45,6 +51,28 @@ class LocalMarkerRepository @Inject constructor(
     override suspend fun deleteTodo(markerId: String, todoId: String) {
         updateMarker(markerId) { marker ->
             marker.copy(todos = marker.todos.filterNot { it.id == todoId })
+        }
+    }
+
+    override suspend fun addGeneralTodo(todo: MarkerTodo) {
+        store.edit { prefs ->
+            prefs[generalTodosKey] = Json.encodeToString(readGeneralTodos(prefs) + todo)
+        }
+    }
+
+    override suspend fun toggleGeneralTodo(todoId: String) {
+        store.edit { prefs ->
+            val updated = readGeneralTodos(prefs).map { todo ->
+                if (todo.id == todoId) todo.copy(done = !todo.done) else todo
+            }
+            prefs[generalTodosKey] = Json.encodeToString(updated)
+        }
+    }
+
+    override suspend fun deleteGeneralTodo(todoId: String) {
+        store.edit { prefs ->
+            val updated = readGeneralTodos(prefs).filterNot { it.id == todoId }
+            prefs[generalTodosKey] = Json.encodeToString(updated)
         }
     }
 

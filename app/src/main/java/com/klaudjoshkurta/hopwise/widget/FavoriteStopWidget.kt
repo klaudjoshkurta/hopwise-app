@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -50,7 +49,6 @@ import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
 import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveFavoriteStopsUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObservePrivacyConsentUseCase
-import com.klaudjoshkurta.hopwise.ui.navigation.stopDeepLinkUri
 import com.klaudjoshkurta.hopwise.ui.theme.DarkOnPrimary
 import com.klaudjoshkurta.hopwise.ui.theme.DarkOnPrimaryContainer
 import com.klaudjoshkurta.hopwise.ui.theme.DarkOnSecondaryContainer
@@ -148,11 +146,7 @@ class FavoriteStopWidget : GlanceAppWidget() {
 
 @Composable
 private fun WidgetContent(context: Context, isLoading: Boolean, favorite: FavoriteStop?, nowMillis: Long) {
-    val openIntent = if (favorite != null) {
-        Intent(Intent.ACTION_VIEW, stopDeepLinkUri(favorite.stop.code).toUri(), context, MainActivity::class.java)
-    } else {
-        Intent(context, MainActivity::class.java)
-    }
+    val openIntent = Intent(context, MainActivity::class.java)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()

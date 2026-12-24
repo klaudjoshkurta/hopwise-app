@@ -35,14 +35,14 @@ import com.klaudjoshkurta.hopwise.ui.menu.components.MenuProfileCard
 
 /**
  * The menu, opened from the avatar on Home: a tinted profile card (tap it to edit the profile),
- * then Lines, Settings and About grouped in a rounded card.
+ * then Todos, Settings and About grouped in a rounded card.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuScreen(
     onBack: () -> Unit,
     onEditProfile: () -> Unit,
-    onOpenLines: () -> Unit,
+    onOpenTodos: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -82,11 +82,11 @@ fun MenuScreen(
             Spacer(Modifier.height(20.dp))
             MenuGroup {
                 MenuItem(
-                    icon = R.drawable.ic_bus_front,
-                    label = stringResource(R.string.nav_lines),
-                    subtitle = stringResource(R.string.menu_lines_subtitle),
+                    icon = R.drawable.ic_list_todo,
+                    label = stringResource(R.string.nav_todos),
+                    subtitle = stringResource(R.string.menu_todos_subtitle),
                     tint = MenuItemTint.Yellow,
-                    onClick = onOpenLines,
+                    onClick = onOpenTodos,
                 )
                 MenuDivider()
                 MenuItem(
