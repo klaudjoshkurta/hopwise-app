@@ -273,4 +273,18 @@
     <string name="marker_approximate">Approximate location</string>
     <string name="marker_error">Could not save your marker. Try again.</string>
     <string name="marker_retry_icons">Retry loading more icons</string>
+    <string name="marker_todos_title">Todos</string>
+    <string name="marker_todos_empty_title">No todos yet</string>
+    <string name="marker_todos_empty_body">Add a todo to remember when you\'re at this place.</string>
+    <string name="marker_todos_add_first">Add first todo</string>
+    <string name="marker_todos_add">Add todo</string>
+    <string name="marker_todos_add_title">New todo</string>
+    <string name="marker_todos_title_label">Todo</string>
+    <string name="marker_todos_input_placeholder">What needs to be done?</string>
+    <string name="marker_todos_notes_label">Notes</string>
+    <string name="marker_todos_notes_placeholder">Add details (optional)</string>
+    <string name="marker_todos_save">Save todo</string>
+    <string name="marker_todos_error">Could not save your todo. Try again.</string>
+    <string name="marker_todos_progress">%1$d of %2$d done</string>
+    <string name="cd_delete_todo">Delete todo</string>
 </resources>

@@ -10,6 +10,8 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -36,6 +38,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -120,8 +123,19 @@ internal fun MarkerPin(
     icon: String,
     modifier: Modifier = Modifier,
     color: Color = Color(DEFAULT_MARKER_COLOR),
+    onClick: (() -> Unit)? = null,
 ) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            role = Role.Button,
+            onClick = onClick,
+        )
+    } else {
+        Modifier
+    }
+    Column(modifier.then(clickModifier), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.White, shape = RoundedCornerShape(12.dp), shadowElevation = 3.dp) {
             Text(
                 text = name,

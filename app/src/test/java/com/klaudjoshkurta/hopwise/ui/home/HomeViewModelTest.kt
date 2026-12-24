@@ -3,9 +3,12 @@ package com.klaudjoshkurta.hopwise.ui.home
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
+import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import kotlinx.coroutines.flow.flowOf
 import com.klaudjoshkurta.hopwise.domain.model.NearbyStops
 import com.klaudjoshkurta.hopwise.domain.model.MapBounds
@@ -57,11 +60,17 @@ class HomeViewModelTest {
 
     private fun viewModel(): HomeViewModel {
         val refreshArrivals = RefreshArrivalsUseCase(arrivals, stops)
+        val markerRepository = object : MarkerRepository {
+            override val markers = flowOf(emptyList<SavedMarker>())
+            override suspend fun add(marker: SavedMarker) = Unit
+            override suspend fun addTodo(markerId: String, todo: MarkerTodo) = Unit
+            override suspend fun toggleTodo(markerId: String, todoId: String) = Unit
+            override suspend fun deleteTodo(markerId: String, todoId: String) = Unit
+        }
         return HomeViewModel(
-            observeMarkers = ObserveMarkersUseCase(object : MarkerRepository {
-                override val markers = flowOf(emptyList<SavedMarker>())
-                override suspend fun add(marker: SavedMarker) = Unit
-            }),
+            observeMarkers = ObserveMarkersUseCase(markerRepository),
+            toggleMarkerTodo = ToggleMarkerTodoUseCase(markerRepository),
+            deleteMarkerTodo = DeleteMarkerTodoUseCase(markerRepository),
             observeFavoriteStops = ObserveFavoriteStopsUseCase(favorites, arrivals),
             refreshFavoriteArrivals = RefreshFavoriteArrivalsUseCase(favorites, refreshArrivals),
             getNearbyStops = GetNearbyStopsUseCase(location, stops),

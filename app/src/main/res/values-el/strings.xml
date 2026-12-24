@@ -255,4 +255,18 @@
     <string name="marker_approximate">Τοποθεσία κατά προσέγγιση</string>
     <string name="marker_error">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
     <string name="marker_retry_icons">Επανάληψη φόρτωσης εικονιδίων</string>
+    <string name="marker_todos_title">Εργασίες</string>
+    <string name="marker_todos_empty_title">Δεν υπάρχουν εργασίες ακόμα</string>
+    <string name="marker_todos_empty_body">Προσθέστε μια εργασία για να τη θυμηθείτε σε αυτό το μέρος.</string>
+    <string name="marker_todos_add_first">Προσθήκη πρώτης εργασίας</string>
+    <string name="marker_todos_add">Προσθήκη</string>
+    <string name="marker_todos_add_title">Νέα εργασία</string>
+    <string name="marker_todos_title_label">Εργασία</string>
+    <string name="marker_todos_input_placeholder">Τι πρέπει να γίνει;</string>
+    <string name="marker_todos_notes_label">Σημειώσεις</string>
+    <string name="marker_todos_notes_placeholder">Προσθήκη λεπτομερειών (προαιρετικό)</string>
+    <string name="marker_todos_save">Αποθήκευση</string>
+    <string name="marker_todos_error">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="marker_todos_progress">%1$d από %2$d ολοκληρωμένες</string>
+    <string name="cd_delete_todo">Διαγραφή εργασίας</string>
 </resources>

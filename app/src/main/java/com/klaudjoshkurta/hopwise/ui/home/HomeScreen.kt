@@ -57,6 +57,7 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapAttribution
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapStopsStatus
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeMarkerSheet
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeNearbySheet
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
@@ -96,6 +97,7 @@ private val MapStatusEndPadding = 140.dp
 @Composable
 fun HomeScreen(
     onAddMarker: (GeoPoint?) -> Unit,
+    onAddTodo: (markerId: String) -> Unit,
     onOpenLine: (lineCode: String) -> Unit,
     onOpenMenu: () -> Unit,
     modifier: Modifier = Modifier,
@@ -147,8 +149,10 @@ fun HomeScreen(
 
     // Bumped by the locate button so the map re-centres even if the location didn't change.
     var recenterSignal by rememberSaveable { mutableIntStateOf(0) }
-    // The stop whose arrivals the sheet shows; null shows the nearby/favourites list.
+    // The stop or marker whose details the sheet shows; null shows the nearby/favourites list.
     var selectedStopCode by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedMarkerId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedMarker = selectedMarkerId?.let { id -> markers.firstOrNull { it.id == id } }
     var selectedTab by rememberSaveable { mutableStateOf(HomeSheetTab.Nearby) }
     // Where to fly the camera when a stop is picked from the list.
     var mapFocus by remember { mutableStateOf<HomeMapFocus?>(null) }
@@ -160,20 +164,30 @@ fun HomeScreen(
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
     val scope = rememberCoroutineScope()
     val navBarHeight = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
-    val targetPeekHeight = navBarHeight + if (selectedStopCode != null) DetailSheetPeekHeight else SheetPeekHeight
+    val showingDetails = selectedStopCode != null || selectedMarker != null
+    val targetPeekHeight = navBarHeight + if (showingDetails) DetailSheetPeekHeight else SheetPeekHeight
     val peekHeight by animateDpAsState(targetValue = targetPeekHeight, label = "sheetPeekHeight")
 
     val openStop: (String) -> Unit = { code ->
+        selectedMarkerId = null
         selectedStopCode = code
         // Show the details at their peek height, even if the list was dragged all the way up.
+        scope.launch { sheetState.partialExpand() }
+    }
+    val openMarker: (String) -> Unit = { markerId ->
+        selectedStopCode = null
+        selectedMarkerId = markerId
         scope.launch { sheetState.partialExpand() }
     }
     val openStopFromList: (Stop) -> Unit = { stop ->
         openStop(stop.code)
         stop.location?.let { mapFocus = HomeMapFocus(it, id = System.nanoTime()) }
     }
-    val closeStop = { selectedStopCode = null }
-    BackHandler(enabled = selectedStopCode != null, onBack = closeStop)
+    val closeDetails = {
+        selectedStopCode = null
+        selectedMarkerId = null
+    }
+    BackHandler(enabled = showingDetails, onBack = closeDetails)
 
     val recenter = {
         recenterSignal++
@@ -190,19 +204,28 @@ fun HomeScreen(
         sheetContainerColor = MaterialTheme.colorScheme.surface,
         sheetContent = {
             AnimatedContent(
-                targetState = selectedStopCode,
+                targetState = Pair(selectedStopCode, selectedMarker?.id),
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "sheetContent",
-            ) { stopCode ->
-                if (stopCode != null) {
-                    HomeStopSheet(
+            ) { (stopCode, markerId) ->
+                val marker = markerId?.let { id -> markers.firstOrNull { it.id == id } }
+                when {
+                    stopCode != null -> HomeStopSheet(
                         stopCode = stopCode,
-                        onClose = closeStop,
+                        onClose = closeDetails,
                         onOpenLine = onOpenLine,
                         onDirections = { context.openWalkingDirections(it) },
                     )
-                } else {
-                    HomeNearbySheet(
+                    marker != null -> HomeMarkerSheet(
+                        marker = marker,
+                        userLocation = state.userLocation,
+                        onClose = closeDetails,
+                        onDirections = { context.openWalkingDirections(it) },
+                        onAddTodo = { onAddTodo(marker.id) },
+                        onToggleTodo = { todoId -> viewModel.onToggleMarkerTodo(marker.id, todoId) },
+                        onDeleteTodo = { todoId -> viewModel.onDeleteMarkerTodo(marker.id, todoId) },
+                    )
+                    else -> HomeNearbySheet(
                         state = state,
                         selectedTab = selectedTab,
                         onSelectTab = { selectedTab = it },
@@ -229,6 +252,7 @@ fun HomeScreen(
                     viewModel.onMapStopOpened(code)
                     openStop(code)
                 },
+                onOpenMarker = openMarker,
                 onVisibleBounds = viewModel::onVisibleBounds,
                 onAwayFromUserChange = { awayFromUser = it },
                 onLongPress = { point -> onAddMarker(point) },

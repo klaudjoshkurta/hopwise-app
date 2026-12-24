@@ -28,6 +28,7 @@ import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
 import com.klaudjoshkurta.hopwise.ui.search.SearchScreen
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsScreen
 import com.klaudjoshkurta.hopwise.ui.stop.StopScreen
+import com.klaudjoshkurta.hopwise.ui.todo.AddTodoScreen
 
 /**
  * The navigation graph, on Navigation 3: [backStack] is a plain list of [NavKey]s that we own,
@@ -61,6 +62,7 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
             entry<HomeRoute> {
                 HomeScreen(
                     onAddMarker = { point -> navigate(AddMarkerRoute(point?.latitude, point?.longitude)) },
+                    onAddTodo = { markerId -> navigate(AddTodoRoute(markerId)) },
                     onOpenLine = openLine,
                     onOpenMenu = { navigate(MenuRoute) },
                 )
@@ -81,6 +83,9 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
                     null
                 }
                 AddMarkerScreen(onBack = goBack, initialPoint = initialPoint)
+            }
+            entry<AddTodoRoute> { route ->
+                AddTodoScreen(markerId = route.markerId, onBack = goBack)
             }
             entry<MenuRoute> {
                 MenuScreen(

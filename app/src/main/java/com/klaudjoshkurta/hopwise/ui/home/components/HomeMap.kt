@@ -137,6 +137,7 @@ fun HomeMap(
     recenterSignal: Int,
     focus: HomeMapFocus?,
     onOpenStop: (stopCode: String) -> Unit,
+    onOpenMarker: (markerId: String) -> Unit,
     onVisibleBounds: (MapBounds) -> Unit,
     onAwayFromUserChange: (away: Boolean) -> Unit,
     onLongPress: (GeoPoint) -> Unit,
@@ -354,6 +355,7 @@ fun HomeMap(
                         name = marker.name,
                         icon = marker.icon,
                         color = Color(marker.color),
+                        onClick = { onOpenMarker(marker.id) },
                         modifier = Modifier.placedAt(Position(latitude = marker.latitude, longitude = marker.longitude), Alignment.BottomCenter),
                     )
                 }

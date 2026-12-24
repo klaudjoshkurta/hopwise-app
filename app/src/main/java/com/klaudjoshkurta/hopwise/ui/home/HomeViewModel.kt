@@ -47,7 +47,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
+import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration.Companion.milliseconds
@@ -72,6 +74,8 @@ class HomeViewModel @Inject constructor(
     private val observeLocation: ObserveLocationUseCase,
     observeProfile: ObserveProfileUseCase,
     observeMarkers: ObserveMarkersUseCase,
+    private val toggleMarkerTodo: ToggleMarkerTodoUseCase,
+    private val deleteMarkerTodo: DeleteMarkerTodoUseCase,
 ) : ViewModel() {
 
     val markers = observeMarkers()
@@ -228,6 +232,14 @@ class HomeViewModel @Inject constructor(
 
     fun onToggleFavorite(stopCode: String) {
         viewModelScope.launch { toggleFavoriteStop(stopCode) }
+    }
+
+    fun onToggleMarkerTodo(markerId: String, todoId: String) {
+        viewModelScope.launch { toggleMarkerTodo(markerId, todoId) }
+    }
+
+    fun onDeleteMarkerTodo(markerId: String, todoId: String) {
+        viewModelScope.launch { deleteMarkerTodo(markerId, todoId) }
     }
 
     /** A pin tapped on the map: it joins the recent stops search shows. */

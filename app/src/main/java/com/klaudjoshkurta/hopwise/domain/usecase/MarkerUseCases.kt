@@ -2,6 +2,7 @@ package com.klaudjoshkurta.hopwise.domain.usecase
 
 import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
@@ -34,5 +35,32 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
                 color = color,
             ),
         )
+    }
+}
+
+class AddMarkerTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(markerId: String, title: String, notes: String = "") {
+        val trimmedTitle = title.trim()
+        if (trimmedTitle.isEmpty()) return
+        repository.addTodo(
+            markerId = markerId,
+            todo = MarkerTodo(
+                id = UUID.randomUUID().toString(),
+                title = trimmedTitle,
+                notes = notes.trim(),
+            ),
+        )
+    }
+}
+
+class ToggleMarkerTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(markerId: String, todoId: String) {
+        repository.toggleTodo(markerId, todoId)
+    }
+}
+
+class DeleteMarkerTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(markerId: String, todoId: String) {
+        repository.deleteTodo(markerId, todoId)
     }
 }
