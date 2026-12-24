@@ -286,5 +286,9 @@
     <string name="marker_todos_save">Save todo</string>
     <string name="marker_todos_error">Could not save your todo. Try again.</string>
     <string name="marker_todos_progress">%1$d of %2$d done</string>
+    <plurals name="marker_open_todos">
+        <item quantity="one">%d open todo</item>
+        <item quantity="other">%d open todos</item>
+    </plurals>
     <string name="cd_delete_todo">Delete todo</string>
 </resources>

@@ -10,14 +10,18 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +42,17 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.createBitmap
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -123,15 +133,25 @@ internal fun MarkerPin(
     icon: String,
     modifier: Modifier = Modifier,
     color: Color = Color(DEFAULT_MARKER_COLOR),
+    openTodoCount: Int = 0,
     onClick: (() -> Unit)? = null,
 ) {
+    val openSummary = if (openTodoCount > 0) {
+        pluralStringResource(R.plurals.marker_open_todos, openTodoCount, openTodoCount)
+    } else {
+        null
+    }
     val clickModifier = if (onClick != null) {
-        Modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            role = Role.Button,
-            onClick = onClick,
-        )
+        Modifier
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics(mergeDescendants = true) {
+                contentDescription = if (openSummary != null) "$name, $openSummary" else name
+            }
     } else {
         Modifier
     }
@@ -147,13 +167,49 @@ internal fun MarkerPin(
             )
         }
         Spacer(Modifier.height(1.dp))
-        MarkerStickerIcon(
-            icon = icon,
-            stickerColor = color,
-            iconSize = 30.dp,
-            borderWidth = 5.5.dp,
-            shadowBlur = 2.dp,
-        )
+        Box(contentAlignment = Alignment.Center) {
+            MarkerStickerIcon(
+                icon = icon,
+                stickerColor = color,
+                iconSize = 30.dp,
+                borderWidth = 5.5.dp,
+                shadowBlur = 2.dp,
+            )
+            if (openTodoCount > 0) {
+                OpenTodoBadge(
+                    count = openTodoCount,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpenTodoBadge(count: Int, modifier: Modifier = Modifier) {
+    val label = if (count > 99) "99+" else count.toString()
+    Surface(
+        color = InkBlack,
+        shape = CircleShape,
+        shadowElevation = 2.dp,
+        modifier = modifier
+            .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
+            .border(1.5.dp, Color.White, CircleShape)
+            .clearAndSetSemantics {},
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+        ) {
+            Text(
+                text = label,
+                color = Color.White,
+                fontSize = 11.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+        }
     }
 }
 

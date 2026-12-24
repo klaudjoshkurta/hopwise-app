@@ -355,6 +355,7 @@ fun HomeMap(
                         name = marker.name,
                         icon = marker.icon,
                         color = Color(marker.color),
+                        openTodoCount = marker.todos.count { !it.done },
                         onClick = { onOpenMarker(marker.id) },
                         modifier = Modifier.placedAt(Position(latitude = marker.latitude, longitude = marker.longitude), Alignment.BottomCenter),
                     )
