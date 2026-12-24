@@ -39,14 +39,14 @@ class MarkerViewModel @Inject constructor(
         }
     }
 
-    fun save(name: String, icon: String) {
+    fun save(name: String, icon: String, color: Int) {
         val point = (position as? DataResult.Success)?.data ?: return
         if (saving || saved || name.isBlank() || icon.isBlank()) return
         saving = true
         failed = false
         viewModelScope.launch {
             try {
-                addMarker(name, icon, point)
+                addMarker(name, icon, point, color)
                 saved = true
             } catch (_: IOException) {
                 failed = true

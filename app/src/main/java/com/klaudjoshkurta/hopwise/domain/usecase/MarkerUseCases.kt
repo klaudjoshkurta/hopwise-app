@@ -1,5 +1,6 @@
 package com.klaudjoshkurta.hopwise.domain.usecase
 
+import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
@@ -16,8 +17,22 @@ class MarkerPositionUseCase @Inject constructor(private val location: LocationRe
 }
 
 class AddMarkerUseCase @Inject constructor(private val repository: MarkerRepository) {
-    suspend operator fun invoke(name: String, icon: String, point: GeoPoint) {
+    suspend operator fun invoke(
+        name: String,
+        icon: String,
+        point: GeoPoint,
+        color: Int = DEFAULT_MARKER_COLOR,
+    ) {
         require(name.isNotBlank() && icon.isNotBlank())
-        repository.add(SavedMarker(UUID.randomUUID().toString(), name.trim(), icon, point.latitude, point.longitude))
+        repository.add(
+            SavedMarker(
+                id = UUID.randomUUID().toString(),
+                name = name.trim(),
+                icon = icon,
+                latitude = point.latitude,
+                longitude = point.longitude,
+                color = color,
+            ),
+        )
     }
 }

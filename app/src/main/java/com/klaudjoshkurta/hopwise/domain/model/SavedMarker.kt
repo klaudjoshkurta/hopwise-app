@@ -2,6 +2,8 @@ package com.klaudjoshkurta.hopwise.domain.model
 
 import kotlinx.serialization.Serializable
 
+const val DEFAULT_MARKER_COLOR: Int = 0xFFFFFFFF.toInt()
+
 @Serializable
 data class SavedMarker(
     val id: String,
@@ -9,4 +11,5 @@ data class SavedMarker(
     val icon: String,
     val latitude: Double,
     val longitude: Double,
+    val color: Int = DEFAULT_MARKER_COLOR,
 )

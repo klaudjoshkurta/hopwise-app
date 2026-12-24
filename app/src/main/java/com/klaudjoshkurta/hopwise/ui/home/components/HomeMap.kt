@@ -359,8 +359,10 @@ fun HomeMap(
             markers.forEach { marker ->
                 key(marker.id) {
                     MarkerPin(
-                        marker.name, marker.icon,
-                        Modifier.placedAt(Position(latitude = marker.latitude, longitude = marker.longitude), Alignment.BottomCenter),
+                        name = marker.name,
+                        icon = marker.icon,
+                        color = Color(marker.color),
+                        modifier = Modifier.placedAt(Position(latitude = marker.latitude, longitude = marker.longitude), Alignment.BottomCenter),
                     )
                 }
             }
