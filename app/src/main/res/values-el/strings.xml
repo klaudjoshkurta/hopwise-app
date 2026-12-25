@@ -136,6 +136,7 @@
     <string name="marker_color_mint">Μέντα</string>
     <string name="marker_color_indigo">Λιλά μπλε</string>
     <string name="marker_approximate">Τοποθεσία κατά προσέγγιση</string>
+    <string name="marker_drag_to_move">Σύρετε την πινέζα για αλλαγή θέσης</string>
     <string name="marker_error">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
     <string name="marker_retry_icons">Επανάληψη φόρτωσης εικονιδίων</string>
     <string name="marker_todos_title">Εργασίες</string>

@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
@@ -51,9 +52,15 @@ class LocalMarkerRepository @Inject constructor(
         }
     }
 
-    override suspend fun update(markerId: String, name: String, icon: String, color: Int) {
+    override suspend fun update(markerId: String, name: String, icon: String, color: Int, point: GeoPoint?) {
         updateMarker(markerId) { marker ->
-            marker.copy(name = name, icon = icon, color = color)
+            marker.copy(
+                name = name,
+                icon = icon,
+                color = color,
+                latitude = point?.latitude ?: marker.latitude,
+                longitude = point?.longitude ?: marker.longitude,
+            )
         }
     }
 

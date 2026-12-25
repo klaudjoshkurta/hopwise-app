@@ -141,6 +141,7 @@
     <string name="marker_color_mint">Mint</string>
     <string name="marker_color_indigo">Periwinkle</string>
     <string name="marker_approximate">Approximate location</string>
+    <string name="marker_drag_to_move">Drag the pin to adjust position</string>
     <string name="marker_error">Could not save your place. Try again.</string>
     <string name="marker_retry_icons">Retry loading more icons</string>
     <string name="marker_todos_title">Todos</string>

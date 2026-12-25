@@ -341,7 +341,9 @@ fun HomeScreen(
             }
         },
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize()
+        ) {
             val mapHeightPx = constraints.maxHeight
             HomeMap(
                 markers = markers,

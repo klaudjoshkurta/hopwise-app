@@ -2,11 +2,16 @@ package com.klaudjoshkurta.hopwise.ui.marker
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -34,11 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,6 +57,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -64,6 +76,7 @@ import com.klaudjoshkurta.hopwise.ui.home.components.POSITRON_STYLE
 import com.klaudjoshkurta.hopwise.ui.theme.InkBlack
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.interaction.MapInteractions
+import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.StyleLoadState
 import org.maplibre.compose.map.rememberMapState
@@ -71,6 +84,7 @@ import org.maplibre.compose.overlay.MapOverlay
 import org.maplibre.compose.overlay.include
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
+import kotlin.math.roundToInt
 
 private enum class AddMarkerStep { Name, Appearance }
 
@@ -110,6 +124,15 @@ fun AddMarkerScreen(
         null
     }
 
+    // Updated coordinates when the user drags the pin on the map while editing.
+    var editedLat by rememberSaveable(editMarkerId) { mutableStateOf<Double?>(null) }
+    var editedLon by rememberSaveable(editMarkerId) { mutableStateOf<Double?>(null) }
+    val editedPoint = if (editedLat != null && editedLon != null) {
+        GeoPoint(editedLat!!, editedLon!!)
+    } else {
+        null
+    }
+
     LaunchedEffect(existingMarker) {
         val marker = existingMarker ?: return@LaunchedEffect
         if (!seeded) {
@@ -126,8 +149,11 @@ fun AddMarkerScreen(
         onPauseOrDispose { }
     }
     val granted = permission.status == LocationPermissionStatus.Granted
-    val fixedPoint = pickedSearchPoint ?: initialPoint ?: existingMarker?.let { GeoPoint(it.latitude, it.longitude) }
-    val hasExplicitPoint = pickedSearchPoint != null || initialPoint != null || isEditing
+    val fixedPoint = editedPoint
+        ?: pickedSearchPoint
+        ?: initialPoint
+        ?: existingMarker?.let { GeoPoint(it.latitude, it.longitude) }
+    val hasExplicitPoint = editedPoint != null || pickedSearchPoint != null || initialPoint != null || isEditing
     LaunchedEffect(granted, hasExplicitPoint) {
         if (!hasExplicitPoint && granted && vm.position == null) vm.locate()
     }
@@ -186,7 +212,7 @@ fun AddMarkerScreen(
                         AddMarkerStep.Appearance -> Button(
                             onClick = {
                                 if (editMarkerId != null) {
-                                    vm.update(editMarkerId, name, icon, color)
+                                    vm.update(editMarkerId, name, icon, color, editedPoint)
                                 } else {
                                     vm.save(name, icon, color, point, initialTodoTitle, initialTodoNotes, moveGeneralTodoId)
                                 }
@@ -250,15 +276,40 @@ fun AddMarkerScreen(
                                     }
                                 }
                                 point != null -> {
-                                    val center = Position(latitude = point.latitude, longitude = point.longitude)
+                                    val initialCenter = remember(isEditing) {
+                                        Position(latitude = point.latitude, longitude = point.longitude)
+                                    }
                                     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
                                     val map = rememberMapState(
                                         baseStyle = BaseStyle.Uri(if (dark) DARK_STYLE else POSITRON_STYLE),
-                                        initialCameraPosition = CameraPosition(center = center, zoom = 16.0),
+                                        initialCameraPosition = CameraPosition(center = initialCenter, zoom = 16.0),
                                     ) {}
-                                    MaplibreMap(Modifier.fillMaxSize(), state = map, interactions = MapInteractions.None) {
-                                        include(MapOverlay.AttributionOnly)
-                                    }
+                                    val pinName = name.trim().ifEmpty { stringResource(R.string.marker_name) }
+                                    MaplibreMap(
+                                        modifier = Modifier.fillMaxSize(),
+                                        state = map,
+                                        interactions = if (isEditing) MapInteractions.Standard else MapInteractions.None,
+                                        overlay = {
+                                            include(MapOverlay.AttributionOnly)
+                                            if (isEditing) {
+                                                DraggableEditMarkerPin(
+                                                    point = point,
+                                                    name = pinName,
+                                                    icon = icon,
+                                                    color = Color(color),
+                                                    mapState = map,
+                                                    onMoved = { moved ->
+                                                        editedLat = moved.latitude
+                                                        editedLon = moved.longitude
+                                                    },
+                                                    modifier = Modifier.placedAt(
+                                                        Position(latitude = point.latitude, longitude = point.longitude),
+                                                        Alignment.BottomCenter,
+                                                    ),
+                                                )
+                                            }
+                                        },
+                                    )
                                     if (map.style.loadState != StyleLoadState.Ready) {
                                         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer)) {
                                             Text(
@@ -269,18 +320,41 @@ fun AddMarkerScreen(
                                             )
                                         }
                                     }
-                                    // The preview map is locked to the saved point. Keep the pin visible without tiles.
-                                    MarkerPin(
-                                        name = name.trim().ifEmpty { stringResource(R.string.marker_name) },
-                                        icon = icon,
-                                        color = Color(color),
-                                        modifier = Modifier.layout { measurable, constraints ->
-                                            val pin = measurable.measure(constraints)
-                                            layout(pin.width, pin.height) {
-                                                pin.place(0, -minOf(pin.height / 2, (constraints.maxHeight - pin.height) / 2))
+                                    // When adding (or before the edit map has a viewport), show the centered preview pin.
+                                    if (!isEditing || map.viewport == null) {
+                                        MarkerPin(
+                                            name = pinName,
+                                            icon = icon,
+                                            color = Color(color),
+                                            modifier = Modifier.layout { measurable, constraints ->
+                                                val pin = measurable.measure(constraints)
+                                                layout(pin.width, pin.height) {
+                                                    pin.place(0, -minOf(pin.height / 2, (constraints.maxHeight - pin.height) / 2))
+                                                }
+                                            },
+                                        )
+                                    }
+                                    if (isEditing) {
+                                        AnimatedVisibility(
+                                            visible = editedPoint == null,
+                                            enter = fadeIn(),
+                                            exit = fadeOut(),
+                                            modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+                                        ) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                                shadowElevation = 3.dp,
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.marker_drag_to_move),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                                )
                                             }
-                                        },
-                                    )
+                                        }
+                                    }
                                     if (!hasExplicitPoint && !permission.isPrecise) {
                                         Surface(Modifier.align(Alignment.TopStart).padding(10.dp), shape = CircleShape) {
                                             Text(
@@ -579,5 +653,116 @@ private fun MarkerColorPicker(
                 }
             }
         }
+    }
+}
+
+/**
+ * Directly draggable marker pin used on the Edit Place map preview.
+ * Keeps its geographic [placedAt] anchor fixed while dragging and translates visually via [offset]
+ * to avoid pointer-input coordinate feedback loops, then unprojects the final screen drop point
+ * into geographic coordinates on release.
+ */
+@Composable
+private fun DraggableEditMarkerPin(
+    point: GeoPoint,
+    name: String,
+    icon: String,
+    color: Color,
+    mapState: MapState,
+    onMoved: (GeoPoint) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val latestPoint by rememberUpdatedState(point)
+    val latestOnMoved by rememberUpdatedState(onMoved)
+
+    var isDragging by remember { mutableStateOf(false) }
+    var dragStartAnchor by remember { mutableStateOf<DpOffset?>(null) }
+    var dragDeltaPx by remember { mutableStateOf(Offset.Zero) }
+    val liftOffset by animateDpAsState(
+        targetValue = if (isDragging) (-10).dp else 0.dp,
+        label = "markerDragLift",
+    )
+
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier = modifier
+            .pointerInput(mapState, density) {
+                detectDragGestures(
+                    onDragStart = {
+                        val viewport = mapState.viewport ?: return@detectDragGestures
+                        val start = viewport.screenLocationFromPosition(
+                            Position(latitude = latestPoint.latitude, longitude = latestPoint.longitude),
+                        ) ?: return@detectDragGestures
+                        dragStartAnchor = start
+                        dragDeltaPx = Offset.Zero
+                        isDragging = true
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    },
+                    onDrag = { change, dragAmount ->
+                        val viewport = mapState.viewport
+                        val start = dragStartAnchor
+                        if (!isDragging || viewport == null || start == null) return@detectDragGestures
+                        change.consume()
+                        val nextDelta = dragDeltaPx + dragAmount
+                        val margin = 8.dp
+                        val clampedX = with(density) {
+                            (start.x + nextDelta.x.toDp())
+                                .coerceIn(margin, (viewport.size.width - margin).coerceAtLeast(margin))
+                                .minus(start.x)
+                                .toPx()
+                        }
+                        val clampedY = with(density) {
+                            (start.y + nextDelta.y.toDp())
+                                .coerceIn(margin, (viewport.size.height - margin).coerceAtLeast(margin))
+                                .minus(start.y)
+                                .toPx()
+                        }
+                        dragDeltaPx = Offset(clampedX, clampedY)
+                    },
+                    onDragEnd = {
+                        val viewport = mapState.viewport
+                        val start = dragStartAnchor
+                        if (isDragging && viewport != null && start != null) {
+                            val dropScreen = with(density) {
+                                DpOffset(
+                                    x = start.x + dragDeltaPx.x.toDp(),
+                                    y = start.y + dragDeltaPx.y.toDp(),
+                                )
+                            }
+                            viewport.positionFromScreenLocation(dropScreen)?.let { pos ->
+                                val normalizedLon = ((pos.longitude + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+                                val clampedLat = pos.latitude.coerceIn(-85.0, 85.0)
+                                latestOnMoved(GeoPoint(latitude = clampedLat, longitude = normalizedLon))
+                            }
+                        }
+                        isDragging = false
+                        dragStartAnchor = null
+                        dragDeltaPx = Offset.Zero
+                    },
+                    onDragCancel = {
+                        isDragging = false
+                        dragStartAnchor = null
+                        dragDeltaPx = Offset.Zero
+                    },
+                )
+            }
+            .offset { IntOffset(dragDeltaPx.x.roundToInt(), dragDeltaPx.y.roundToInt()) },
+    ) {
+        if (isDragging) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    .border(2.dp, Color.White, CircleShape),
+            )
+        }
+        MarkerPin(
+            name = name,
+            icon = icon,
+            color = color,
+            modifier = Modifier.offset(y = liftOffset),
+        )
     }
 }

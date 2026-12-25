@@ -48,8 +48,20 @@ class FakeMarkerRepository : MarkerRepository {
     override suspend fun add(marker: SavedMarker) {
         markers.value += marker
     }
-    override suspend fun update(markerId: String, name: String, icon: String, color: Int) {
-        markers.value = markers.value.map { if (it.id == markerId) it.copy(name = name, icon = icon, color = color) else it }
+    override suspend fun update(markerId: String, name: String, icon: String, color: Int, point: GeoPoint?) {
+        markers.value = markers.value.map {
+            if (it.id == markerId) {
+                it.copy(
+                    name = name,
+                    icon = icon,
+                    color = color,
+                    latitude = point?.latitude ?: it.latitude,
+                    longitude = point?.longitude ?: it.longitude,
+                )
+            } else {
+                it
+            }
+        }
     }
     override suspend fun setRemindOnArrival(markerId: String, enabled: Boolean) {
         markers.value = markers.value.map { if (it.id == markerId) it.copy(remindOnArrival = enabled) else it }

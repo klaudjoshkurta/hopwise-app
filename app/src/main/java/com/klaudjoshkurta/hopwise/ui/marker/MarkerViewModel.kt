@@ -80,13 +80,13 @@ class MarkerViewModel @Inject constructor(
         }
     }
 
-    fun update(markerId: String, name: String, icon: String, color: Int) {
+    fun update(markerId: String, name: String, icon: String, color: Int, point: GeoPoint? = null) {
         if (saving || saved || name.isBlank() || icon.isBlank()) return
         saving = true
         failed = false
         viewModelScope.launch {
             try {
-                updateMarker(markerId, name, icon, color)
+                updateMarker(markerId, name, icon, color, point)
                 saved = true
             } catch (_: IOException) {
                 failed = true

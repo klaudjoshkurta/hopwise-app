@@ -54,9 +54,21 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
 }
 
 class UpdateMarkerUseCase @Inject constructor(private val repository: MarkerRepository) {
-    suspend operator fun invoke(markerId: String, name: String, icon: String, color: Int) {
+    suspend operator fun invoke(
+        markerId: String,
+        name: String,
+        icon: String,
+        color: Int,
+        point: GeoPoint? = null,
+    ) {
         require(name.isNotBlank() && icon.isNotBlank())
-        repository.update(markerId = markerId, name = name.trim(), icon = icon, color = color)
+        repository.update(
+            markerId = markerId,
+            name = name.trim(),
+            icon = icon,
+            color = color,
+            point = point,
+        )
     }
 }
 

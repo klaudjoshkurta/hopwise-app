@@ -69,6 +69,23 @@ class LocalMarkerRepositoryTest {
         assertEquals(listOf("Pick up keys"), updated.todos.map { it.title })
     }
 
+    @Test fun updatesSavedPlaceCoordinatesWithoutLosingTodosOrReminder() = runTest {
+        val repo = LocalMarkerRepository(inMemoryStore())
+        AddMarkerUseCase(repo)("Cafe", "coffee", GeoPoint(37.981, 23.732), DEFAULT_MARKER_COLOR)
+        val markerId = repo.markers.first().single().id
+        AddMarkerTodoUseCase(repo)(markerId, "Try flat white")
+        SetMarkerReminderUseCase(repo)(markerId, true)
+
+        val moved = GeoPoint(37.985, 23.741)
+        UpdateMarkerUseCase(repo)(markerId, "Cafe", "coffee", DEFAULT_MARKER_COLOR, moved)
+
+        val updated = repo.markers.first().single()
+        assertEquals(moved.latitude, updated.latitude, 0.0)
+        assertEquals(moved.longitude, updated.longitude, 0.0)
+        assertEquals(listOf("Try flat white"), updated.todos.map { it.title })
+        assertTrue(updated.remindOnArrival)
+    }
+
     @Test fun deletesSavedPlaceAndItsTodos() = runTest {
         val repo = LocalMarkerRepository(inMemoryStore())
         val add = AddMarkerUseCase(repo)
