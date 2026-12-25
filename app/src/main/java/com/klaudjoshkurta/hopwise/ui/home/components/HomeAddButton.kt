@@ -4,34 +4,31 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.theme.InkBlack
 
-/** Round white add button, the same size as [HomeAvatarButton] so the two sit as a pair. */
+/** Round primary add-todo button paired with [HomeAvatarButton] in the Home sheet header. */
 @Composable
 fun HomeAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        // The map is always the light Positron style, so the button stays white in dark theme too.
-        color = Color.White,
-        contentColor = InkBlack,
-        shadowElevation = 4.dp,
-        modifier = modifier.size(HomeMapButtonSize),
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = modifier.size(HomeSheetActionSize),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
-                contentDescription = stringResource(R.string.marker_add),
-                modifier = Modifier.size(24.dp),
+                contentDescription = stringResource(R.string.marker_todos_add),
+                modifier = Modifier.size(20.dp),
             )
         }
     }

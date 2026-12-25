@@ -390,6 +390,7 @@ internal fun MarkerTodoRow(
     todo: MarkerTodo,
     onToggle: () -> Unit,
     onDelete: () -> Unit,
+    onAssignLocation: (() -> Unit)? = null,
 ) {
     val inkColor = MaterialTheme.colorScheme.primary
     val checkColor = MaterialTheme.colorScheme.onPrimary
@@ -462,6 +463,16 @@ internal fun MarkerTodoRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f - 0.45f * fill),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onAssignLocation != null) {
+            IconButton(onClick = onAssignLocation, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_marker_map_pin),
+                    contentDescription = stringResource(R.string.cd_assign_location),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }

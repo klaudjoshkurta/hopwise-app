@@ -17,4 +17,6 @@ interface MarkerRepository {
     suspend fun addGeneralTodo(todo: MarkerTodo)
     suspend fun toggleGeneralTodo(todoId: String)
     suspend fun deleteGeneralTodo(todoId: String)
+    suspend fun assignGeneralTodoToMarker(todoId: String, markerId: String)
+    suspend fun addWithGeneralTodo(marker: SavedMarker, generalTodoId: String)
 }

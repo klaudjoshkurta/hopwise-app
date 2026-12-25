@@ -17,12 +17,14 @@ import kotlinx.serialization.Serializable
     val initialName: String? = null,
     val initialTodoTitle: String? = null,
     val initialTodoNotes: String = "",
+    val moveGeneralTodoId: String? = null,
 ) : NavKey
 @Serializable data class AddTodoRoute(
     val markerId: String? = null,
     val biasLatitude: Double? = null,
     val biasLongitude: Double? = null,
 ) : NavKey
+@Serializable data class AssignTodoLocationRoute(val todoId: String) : NavKey
 @Serializable data object GeneralTodosRoute : NavKey
 @Serializable data object HomeRoute : NavKey
 @Serializable data object SettingsRoute : NavKey

@@ -112,6 +112,37 @@ class LocalMarkerRepository @Inject constructor(
         }
     }
 
+    override suspend fun assignGeneralTodoToMarker(todoId: String, markerId: String) {
+        store.edit { prefs ->
+            val general = readGeneralTodos(prefs)
+            val todo = general.firstOrNull { it.id == todoId } ?: return@edit
+            val currentMarkers = read(prefs)
+            if (currentMarkers.none { it.id == markerId }) return@edit
+
+            val updatedMarkers = currentMarkers.map { marker ->
+                if (marker.id == markerId) marker.copy(todos = marker.todos + todo) else marker
+            }
+            prefs[key] = Json.encodeToString(updatedMarkers)
+            prefs[generalTodosKey] = Json.encodeToString(general.filterNot { it.id == todoId })
+        }
+    }
+
+    override suspend fun addWithGeneralTodo(marker: SavedMarker, generalTodoId: String) {
+        store.edit { prefs ->
+            val general = readGeneralTodos(prefs)
+            val todo = general.firstOrNull { it.id == generalTodoId }
+            val markerWithTodo = if (todo != null) {
+                marker.copy(todos = marker.todos + todo)
+            } else {
+                marker
+            }
+            prefs[key] = Json.encodeToString(read(prefs) + markerWithTodo)
+            if (todo != null) {
+                prefs[generalTodosKey] = Json.encodeToString(general.filterNot { it.id == generalTodoId })
+            }
+        }
+    }
+
     private suspend fun updateMarker(markerId: String, transform: (SavedMarker) -> SavedMarker) {
         store.edit { prefs ->
             val updated = read(prefs).map { marker ->

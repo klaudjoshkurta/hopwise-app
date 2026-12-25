@@ -181,6 +181,12 @@
     <string name="place_search_error">Couldn\'t search places. Check your connection and try again.</string>
     <string name="place_search_clear">Clear search</string>
     <string name="place_search_selected">Pinned at %1$s</string>
+    <string name="cd_assign_location">Assign location</string>
+    <string name="assign_location_title">Assign location</string>
+    <string name="assign_location_new_place">New place</string>
+    <string name="assign_location_use_here">Pin at current location</string>
+    <string name="assign_location_saved_places">Saved places</string>
+    <string name="assign_location_error">Could not assign location. Try again.</string>
 
     <!-- Arrival Reminders & Prominent Disclosure -->
     <string name="reminder_toggle_title">Remind on arrival</string>

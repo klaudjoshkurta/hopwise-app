@@ -36,24 +36,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.components.AppButton
-import com.klaudjoshkurta.hopwise.ui.common.components.AppOutlinedButton
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
-import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
-import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
-import com.klaudjoshkurta.hopwise.ui.home.HomeUiState
-import com.klaudjoshkurta.hopwise.ui.home.NearbyState
 import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
 import com.klaudjoshkurta.hopwise.utils.distanceText
 import kotlin.math.roundToInt
-
-/** Maximum distance from the user for a marker's todos to appear in the Nearby tab. */
-internal const val NEARBY_TODO_RADIUS_METERS = 500.0
 
 private data class MarkerWithDistance(
     val marker: SavedMarker,
@@ -61,157 +52,49 @@ private data class MarkerWithDistance(
 )
 
 /**
- * The Home sheet in list mode: Nearby (todos grouped by place within 500 m) and Places (all saved
- * markers on the map).
+ * The Home sheet in list mode: a pinned header with the Places title, New Todo (`+`) button, and
+ * Avatar (menu) button, followed by all saved places sorted nearest first when location is known.
  */
 @Composable
 fun HomeNearbySheet(
-    state: HomeUiState,
     markers: List<SavedMarker>,
-    selectedTab: HomeSheetTab,
-    onSelectTab: (HomeSheetTab) -> Unit,
+    userLocation: GeoPoint?,
+    avatarId: String?,
     onOpenMarker: (SavedMarker) -> Unit,
-    onToggleTodo: (markerId: String, todoId: String) -> Unit,
-    onDeleteTodo: (markerId: String, todoId: String) -> Unit,
+    onAddTodo: () -> Unit,
     onAddPlace: () -> Unit,
-    onUseLocation: () -> Unit,
-    onOpenAppSettings: () -> Unit,
+    onOpenMenu: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().fillMaxHeight()) {
-        // Outside the list, so the tabs stay pinned at the top while items scroll under them.
-        HomeSheetTabs(
-            selected = selectedTab,
-            onSelect = onSelectTab,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-        )
-        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
-            when (selectedTab) {
-                HomeSheetTab.Nearby -> nearbyTodosSection(
-                    uiState = state,
-                    markers = markers,
-                    onOpenMarker = onOpenMarker,
-                    onToggleTodo = onToggleTodo,
-                    onDeleteTodo = onDeleteTodo,
-                    onAddPlace = onAddPlace,
-                    onUseLocation = onUseLocation,
-                    onOpenAppSettings = onOpenAppSettings,
-                )
-                HomeSheetTab.Places -> placesSection(
-                    markers = markers,
-                    userLocation = state.userLocation,
-                    onOpenMarker = onOpenMarker,
-                    onAddPlace = onAddPlace,
-                )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.tab_places),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeAddButton(onClick = onAddTodo)
+                HomeAvatarButton(avatarId = avatarId, onClick = onOpenMenu)
             }
+        }
+        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            placesSection(
+                markers = markers,
+                userLocation = userLocation,
+                onOpenMarker = onOpenMarker,
+                onAddPlace = onAddPlace,
+            )
             item { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
         }
     }
 }
 
-/** Todos grouped by saved marker within [NEARBY_TODO_RADIUS_METERS] of the user's location. */
-private fun LazyListScope.nearbyTodosSection(
-    uiState: HomeUiState,
-    markers: List<SavedMarker>,
-    onOpenMarker: (SavedMarker) -> Unit,
-    onToggleTodo: (markerId: String, todoId: String) -> Unit,
-    onDeleteTodo: (markerId: String, todoId: String) -> Unit,
-    onAddPlace: () -> Unit,
-    onUseLocation: () -> Unit,
-    onOpenAppSettings: () -> Unit,
-) {
-    val userLocation = uiState.userLocation
-    if (userLocation == null) {
-        when (val nearby = uiState.nearby) {
-            NearbyState.Loading -> item { SkeletonList(stringResource(R.string.loading), rows = 3) }
-            is NearbyState.PermissionDenied -> item {
-                EmptyState(
-                    title = stringResource(R.string.nearby_denied_title),
-                    message = stringResource(
-                        if (nearby.permanently) R.string.nearby_permanently_denied_body else R.string.nearby_denied_body,
-                    ),
-                    icon = R.drawable.ic_marker_map_pin,
-                    action = {
-                        if (nearby.permanently) AppOutlinedButton(stringResource(R.string.nearby_open_settings), onOpenAppSettings)
-                        else AppOutlinedButton(stringResource(R.string.nearby_use_location), onUseLocation)
-                    },
-                )
-            }
-            is NearbyState.Error -> item {
-                val messageRes = when (nearby.error) {
-                    DataError.LocationUnavailable -> R.string.nearby_location_unavailable
-                    DataError.Network -> R.string.error_network
-                    else -> R.string.error_unknown
-                }
-                ErrorState(
-                    title = stringResource(R.string.error_title),
-                    message = stringResource(messageRes),
-                    retryLabel = stringResource(R.string.retry),
-                    onRetry = onUseLocation,
-                )
-            }
-            else -> item {
-                EmptyState(
-                    title = stringResource(R.string.nearby_use_location),
-                    message = stringResource(R.string.nearby_explanation),
-                    icon = R.drawable.ic_marker_map_pin,
-                    action = { AppButton(stringResource(R.string.nearby_use_location), onUseLocation, icon = R.drawable.ic_marker_map_pin) },
-                )
-            }
-        }
-        return
-    }
-
-    val nearbyGroups = markers
-        .mapNotNull { marker ->
-            if (marker.todos.isEmpty()) return@mapNotNull null
-            val meters = userLocation.distanceTo(GeoPoint(marker.latitude, marker.longitude))
-            if (meters <= NEARBY_TODO_RADIUS_METERS) {
-                MarkerWithDistance(marker, meters.roundToInt())
-            } else {
-                null
-            }
-        }
-        .sortedBy { it.distanceMeters ?: Int.MAX_VALUE }
-
-    if (nearbyGroups.isEmpty()) {
-        item {
-            EmptyState(
-                title = stringResource(R.string.nearby_todos_empty_title),
-                message = stringResource(R.string.nearby_todos_empty_body),
-                icon = R.drawable.ic_marker_map_pin,
-                action = { AppButton(stringResource(R.string.marker_add), onAddPlace, icon = R.drawable.ic_plus) },
-            )
-        }
-        return
-    }
-
-    nearbyGroups.forEachIndexed { groupIndex, group ->
-        val marker = group.marker
-        if (groupIndex > 0) {
-            item(key = "group-gap-${marker.id}") {
-                Spacer(Modifier.height(8.dp))
-                DashedDivider()
-            }
-        }
-        item(key = "group-header-${marker.id}") {
-            NearbyMarkerGroupHeader(
-                marker = marker,
-                distanceMeters = group.distanceMeters,
-                onClick = { onOpenMarker(marker) },
-            )
-        }
-        itemsIndexed(marker.todos, key = { _, todo -> "nearby-${marker.id}-${todo.id}" }) { index, todo ->
-            if (index > 0) DashedDivider()
-            MarkerTodoRow(
-                todo = todo,
-                onToggle = { onToggleTodo(marker.id, todo.id) },
-                onDelete = { onDeleteTodo(marker.id, todo.id) },
-            )
-        }
-    }
-}
-
-/** All saved places on the map, sorted closest-first when user location is known. */
 private fun LazyListScope.placesSection(
     markers: List<SavedMarker>,
     userLocation: GeoPoint?,
@@ -243,49 +126,6 @@ private fun LazyListScope.placesSection(
             marker = item.marker,
             distanceMeters = item.distanceMeters,
             onClick = { onOpenMarker(item.marker) },
-        )
-    }
-}
-
-@Composable
-private fun NearbyMarkerGroupHeader(
-    marker: SavedMarker,
-    distanceMeters: Int?,
-    onClick: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-    ) {
-        MarkerStickerIcon(
-            icon = marker.icon,
-            stickerColor = Color(marker.color),
-            iconSize = 20.dp,
-            borderWidth = 3.5.dp,
-            shadowBlur = 1.dp,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = marker.name,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        if (distanceMeters != null) {
-            Spacer(Modifier.width(8.dp))
-            Pill(text = distanceText(distanceMeters))
-        }
-        Spacer(Modifier.width(4.dp))
-        Icon(
-            painter = painterResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
         )
     }
 }

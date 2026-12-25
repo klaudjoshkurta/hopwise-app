@@ -15,16 +15,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
@@ -63,8 +59,6 @@ import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
-import com.klaudjoshkurta.hopwise.ui.home.components.HomeAddButton
-import com.klaudjoshkurta.hopwise.ui.home.components.HomeAvatarButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapAttribution
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
@@ -73,7 +67,6 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeNearbySheet
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetHandle
-import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetTab
 import com.klaudjoshkurta.hopwise.utils.openWalkingDirections
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -84,10 +77,7 @@ private val SheetPeekHeight = 240.dp
 /** A bit taller while a marker's details and todos are shown. */
 private val DetailSheetPeekHeight = 400.dp
 
-/** Gap between the add and avatar buttons. */
-private val MapButtonSpacing = 12.dp
-
-/** Distance of the map buttons from the screen edges and from the sheet's top. */
+/** Distance of floating map controls from the sheet's top edge. */
 private val MapButtonMargin = 16.dp
 
 /**
@@ -238,10 +228,9 @@ fun HomeScreen(
 
     // Bumped by the locate button so the map re-centres even if the location didn't change.
     var recenterSignal by rememberSaveable { mutableIntStateOf(0) }
-    // The marker whose details the sheet shows; null shows the Nearby / Places list.
+    // The marker whose details the sheet shows; null shows the Places list.
     var selectedMarkerId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedMarker = selectedMarkerId?.let { id -> markers.firstOrNull { it.id == id } }
-    var selectedTab by rememberSaveable { mutableStateOf(HomeSheetTab.Nearby) }
     // Where to fly the camera when a place is picked from the list.
     var mapFocus by remember { mutableStateOf<HomeMapFocus?>(null) }
     // Current camera center, used as Photon search bias when adding a todo or place.
@@ -315,16 +304,13 @@ fun HomeScreen(
                     )
                 } else {
                     HomeNearbySheet(
-                        state = state,
                         markers = markers,
-                        selectedTab = selectedTab,
-                        onSelectTab = { selectedTab = it },
+                        userLocation = state.userLocation,
+                        avatarId = state.avatarId,
                         onOpenMarker = openMarkerFromList,
-                        onToggleTodo = viewModel::onToggleMarkerTodo,
-                        onDeleteTodo = viewModel::onDeleteMarkerTodo,
+                        onAddTodo = { onQuickAddTodo(mapCenter ?: state.userLocation) },
                         onAddPlace = { onAddMarker(null) },
-                        onUseLocation = useLocation,
-                        onOpenAppSettings = openAppSettings,
+                        onOpenMenu = onOpenMenu,
                     )
                 }
             }
@@ -378,17 +364,6 @@ fun HomeScreen(
                         IntOffset(x = 8.dp.roundToPx(), y = (sheetTop - 20.dp.toPx()).roundToInt())
                     },
             )
-            // Add todo, then the avatar, in the top corner.
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MapButtonSpacing),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(MapButtonMargin),
-            ) {
-                HomeAddButton(onClick = { onQuickAddTodo(mapCenter ?: state.userLocation) })
-                HomeAvatarButton(avatarId = state.avatarId, onClick = onOpenMenu)
-            }
         }
     }
 

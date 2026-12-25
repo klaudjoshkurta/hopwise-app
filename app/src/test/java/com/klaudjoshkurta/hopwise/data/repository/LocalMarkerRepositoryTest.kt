@@ -11,6 +11,7 @@ import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.usecase.AddGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.AssignGeneralTodoToMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
@@ -174,5 +175,46 @@ class LocalMarkerRepositoryTest {
         delete(todos.first().id)
         todos = repo.generalTodos.first()
         assertEquals(listOf("Pay electricity bill"), todos.map { it.title })
+    }
+
+    @Test fun assignsGeneralTodoToExistingMarkerPreservingState() = runTest {
+        val repo = LocalMarkerRepository(inMemoryStore())
+        AddMarkerUseCase(repo)("Bakery", "cake", GeoPoint(37.98, 23.73))
+        val markerId = repo.markers.first().single().id
+
+        AddGeneralTodoUseCase(repo)("Buy sourdough", "Whole wheat loaf")
+        val generalTodo = repo.generalTodos.first().single()
+        ToggleGeneralTodoUseCase(repo)(generalTodo.id)
+
+        AssignGeneralTodoToMarkerUseCase(repo)(todoId = generalTodo.id, markerId = markerId)
+
+        assertTrue(repo.generalTodos.first().isEmpty())
+        val moved = repo.markers.first().single().todos.single()
+        assertEquals(generalTodo.id, moved.id)
+        assertEquals("Buy sourdough", moved.title)
+        assertEquals("Whole wheat loaf", moved.notes)
+        assertTrue(moved.done)
+    }
+
+    @Test fun movesGeneralTodoWhenCreatingNewMarker() = runTest {
+        val repo = LocalMarkerRepository(inMemoryStore())
+        AddGeneralTodoUseCase(repo)("Return books", "Before Friday")
+        val generalTodo = repo.generalTodos.first().single()
+
+        AddMarkerUseCase(repo)(
+            name = "Library",
+            icon = "book-open",
+            point = GeoPoint(37.982, 23.735),
+            initialTodoTitle = generalTodo.title,
+            moveGeneralTodoId = generalTodo.id,
+        )
+
+        assertTrue(repo.generalTodos.first().isEmpty())
+        val marker = repo.markers.first().single()
+        assertEquals("Library", marker.name)
+        val moved = marker.todos.single()
+        assertEquals(generalTodo.id, moved.id)
+        assertEquals("Return books", moved.title)
+        assertEquals("Before Friday", moved.notes)
     }
 }

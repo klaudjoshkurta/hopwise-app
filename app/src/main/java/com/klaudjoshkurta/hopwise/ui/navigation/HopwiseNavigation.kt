@@ -25,6 +25,7 @@ import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingScreen
 import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsScreen
 import com.klaudjoshkurta.hopwise.ui.todo.AddTodoScreen
+import com.klaudjoshkurta.hopwise.ui.todo.AssignTodoLocationScreen
 import com.klaudjoshkurta.hopwise.ui.todo.GeneralTodosScreen
 
 /**
@@ -98,7 +99,10 @@ fun HopwiseNavigation(
                     onBack = goBack,
                     onSaved = {
                         goBack()
-                        if (route.initialTodoTitle != null && backStack.lastOrNull() is AddTodoRoute) {
+                        if (
+                            (route.initialTodoTitle != null && backStack.lastOrNull() is AddTodoRoute) ||
+                            (route.moveGeneralTodoId != null && backStack.lastOrNull() is AssignTodoLocationRoute)
+                        ) {
                             goBack()
                         }
                     },
@@ -107,6 +111,7 @@ fun HopwiseNavigation(
                     initialName = route.initialName,
                     initialTodoTitle = route.initialTodoTitle,
                     initialTodoNotes = route.initialTodoNotes,
+                    moveGeneralTodoId = route.moveGeneralTodoId,
                 )
             }
             entry<AddTodoRoute> { route ->
@@ -136,6 +141,24 @@ fun HopwiseNavigation(
                 GeneralTodosScreen(
                     onBack = goBack,
                     onAddTodo = { navigate(AddTodoRoute()) },
+                    onAssignLocation = { todoId -> navigate(AssignTodoLocationRoute(todoId)) },
+                )
+            }
+            entry<AssignTodoLocationRoute> { route ->
+                AssignTodoLocationScreen(
+                    todoId = route.todoId,
+                    onBack = goBack,
+                    onCreatePlaceForTodo = { todoId, todoTitle, point, suggestedName ->
+                        navigate(
+                            AddMarkerRoute(
+                                latitude = point?.latitude,
+                                longitude = point?.longitude,
+                                initialName = suggestedName,
+                                initialTodoTitle = todoTitle,
+                                moveGeneralTodoId = todoId,
+                            ),
+                        )
+                    },
                 )
             }
             entry<MenuRoute> {

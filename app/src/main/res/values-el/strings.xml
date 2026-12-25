@@ -176,6 +176,12 @@
     <string name="place_search_error">Δεν ήταν δυνατή η αναζήτηση. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="place_search_clear">Καθαρισμός αναζήτησης</string>
     <string name="place_search_selected">Καρφιτσωμένο: %1$s</string>
+    <string name="cd_assign_location">Ορισμός τοποθεσίας</string>
+    <string name="assign_location_title">Ορισμός τοποθεσίας</string>
+    <string name="assign_location_new_place">Νέο μέρος</string>
+    <string name="assign_location_use_here">Καρφίτσωμα στην τρέχουσα τοποθεσία</string>
+    <string name="assign_location_saved_places">Αποθηκευμένα μέρη</string>
+    <string name="assign_location_error">Δεν ήταν δυνατός ο ορισμός τοποθεσίας. Δοκίμασε ξανά.</string>
 
     <!-- Arrival Reminders & Prominent Disclosure -->
     <string name="reminder_toggle_title">Υπενθύμιση κατά την άφιξη</string>

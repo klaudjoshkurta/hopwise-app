@@ -209,8 +209,8 @@ fun HomeMap(
                     modifier = Modifier.placedAt(Position(latitude = user.latitude, longitude = user.longitude), Alignment.Center),
                 )
             }
-            // Below the menu button in the top-right corner.
-            Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 68.dp, end = 12.dp)) {
+            // Top-right corner of the map.
+            Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 16.dp, end = 12.dp)) {
                 DisappearingCompassButton(modifier = Modifier.align(Alignment.TopEnd))
             }
         },

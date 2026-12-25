@@ -44,6 +44,7 @@ import com.klaudjoshkurta.hopwise.ui.home.components.MarkerTodoRow
 fun GeneralTodosScreen(
     onBack: () -> Unit,
     onAddTodo: () -> Unit,
+    onAssignLocation: (todoId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GeneralTodosViewModel = hiltViewModel(),
 ) {
@@ -132,6 +133,7 @@ fun GeneralTodosScreen(
                         todo = todo,
                         onToggle = { viewModel.onToggleTodo(todo.id) },
                         onDelete = { viewModel.onDeleteTodo(todo.id) },
+                        onAssignLocation = { onAssignLocation(todo.id) },
                     )
                 }
             }

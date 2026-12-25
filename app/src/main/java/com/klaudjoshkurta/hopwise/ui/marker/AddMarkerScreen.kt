@@ -84,6 +84,7 @@ fun AddMarkerScreen(
     initialName: String? = null,
     initialTodoTitle: String? = null,
     initialTodoNotes: String = "",
+    moveGeneralTodoId: String? = null,
     vm: MarkerViewModel = hiltViewModel(),
 ) {
     val isEditing = editMarkerId != null
@@ -185,7 +186,7 @@ fun AddMarkerScreen(
                                 if (editMarkerId != null) {
                                     vm.update(editMarkerId, name, icon, color)
                                 } else {
-                                    vm.save(name, icon, color, point, initialTodoTitle, initialTodoNotes)
+                                    vm.save(name, icon, color, point, initialTodoTitle, initialTodoNotes, moveGeneralTodoId)
                                 }
                             },
                             enabled = canSave,

@@ -25,8 +25,21 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
         color: Int = DEFAULT_MARKER_COLOR,
         initialTodoTitle: String? = null,
         initialTodoNotes: String = "",
+        moveGeneralTodoId: String? = null,
     ) {
         require(name.isNotBlank() && icon.isNotBlank())
+        val baseMarker = SavedMarker(
+            id = UUID.randomUUID().toString(),
+            name = name.trim(),
+            icon = icon,
+            latitude = point.latitude,
+            longitude = point.longitude,
+            color = color,
+        )
+        if (moveGeneralTodoId != null) {
+            repository.addWithGeneralTodo(baseMarker, moveGeneralTodoId)
+            return
+        }
         val initialTodos = initialTodoTitle?.trim()?.takeIf { it.isNotEmpty() }?.let { title ->
             listOf(
                 MarkerTodo(
@@ -36,17 +49,7 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
                 ),
             )
         }.orEmpty()
-        repository.add(
-            SavedMarker(
-                id = UUID.randomUUID().toString(),
-                name = name.trim(),
-                icon = icon,
-                latitude = point.latitude,
-                longitude = point.longitude,
-                color = color,
-                todos = initialTodos,
-            ),
-        )
+        repository.add(baseMarker.copy(todos = initialTodos))
     }
 }
 
@@ -123,5 +126,11 @@ class ToggleGeneralTodoUseCase @Inject constructor(private val repository: Marke
 class DeleteGeneralTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
     suspend operator fun invoke(todoId: String) {
         repository.deleteGeneralTodo(todoId)
+    }
+}
+
+class AssignGeneralTodoToMarkerUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(todoId: String, markerId: String) {
+        repository.assignGeneralTodoToMarker(todoId = todoId, markerId = markerId)
     }
 }

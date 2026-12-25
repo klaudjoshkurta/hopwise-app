@@ -63,6 +63,8 @@ class FakeMarkerRepository : MarkerRepository {
     override suspend fun addGeneralTodo(todo: MarkerTodo) = Unit
     override suspend fun toggleGeneralTodo(todoId: String) = Unit
     override suspend fun deleteGeneralTodo(todoId: String) = Unit
+    override suspend fun assignGeneralTodoToMarker(todoId: String, markerId: String) = Unit
+    override suspend fun addWithGeneralTodo(marker: SavedMarker, generalTodoId: String) = Unit
 }
 
 class FakePlaceSearchRepository : PlaceSearchRepository {

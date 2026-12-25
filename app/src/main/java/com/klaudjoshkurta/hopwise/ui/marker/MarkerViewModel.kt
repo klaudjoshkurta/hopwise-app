@@ -62,6 +62,7 @@ class MarkerViewModel @Inject constructor(
         target: GeoPoint? = null,
         initialTodoTitle: String? = null,
         initialTodoNotes: String = "",
+        moveGeneralTodoId: String? = null,
     ) {
         val point = target ?: (position as? DataResult.Success)?.data ?: return
         if (saving || saved || name.isBlank() || icon.isBlank()) return
@@ -69,7 +70,7 @@ class MarkerViewModel @Inject constructor(
         failed = false
         viewModelScope.launch {
             try {
-                addMarker(name, icon, point, color, initialTodoTitle, initialTodoNotes)
+                addMarker(name, icon, point, color, initialTodoTitle, initialTodoNotes, moveGeneralTodoId)
                 saved = true
             } catch (_: IOException) {
                 failed = true
