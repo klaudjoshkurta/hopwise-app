@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -35,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -95,6 +97,7 @@ fun HomeMarkerSheet(
     onAddTodo: () -> Unit,
     onToggleTodo: (todoId: String) -> Unit,
     onDeleteTodo: (todoId: String) -> Unit,
+    onToggleReminder: (enabled: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmDelete by rememberSaveable(marker.id) { mutableStateOf(false) }
@@ -183,6 +186,58 @@ fun HomeMarkerSheet(
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 onClick = { confirmDelete = true },
             )
+        }
+
+        // Arrival reminder opt-in toggle.
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = marker.remindOnArrival,
+                        role = Role.Switch,
+                        onValueChange = onToggleReminder,
+                    )
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_bell),
+                    contentDescription = null,
+                    tint = if (marker.remindOnArrival) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.reminder_toggle_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.reminder_toggle_subtitle, marker.radiusMeters),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(
+                    checked = marker.remindOnArrival,
+                    onCheckedChange = null,
+                )
+            }
         }
 
         if (marker.todos.isEmpty()) {

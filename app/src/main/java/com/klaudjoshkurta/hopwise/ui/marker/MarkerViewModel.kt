@@ -7,10 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.PlaceSearchResult
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.SearchPlacesUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.UpdateMarkerUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -25,6 +27,7 @@ class MarkerViewModel @Inject constructor(
     private val observeMarkers: ObserveMarkersUseCase,
     private val addMarker: AddMarkerUseCase,
     private val updateMarker: UpdateMarkerUseCase,
+    private val searchPlacesUseCase: SearchPlacesUseCase,
 ) : ViewModel() {
     var position by mutableStateOf<DataResult<GeoPoint>?>(null)
         private set
@@ -49,14 +52,24 @@ class MarkerViewModel @Inject constructor(
         }
     }
 
-    fun save(name: String, icon: String, color: Int, target: GeoPoint? = null) {
+    suspend fun searchPlaces(query: String, bias: GeoPoint?): DataResult<List<PlaceSearchResult>> =
+        searchPlacesUseCase(query = query, bias = bias)
+
+    fun save(
+        name: String,
+        icon: String,
+        color: Int,
+        target: GeoPoint? = null,
+        initialTodoTitle: String? = null,
+        initialTodoNotes: String = "",
+    ) {
         val point = target ?: (position as? DataResult.Success)?.data ?: return
         if (saving || saved || name.isBlank() || icon.isBlank()) return
         saving = true
         failed = false
         viewModelScope.launch {
             try {
-                addMarker(name, icon, point, color)
+                addMarker(name, icon, point, color, initialTodoTitle, initialTodoNotes)
                 saved = true
             } catch (_: IOException) {
                 failed = true

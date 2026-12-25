@@ -9,6 +9,7 @@ import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.SetMarkerReminderUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.testing.FakeLocationRepository
 import com.klaudjoshkurta.hopwise.testing.FakeMarkerRepository
@@ -40,6 +41,7 @@ class HomeViewModelTest {
         deleteMarker = DeleteMarkerUseCase(markers),
         toggleMarkerTodo = ToggleMarkerTodoUseCase(markers),
         deleteMarkerTodo = DeleteMarkerTodoUseCase(markers),
+        setMarkerReminder = SetMarkerReminderUseCase(markers),
     )
 
     @Test

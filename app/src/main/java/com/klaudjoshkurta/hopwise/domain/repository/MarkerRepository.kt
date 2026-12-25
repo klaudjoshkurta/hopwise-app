@@ -9,6 +9,7 @@ interface MarkerRepository {
     val generalTodos: Flow<List<MarkerTodo>>
     suspend fun add(marker: SavedMarker)
     suspend fun update(markerId: String, name: String, icon: String, color: Int)
+    suspend fun setRemindOnArrival(markerId: String, enabled: Boolean)
     suspend fun delete(markerId: String)
     suspend fun addTodo(markerId: String, todo: MarkerTodo)
     suspend fun toggleTodo(markerId: String, todoId: String)

@@ -1,5 +1,6 @@
 package com.klaudjoshkurta.hopwise
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -10,10 +11,13 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.klaudjoshkurta.hopwise.data.geofence.ArrivalNotificationHelper
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLanguageUseCase
@@ -38,9 +42,15 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var observeLanguage: ObserveLanguageUseCase
     @Inject lateinit var observeThemeMode: ObserveThemeModeUseCase
 
+    private var pendingMarkerId by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        if (savedInstanceState == null) {
+            pendingMarkerId = intent?.getStringExtra(ArrivalNotificationHelper.EXTRA_MARKER_ID)
+        }
 
         lifecycleScope.launch {
             observeLanguage().distinctUntilChanged().collect(::applyLanguage)
@@ -64,8 +74,19 @@ class MainActivity : AppCompatActivity() {
                 onDispose {}
             }
             HopwiseTheme(darkTheme = darkTheme) {
-                HopwiseApp()
+                HopwiseApp(
+                    pendingMarkerId = pendingMarkerId,
+                    onPendingMarkerHandled = { pendingMarkerId = null },
+                )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(ArrivalNotificationHelper.EXTRA_MARKER_ID)?.let { markerId ->
+            pendingMarkerId = markerId
         }
     }
 

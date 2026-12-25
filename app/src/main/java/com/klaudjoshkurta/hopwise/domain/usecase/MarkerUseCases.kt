@@ -23,8 +23,19 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
         icon: String,
         point: GeoPoint,
         color: Int = DEFAULT_MARKER_COLOR,
+        initialTodoTitle: String? = null,
+        initialTodoNotes: String = "",
     ) {
         require(name.isNotBlank() && icon.isNotBlank())
+        val initialTodos = initialTodoTitle?.trim()?.takeIf { it.isNotEmpty() }?.let { title ->
+            listOf(
+                MarkerTodo(
+                    id = UUID.randomUUID().toString(),
+                    title = title,
+                    notes = initialTodoNotes.trim(),
+                ),
+            )
+        }.orEmpty()
         repository.add(
             SavedMarker(
                 id = UUID.randomUUID().toString(),
@@ -33,6 +44,7 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
                 latitude = point.latitude,
                 longitude = point.longitude,
                 color = color,
+                todos = initialTodos,
             ),
         )
     }
@@ -42,6 +54,12 @@ class UpdateMarkerUseCase @Inject constructor(private val repository: MarkerRepo
     suspend operator fun invoke(markerId: String, name: String, icon: String, color: Int) {
         require(name.isNotBlank() && icon.isNotBlank())
         repository.update(markerId = markerId, name = name.trim(), icon = icon, color = color)
+    }
+}
+
+class SetMarkerReminderUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(markerId: String, enabled: Boolean) {
+        repository.setRemindOnArrival(markerId, enabled)
     }
 }
 

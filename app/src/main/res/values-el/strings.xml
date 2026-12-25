@@ -162,4 +162,28 @@
         <item quantity="other">%d ανοιχτές εργασίες</item>
     </plurals>
     <string name="cd_delete_todo">Διαγραφή εργασίας</string>
+
+    <!-- Quick Add Todo & Place Search -->
+    <string name="quick_add_attach_label">Τοποθεσία</string>
+    <string name="quick_add_general">Γενική</string>
+    <string name="quick_add_here">Εδώ</string>
+    <string name="quick_add_search_place">Αναζήτηση μέρους</string>
+    <string name="quick_add_continue">Επιλογή εμφάνισης</string>
+    <string name="quick_add_first_todo_banner">Πρώτη εργασία: %1$s</string>
+    <string name="place_search_placeholder">Αναζήτηση διεύθυνσης ή μέρους</string>
+    <string name="place_search_min_chars">Πληκτρολογήστε τουλάχιστον 3 χαρακτήρες</string>
+    <string name="place_search_empty">Δεν βρέθηκαν μέρη</string>
+    <string name="place_search_error">Δεν ήταν δυνατή η αναζήτηση. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="place_search_clear">Καθαρισμός αναζήτησης</string>
+    <string name="place_search_selected">Καρφιτσωμένο: %1$s</string>
+
+    <!-- Arrival Reminders & Prominent Disclosure -->
+    <string name="reminder_toggle_title">Υπενθύμιση κατά την άφιξη</string>
+    <string name="reminder_toggle_subtitle">Ειδοποίηση εντός %1$d μ. όταν υπάρχουν ανοιχτές εργασίες</string>
+    <string name="reminder_disclosure_title">Άδεια τοποθεσίας στο παρασκήνιο;</string>
+    <string name="reminder_disclosure_body">Το Hopwise χρησιμοποιεί την τοποθεσία στο παρασκήνιο αποκλειστικά για να σας ειδοποιεί όταν φτάνετε κοντά σε ένα αποθηκευμένο μέρος με ανοιχτές εργασίες, ακόμα κι όταν η εφαρμογή είναι κλειστή.\n\nΗ τοποθεσία σας παραμένει στη συσκευή σας και δεν αποστέλλεται ποτέ σε κανέναν διακομιστή. Μπορείτε να το απενεργοποιήσετε οποτεδήποτε.</string>
+    <string name="reminder_channel_name">Υπενθυμίσεις άφιξης</string>
+    <string name="reminder_channel_description">Ειδοποιήσεις όταν φτάνετε κοντά σε ένα αποθηκευμένο μέρος με ανοιχτές εργασίες</string>
+    <string name="reminder_notification_title">%1$s — %2$s</string>
+    <string name="reminder_notification_body">Πατήστε για να δείτε τη λίστα εργασιών σας.</string>
 </resources>

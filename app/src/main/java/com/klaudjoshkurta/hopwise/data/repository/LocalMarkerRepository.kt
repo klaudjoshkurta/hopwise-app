@@ -57,6 +57,12 @@ class LocalMarkerRepository @Inject constructor(
         }
     }
 
+    override suspend fun setRemindOnArrival(markerId: String, enabled: Boolean) {
+        updateMarker(markerId) { marker ->
+            marker.copy(remindOnArrival = enabled)
+        }
+    }
+
     override suspend fun delete(markerId: String) {
         store.edit { prefs ->
             val updated = read(prefs).filterNot { it.id == markerId }

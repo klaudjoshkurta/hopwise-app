@@ -5,38 +5,37 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.klaudjoshkurta.hopwise.domain.model.DataResult
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.PlaceSearchResult
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.usecase.AddGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerTodoUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
+import com.klaudjoshkurta.hopwise.domain.usecase.SearchPlacesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = AddTodoViewModel.Factory::class)
-class AddTodoViewModel @AssistedInject constructor(
-    @Assisted private val markerId: String?,
+@HiltViewModel
+class AddTodoViewModel @Inject constructor(
     observeMarkers: ObserveMarkersUseCase,
+    private val currentPosition: MarkerPositionUseCase,
     private val addMarkerTodo: AddMarkerTodoUseCase,
     private val addGeneralTodo: AddGeneralTodoUseCase,
+    private val searchPlacesUseCase: SearchPlacesUseCase,
 ) : ViewModel() {
 
-    val marker: StateFlow<SavedMarker?> = if (markerId != null) {
-        observeMarkers()
-            .map { list -> list.firstOrNull { it.id == markerId } }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    } else {
-        flowOf<SavedMarker?>(null).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    }
+    val markers: StateFlow<List<SavedMarker>> = observeMarkers()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    var userLocation by mutableStateOf<GeoPoint?>(null)
+        private set
     var saving by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
@@ -44,14 +43,31 @@ class AddTodoViewModel @AssistedInject constructor(
     var saved by mutableStateOf(false)
         private set
 
-    fun save(title: String, notes: String) {
+    private var locating = false
+
+    fun loadLocation() {
+        if (locating || userLocation != null) return
+        locating = true
+        viewModelScope.launch {
+            val result = currentPosition()
+            if (result is DataResult.Success) {
+                userLocation = result.data
+            }
+            locating = false
+        }
+    }
+
+    suspend fun searchPlaces(query: String, bias: GeoPoint?): DataResult<List<PlaceSearchResult>> =
+        searchPlacesUseCase(query = query, bias = bias)
+
+    fun save(title: String, notes: String, targetMarkerId: String?) {
         if (saving || saved || title.isBlank()) return
         saving = true
         failed = false
         viewModelScope.launch {
             try {
-                if (markerId != null) {
-                    addMarkerTodo(markerId, title, notes)
+                if (targetMarkerId != null) {
+                    addMarkerTodo(targetMarkerId, title, notes)
                 } else {
                     addGeneralTodo(title, notes)
                 }
@@ -62,10 +78,5 @@ class AddTodoViewModel @AssistedInject constructor(
                 saving = false
             }
         }
-    }
-
-    @AssistedFactory
-    interface Factory {
-        fun create(markerId: String?): AddTodoViewModel
     }
 }

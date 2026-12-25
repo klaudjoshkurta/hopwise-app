@@ -55,6 +55,7 @@ import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.PlaceSearchResult
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
@@ -77,8 +78,12 @@ private enum class AddMarkerStep { Name, Appearance }
 @Composable
 fun AddMarkerScreen(
     onBack: () -> Unit,
+    onSaved: () -> Unit = onBack,
     initialPoint: GeoPoint? = null,
     editMarkerId: String? = null,
+    initialName: String? = null,
+    initialTodoTitle: String? = null,
+    initialTodoNotes: String = "",
     vm: MarkerViewModel = hiltViewModel(),
 ) {
     val isEditing = editMarkerId != null
@@ -87,10 +92,20 @@ fun AddMarkerScreen(
     }.collectAsStateWithLifecycle(initialValue = null)
 
     var step by rememberSaveable { mutableStateOf(AddMarkerStep.Name) }
-    val nameState = rememberTextFieldState()
+    val nameState = rememberTextFieldState(initialText = if (isEditing) "" else initialName.orEmpty())
     var icon by rememberSaveable { mutableStateOf("map-pin") }
     var color by rememberSaveable { mutableIntStateOf(DEFAULT_MARKER_COLOR) }
     var seeded by rememberSaveable(editMarkerId) { mutableStateOf(false) }
+
+    // Optional place selected via Photon search on Step 1.
+    var pickedLat by rememberSaveable { mutableStateOf<Double?>(null) }
+    var pickedLon by rememberSaveable { mutableStateOf<Double?>(null) }
+    var pickedPlaceLabel by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickedSearchPoint = if (pickedLat != null && pickedLon != null) {
+        GeoPoint(pickedLat!!, pickedLon!!)
+    } else {
+        null
+    }
 
     LaunchedEffect(existingMarker) {
         val marker = existingMarker ?: return@LaunchedEffect
@@ -108,12 +123,12 @@ fun AddMarkerScreen(
         onPauseOrDispose { }
     }
     val granted = permission.status == LocationPermissionStatus.Granted
-    val fixedPoint = initialPoint ?: existingMarker?.let { GeoPoint(it.latitude, it.longitude) }
-    val hasExplicitPoint = initialPoint != null || isEditing
+    val fixedPoint = pickedSearchPoint ?: initialPoint ?: existingMarker?.let { GeoPoint(it.latitude, it.longitude) }
+    val hasExplicitPoint = pickedSearchPoint != null || initialPoint != null || isEditing
     LaunchedEffect(granted, hasExplicitPoint) {
         if (!hasExplicitPoint && granted && vm.position == null) vm.locate()
     }
-    LaunchedEffect(vm.saved) { if (vm.saved) onBack() }
+    LaunchedEffect(vm.saved) { if (vm.saved) onSaved() }
 
     val handleBack = {
         if (!vm.saving) {
@@ -127,6 +142,7 @@ fun AddMarkerScreen(
 
     val context = LocalContext.current
     val point = fixedPoint ?: (vm.position as? DataResult.Success)?.data
+    val searchBias = initialPoint ?: (vm.position as? DataResult.Success)?.data
     val name = nameState.text.toString()
     val canContinue = name.isNotBlank()
     val canSave = canContinue && point != null && (hasExplicitPoint || granted) && !vm.saving
@@ -169,7 +185,7 @@ fun AddMarkerScreen(
                                 if (editMarkerId != null) {
                                     vm.update(editMarkerId, name, icon, color)
                                 } else {
-                                    vm.save(name, icon, color, point)
+                                    vm.save(name, icon, color, point, initialTodoTitle, initialTodoNotes)
                                 }
                             },
                             enabled = canSave,
@@ -199,6 +215,24 @@ fun AddMarkerScreen(
             when (currentStep) {
                 AddMarkerStep.Name -> MarkerNameStep(
                     nameState = nameState,
+                    initialTodoTitle = initialTodoTitle,
+                    showPlaceSearch = !isEditing && initialPoint == null,
+                    pickedPlaceLabel = pickedPlaceLabel,
+                    searchBias = searchBias,
+                    onSearchPlaces = vm::searchPlaces,
+                    onSelectSearchResult = { result ->
+                        pickedLat = result.latitude
+                        pickedLon = result.longitude
+                        pickedPlaceLabel = result.name
+                        if (nameState.text.isBlank()) {
+                            nameState.setTextAndPlaceCursorAtEnd(result.name)
+                        }
+                    },
+                    onClearPickedPlace = {
+                        pickedLat = null
+                        pickedLon = null
+                        pickedPlaceLabel = null
+                    },
                     onNext = { if (nameState.text.isNotBlank()) step = AddMarkerStep.Appearance },
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -371,6 +405,13 @@ fun AddMarkerScreen(
 @Composable
 private fun MarkerNameStep(
     nameState: TextFieldState,
+    initialTodoTitle: String?,
+    showPlaceSearch: Boolean,
+    pickedPlaceLabel: String?,
+    searchBias: GeoPoint?,
+    onSearchPlaces: suspend (query: String, bias: GeoPoint?) -> DataResult<List<PlaceSearchResult>>,
+    onSelectSearchResult: (PlaceSearchResult) -> Unit,
+    onClearPickedPlace: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -381,6 +422,30 @@ private fun MarkerNameStep(
         modifier = modifier.padding(horizontal = 24.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        if (!initialTodoTitle.isNullOrBlank()) {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = CircleShape,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_check),
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.quick_add_first_todo_banner, initialTodoTitle),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
         Text(
             text = stringResource(R.string.marker_name),
             style = MaterialTheme.typography.labelLarge,
@@ -416,6 +481,48 @@ private fun MarkerNameStep(
                 }
             },
         )
+        if (showPlaceSearch) {
+            Spacer(Modifier.height(14.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(10.dp))
+            if (pickedPlaceLabel != null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shape = CircleShape,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_marker_map_pin),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.place_search_selected, pickedPlaceLabel),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        IconButton(onClick = onClearPickedPlace, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_x),
+                                contentDescription = stringResource(R.string.place_search_clear),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            PlaceSearchSection(
+                bias = searchBias,
+                onSearch = onSearchPlaces,
+                onSelect = onSelectSearchResult,
+                maxResultsHeight = 240.dp,
+            )
+        }
     }
 }
 

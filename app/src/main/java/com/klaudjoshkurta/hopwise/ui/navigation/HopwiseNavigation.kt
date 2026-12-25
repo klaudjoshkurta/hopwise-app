@@ -36,7 +36,12 @@ import com.klaudjoshkurta.hopwise.ui.todo.GeneralTodosScreen
  * screen is scoped to that screen and cleared when the screen leaves the back stack.
  */
 @Composable
-fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modifier) {
+fun HopwiseNavigation(
+    backStack: NavBackStack<NavKey>,
+    modifier: Modifier = Modifier,
+    pendingMarkerId: String? = null,
+    onPendingMarkerHandled: () -> Unit = {},
+) {
     val navigate: (NavKey) -> Unit = { backStack.add(it) }
     val goBack: () -> Unit = { backStack.removeLastOrNull() }
 
@@ -56,10 +61,22 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
         entryProvider = entryProvider {
             entry<HomeRoute> {
                 HomeScreen(
-                    onAddMarker = { point -> navigate(AddMarkerRoute(point?.latitude, point?.longitude)) },
+                    onAddMarker = { point ->
+                        navigate(AddMarkerRoute(latitude = point?.latitude, longitude = point?.longitude))
+                    },
                     onEditMarker = { markerId -> navigate(AddMarkerRoute(editMarkerId = markerId)) },
-                    onAddTodo = { markerId -> navigate(AddTodoRoute(markerId)) },
+                    onQuickAddTodo = { bias ->
+                        navigate(
+                            AddTodoRoute(
+                                biasLatitude = bias?.latitude,
+                                biasLongitude = bias?.longitude,
+                            ),
+                        )
+                    },
+                    onAddTodo = { markerId -> navigate(AddTodoRoute(markerId = markerId)) },
                     onOpenMenu = { navigate(MenuRoute) },
+                    pendingMarkerId = pendingMarkerId,
+                    onPendingMarkerHandled = onPendingMarkerHandled,
                 )
             }
             entry<OnboardingRoute> {
@@ -79,12 +96,41 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
                 }
                 AddMarkerScreen(
                     onBack = goBack,
+                    onSaved = {
+                        goBack()
+                        if (route.initialTodoTitle != null && backStack.lastOrNull() is AddTodoRoute) {
+                            goBack()
+                        }
+                    },
                     initialPoint = initialPoint,
                     editMarkerId = route.editMarkerId,
+                    initialName = route.initialName,
+                    initialTodoTitle = route.initialTodoTitle,
+                    initialTodoNotes = route.initialTodoNotes,
                 )
             }
             entry<AddTodoRoute> { route ->
-                AddTodoScreen(markerId = route.markerId, onBack = goBack)
+                val searchBias = if (route.biasLatitude != null && route.biasLongitude != null) {
+                    GeoPoint(route.biasLatitude, route.biasLongitude)
+                } else {
+                    null
+                }
+                AddTodoScreen(
+                    markerId = route.markerId,
+                    searchBias = searchBias,
+                    onBack = goBack,
+                    onConfirmNewPlace = { todoTitle, todoNotes, point, suggestedName ->
+                        navigate(
+                            AddMarkerRoute(
+                                latitude = point?.latitude,
+                                longitude = point?.longitude,
+                                initialName = suggestedName,
+                                initialTodoTitle = todoTitle,
+                                initialTodoNotes = todoNotes,
+                            ),
+                        )
+                    },
+                )
             }
             entry<GeneralTodosRoute> {
                 GeneralTodosScreen(

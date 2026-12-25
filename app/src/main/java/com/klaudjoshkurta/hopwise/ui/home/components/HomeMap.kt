@@ -92,6 +92,7 @@ fun HomeMap(
     onAwayFromUserChange: (away: Boolean) -> Unit,
     onLongPress: (GeoPoint) -> Unit,
     modifier: Modifier = Modifier,
+    onCameraCenterChange: (GeoPoint) -> Unit = {},
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
     // Follows the app theme (which may differ from the system's), not isSystemInDarkTheme().
@@ -124,6 +125,17 @@ fun HomeMap(
         snapshotFlow { mapState.cameraPosition.isAwayFrom(user) }
             .distinctUntilChanged()
             .collect { awayCallback(it) }
+    }
+
+    // Track current map center for place search location bias.
+    val centerCallback by rememberUpdatedState(onCameraCenterChange)
+    LaunchedEffect(mapState) {
+        snapshotFlow {
+            val c = mapState.cameraPosition.center
+            GeoPoint(latitude = c.latitude, longitude = c.longitude)
+        }
+            .distinctUntilChanged()
+            .collect { centerCallback(it) }
     }
 
     // A place picked from the list: fly to its marker.

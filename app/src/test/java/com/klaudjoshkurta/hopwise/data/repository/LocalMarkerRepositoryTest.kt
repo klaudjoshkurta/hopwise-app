@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
+import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_REMINDER_RADIUS_METERS
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.usecase.AddGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerTodoUseCase
@@ -13,6 +14,7 @@ import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.SetMarkerReminderUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.UpdateMarkerUseCase
@@ -81,12 +83,34 @@ class LocalMarkerRepositoryTest {
         assertEquals("Place B", remaining.single().name)
     }
 
-    @Test fun readsLegacyMarkersWithoutColorOrTodos() = runTest {
+    @Test fun readsLegacyMarkersWithoutColorTodosOrRemindOnArrival() = runTest {
         val legacyJson = """[{"id":"m1","name":"Home","icon":"house","latitude":37.98,"longitude":23.72}]"""
         val store = inMemoryStore(preferencesOf(stringPreferencesKey("saved_markers") to legacyJson))
         val marker = LocalMarkerRepository(store).markers.first().single()
         assertEquals(DEFAULT_MARKER_COLOR, marker.color)
         assertTrue(marker.todos.isEmpty())
+        assertFalse(marker.remindOnArrival)
+        assertEquals(DEFAULT_REMINDER_RADIUS_METERS, marker.radiusMeters)
+    }
+
+    @Test fun togglesRemindOnArrivalAndSavesInitialTodoAtomically() = runTest {
+        val repo = LocalMarkerRepository(inMemoryStore())
+        AddMarkerUseCase(repo)(
+            name = "Pharmacy",
+            icon = "pill",
+            point = GeoPoint(37.98, 23.73),
+            initialTodoTitle = "  Pick up prescription  ",
+        )
+        val created = repo.markers.first().single()
+        assertFalse(created.remindOnArrival)
+        assertEquals(listOf("Pick up prescription"), created.todos.map { it.title })
+
+        val setReminder = SetMarkerReminderUseCase(repo)
+        setReminder(created.id, true)
+        assertTrue(repo.markers.first().single().remindOnArrival)
+
+        setReminder(created.id, false)
+        assertFalse(repo.markers.first().single().remindOnArrival)
     }
 
     @Test fun fallsBackToEmptyListOnCorruptJson() = runTest {

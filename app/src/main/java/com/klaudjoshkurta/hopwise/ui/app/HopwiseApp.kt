@@ -24,6 +24,8 @@ import com.klaudjoshkurta.hopwise.ui.navigation.telemetryScreen
 @Composable
 fun HopwiseApp(
     modifier: Modifier = Modifier,
+    pendingMarkerId: String? = null,
+    onPendingMarkerHandled: () -> Unit = {},
     viewModel: HopwiseViewModel = hiltViewModel(),
 ) {
     val hasProfile by viewModel.hasProfile.collectAsStateWithLifecycle()
@@ -43,10 +45,27 @@ fun HopwiseApp(
     // Created once with the right first screen, then saved across rotation and process death.
     val backStack = rememberNavBackStack(if (profileExists) HomeRoute else OnboardingRoute)
 
+    // When opened from an arrival reminder notification, return to Home so it can open that place.
+    LaunchedEffect(pendingMarkerId, profileExists) {
+        if (pendingMarkerId != null && profileExists && backStack.lastOrNull() != HomeRoute) {
+            while (backStack.size > 1 && backStack.lastOrNull() != HomeRoute) {
+                backStack.removeLastOrNull()
+            }
+            if (backStack.lastOrNull() != HomeRoute) {
+                backStack.add(HomeRoute)
+            }
+        }
+    }
+
     val currentScreen = backStack.lastOrNull()?.telemetryScreen()
     LaunchedEffect(currentScreen, backStack.size) {
         currentScreen?.let(viewModel::onScreenShown)
     }
 
-    HopwiseNavigation(backStack = backStack, modifier = modifier)
+    HopwiseNavigation(
+        backStack = backStack,
+        pendingMarkerId = pendingMarkerId,
+        onPendingMarkerHandled = onPendingMarkerHandled,
+        modifier = modifier,
+    )
 }

@@ -11,6 +11,7 @@ import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.SetMarkerReminderUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -29,7 +30,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * State holder for Home: saved markers & todos, the user's live location, and the profile avatar.
+ * State holder for Home: saved markers & todos, the user's live location, arrival reminder
+ * toggles, and the profile avatar.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -40,6 +42,7 @@ class HomeViewModel @Inject constructor(
     private val deleteMarker: DeleteMarkerUseCase,
     private val toggleMarkerTodo: ToggleMarkerTodoUseCase,
     private val deleteMarkerTodo: DeleteMarkerTodoUseCase,
+    private val setMarkerReminder: SetMarkerReminderUseCase,
 ) : ViewModel() {
 
     val markers = observeMarkers()
@@ -78,6 +81,16 @@ class HomeViewModel @Inject constructor(
                     else -> NearbyState.Error(result.error)
                 }
                 is DataResult.Success -> NearbyState.Content(userLocation = result.data)
+            }
+        }
+    }
+
+    fun onSetMarkerReminder(markerId: String, enabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                setMarkerReminder(markerId, enabled)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
             }
         }
     }

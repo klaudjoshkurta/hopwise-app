@@ -4,6 +4,7 @@ import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
+import com.klaudjoshkurta.hopwise.domain.model.PlaceSearchResult
 import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.model.TelemetryEvent
@@ -12,6 +13,7 @@ import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
+import com.klaudjoshkurta.hopwise.domain.repository.PlaceSearchRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
 import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +51,9 @@ class FakeMarkerRepository : MarkerRepository {
     override suspend fun update(markerId: String, name: String, icon: String, color: Int) {
         markers.value = markers.value.map { if (it.id == markerId) it.copy(name = name, icon = icon, color = color) else it }
     }
+    override suspend fun setRemindOnArrival(markerId: String, enabled: Boolean) {
+        markers.value = markers.value.map { if (it.id == markerId) it.copy(remindOnArrival = enabled) else it }
+    }
     override suspend fun delete(markerId: String) {
         markers.value = markers.value.filterNot { it.id == markerId }
     }
@@ -58,6 +63,12 @@ class FakeMarkerRepository : MarkerRepository {
     override suspend fun addGeneralTodo(todo: MarkerTodo) = Unit
     override suspend fun toggleGeneralTodo(todoId: String) = Unit
     override suspend fun deleteGeneralTodo(todoId: String) = Unit
+}
+
+class FakePlaceSearchRepository : PlaceSearchRepository {
+    var searchResult: DataResult<List<PlaceSearchResult>> = DataResult.Success(emptyList())
+    override suspend fun search(query: String, bias: GeoPoint?): DataResult<List<PlaceSearchResult>> =
+        searchResult
 }
 
 class FakeTelemetry : Telemetry {

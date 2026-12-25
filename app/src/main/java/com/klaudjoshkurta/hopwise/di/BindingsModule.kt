@@ -2,7 +2,9 @@ package com.klaudjoshkurta.hopwise.di
 
 import android.content.Context
 import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.GeofencingClient
 import com.google.android.gms.location.LocationServices
+import com.klaudjoshkurta.hopwise.data.remote.PhotonPlaceSearchRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreConsentRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreProfileRepository
 import com.klaudjoshkurta.hopwise.data.repository.DataStoreSettingsRepository
@@ -12,6 +14,7 @@ import com.klaudjoshkurta.hopwise.data.telemetry.FirebaseTelemetry
 import com.klaudjoshkurta.hopwise.domain.repository.ConsentRepository
 import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
+import com.klaudjoshkurta.hopwise.domain.repository.PlaceSearchRepository
 import com.klaudjoshkurta.hopwise.domain.repository.ProfileRepository
 import com.klaudjoshkurta.hopwise.domain.repository.SettingsRepository
 import com.klaudjoshkurta.hopwise.domain.repository.Telemetry
@@ -31,6 +34,7 @@ abstract class BindingsModule {
     @Binds abstract fun bindsProfileRepository(impl: DataStoreProfileRepository): ProfileRepository
     @Binds abstract fun bindsLocationRepository(impl: FusedLocationRepository): LocationRepository
     @Binds abstract fun bindsMarkerRepository(repo: LocalMarkerRepository): MarkerRepository
+    @Binds abstract fun bindsPlaceSearchRepository(repo: PhotonPlaceSearchRepository): PlaceSearchRepository
     @Binds abstract fun bindsConsentRepository(impl: DataStoreConsentRepository): ConsentRepository
     @Binds abstract fun bindsTelemetry(impl: FirebaseTelemetry): Telemetry
 
@@ -41,5 +45,9 @@ abstract class BindingsModule {
         @Provides
         fun providesFusedLocationClient(@ApplicationContext context: Context): FusedLocationProviderClient =
             LocationServices.getFusedLocationProviderClient(context)
+
+        @Provides
+        fun providesGeofencingClient(@ApplicationContext context: Context): GeofencingClient =
+            LocationServices.getGeofencingClient(context)
     }
 }

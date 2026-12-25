@@ -4,10 +4,14 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Precise location finds nearby places and todos; Android 12+ requires coarse to be
-         declared alongside fine, and lets the user pick approximate instead. Only used while the
-         app is open: background location is never requested. -->
+         declared alongside fine, and lets the user pick approximate instead. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Optional on-device arrival reminders: requested only after the user explicitly enables
+         "Remind on arrival" on a saved place and confirms the prominent in-app disclosure. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Firebase Analytics would merge in the advertising ID and ad-attribution permissions. Hopwise
          shows no ads and never reads the advertising ID, so they are removed. -->
     <uses-permission
@@ -75,6 +79,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Receives Play Services geofence ENTER transitions for arrival reminders. -->
+        <receiver
+            android:name=".data.geofence.GeofenceBroadcastReceiver"
+            android:exported="false" />
+
+        <!-- Re-registers active arrival geofences after device reboot or app update. -->
+        <receiver
+            android:name=".data.geofence.GeofenceBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Lets AppCompat persist the per-app language on Android 12 and lower. -->
         <service
