@@ -31,7 +31,7 @@ class GeofenceBootReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val markers = markerRepository.markers.first()
-                geofenceManager.sync(markers)
+                geofenceManager.sync(markers, forceReRegister = true)
             } finally {
                 pendingResult.finish()
             }
