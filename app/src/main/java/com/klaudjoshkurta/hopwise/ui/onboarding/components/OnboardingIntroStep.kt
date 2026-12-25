@@ -2,8 +2,8 @@ package com.klaudjoshkurta.hopwise.ui.onboarding.components
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -31,20 +33,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingStep
 
 private data class Feature(@DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val body: Int)
 
 private val Features = listOf(
-    Feature(R.drawable.ic_bus, R.string.onboarding_feature_live_title, R.string.onboarding_feature_live_body),
-    Feature(R.drawable.ic_location, R.string.onboarding_feature_map_title, R.string.onboarding_feature_map_body),
-    Feature(R.drawable.ic_star, R.string.onboarding_feature_favorites_title, R.string.onboarding_feature_favorites_body),
+    Feature(R.drawable.ic_marker_map_pin, R.string.onboarding_feature_places_title, R.string.onboarding_feature_places_body),
+    Feature(R.drawable.ic_list_todo, R.string.onboarding_feature_nearby_title, R.string.onboarding_feature_nearby_body),
+    Feature(R.drawable.ic_marker_star, R.string.onboarding_feature_general_title, R.string.onboarding_feature_general_body),
 )
 
 /**
- * The first onboarding step: the bus on a big yellow card (with the step dots), a bold welcome,
- * three things Hopwise does, and "Get started" pinned at the bottom. The middle scrolls on short
- * screens.
+ * The first onboarding step: a cluster of sticker markers on a warm yellow card (with the step
+ * dots), a bold welcome, three things Hopwise does, and "Get started" pinned at the bottom.
  */
 @Composable
 fun OnboardingIntroStep(onNext: () -> Unit, modifier: Modifier = Modifier) {
@@ -63,7 +65,7 @@ fun OnboardingIntroStep(onNext: () -> Unit, modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
+                    .height(240.dp)
                     .background(colors.secondaryContainer, RoundedCornerShape(32.dp)),
             ) {
                 OnboardingStepDots(
@@ -72,13 +74,36 @@ fun OnboardingIntroStep(onNext: () -> Unit, modifier: Modifier = Modifier) {
                         .align(Alignment.TopStart)
                         .padding(20.dp),
                 )
-                Image(
-                    painter = painterResource(R.drawable.img_onboarding_bus),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(200.dp),
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.align(Alignment.Center).padding(top = 12.dp),
+                ) {
+                    MarkerStickerIcon(
+                        icon = "heart",
+                        stickerColor = Color(0xFF8BE28B),
+                        iconSize = 36.dp,
+                        borderWidth = 6.dp,
+                        shadowBlur = 2.5.dp,
+                        modifier = Modifier.offset(y = 10.dp),
+                    )
+                    MarkerStickerIcon(
+                        icon = "map-pin",
+                        stickerColor = Color(0xFF75CCF4),
+                        iconSize = 52.dp,
+                        borderWidth = 8.dp,
+                        shadowBlur = 3.dp,
+                        modifier = Modifier.offset(y = (-6).dp),
+                    )
+                    MarkerStickerIcon(
+                        icon = "star",
+                        stickerColor = Color(0xFFFF8DB8),
+                        iconSize = 36.dp,
+                        borderWidth = 6.dp,
+                        shadowBlur = 2.5.dp,
+                        modifier = Modifier.offset(y = 10.dp),
+                    )
+                }
             }
             Spacer(Modifier.height(28.dp))
             Text(

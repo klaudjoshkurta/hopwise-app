@@ -46,6 +46,12 @@ class FakeMarkerRepository : MarkerRepository {
     override suspend fun add(marker: SavedMarker) {
         markers.value += marker
     }
+    override suspend fun update(markerId: String, name: String, icon: String, color: Int) {
+        markers.value = markers.value.map { if (it.id == markerId) it.copy(name = name, icon = icon, color = color) else it }
+    }
+    override suspend fun delete(markerId: String) {
+        markers.value = markers.value.filterNot { it.id == markerId }
+    }
     override suspend fun addTodo(markerId: String, todo: MarkerTodo) = Unit
     override suspend fun toggleTodo(markerId: String, todoId: String) = Unit
     override suspend fun deleteTodo(markerId: String, todoId: String) = Unit

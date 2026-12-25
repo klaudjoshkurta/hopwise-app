@@ -7,6 +7,7 @@ import com.klaudjoshkurta.hopwise.domain.usecase.DeleteGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveGeneralTodosUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleGeneralTodoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,10 +25,22 @@ class GeneralTodosViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun onToggleTodo(todoId: String) {
-        viewModelScope.launch { toggleGeneralTodo(todoId) }
+        viewModelScope.launch {
+            try {
+                toggleGeneralTodo(todoId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
     }
 
     fun onDeleteTodo(todoId: String) {
-        viewModelScope.launch { deleteGeneralTodo(todoId) }
+        viewModelScope.launch {
+            try {
+                deleteGeneralTodo(todoId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
     }
 }

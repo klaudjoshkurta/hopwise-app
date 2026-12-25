@@ -12,8 +12,10 @@ import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.AddMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.UpdateMarkerUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -45,12 +47,58 @@ class LocalMarkerRepositoryTest {
         assertNotEquals(rows.first().id, rows.last().id)
     }
 
+    @Test fun updatesSavedPlaceWithoutLosingCoordinatesOrTodos() = runTest {
+        val repo = LocalMarkerRepository(inMemoryStore())
+        val point = GeoPoint(37.981, 23.732)
+        AddMarkerUseCase(repo)("Old Name", "map-pin", point, DEFAULT_MARKER_COLOR)
+        val markerId = repo.markers.first().single().id
+        AddMarkerTodoUseCase(repo)(markerId, "Pick up keys")
+
+        val green = 0xFF8BE28B.toInt()
+        UpdateMarkerUseCase(repo)(markerId, "  New Name  ", "star", green)
+
+        val updated = repo.markers.first().single()
+        assertEquals("New Name", updated.name)
+        assertEquals("star", updated.icon)
+        assertEquals(green, updated.color)
+        assertEquals(point.latitude, updated.latitude, 0.0)
+        assertEquals(point.longitude, updated.longitude, 0.0)
+        assertEquals(listOf("Pick up keys"), updated.todos.map { it.title })
+    }
+
+    @Test fun deletesSavedPlaceAndItsTodos() = runTest {
+        val repo = LocalMarkerRepository(inMemoryStore())
+        val add = AddMarkerUseCase(repo)
+        add("Place A", "map-pin", GeoPoint(37.98, 23.73))
+        add("Place B", "heart", GeoPoint(37.99, 23.74))
+        val markers = repo.markers.first()
+        AddMarkerTodoUseCase(repo)(markers.first().id, "Task A")
+
+        DeleteMarkerUseCase(repo)(markers.first().id)
+
+        val remaining = repo.markers.first()
+        assertEquals(1, remaining.size)
+        assertEquals("Place B", remaining.single().name)
+    }
+
     @Test fun readsLegacyMarkersWithoutColorOrTodos() = runTest {
         val legacyJson = """[{"id":"m1","name":"Home","icon":"house","latitude":37.98,"longitude":23.72}]"""
         val store = inMemoryStore(preferencesOf(stringPreferencesKey("saved_markers") to legacyJson))
         val marker = LocalMarkerRepository(store).markers.first().single()
         assertEquals(DEFAULT_MARKER_COLOR, marker.color)
         assertTrue(marker.todos.isEmpty())
+    }
+
+    @Test fun fallsBackToEmptyListOnCorruptJson() = runTest {
+        val store = inMemoryStore(
+            preferencesOf(
+                stringPreferencesKey("saved_markers") to "{not valid json",
+                stringPreferencesKey("general_todos") to "broken",
+            ),
+        )
+        val repo = LocalMarkerRepository(store)
+        assertTrue(repo.markers.first().isEmpty())
+        assertTrue(repo.generalTodos.first().isEmpty())
     }
 
     @Test fun addsTogglesAndDeletesTodosForMarker() = runTest {

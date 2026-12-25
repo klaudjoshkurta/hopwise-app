@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
@@ -76,12 +78,29 @@ private enum class AddMarkerStep { Name, Appearance }
 fun AddMarkerScreen(
     onBack: () -> Unit,
     initialPoint: GeoPoint? = null,
+    editMarkerId: String? = null,
     vm: MarkerViewModel = hiltViewModel(),
 ) {
+    val isEditing = editMarkerId != null
+    val existingMarker by remember(editMarkerId) {
+        if (editMarkerId != null) vm.observeMarker(editMarkerId) else kotlinx.coroutines.flow.flowOf(null)
+    }.collectAsStateWithLifecycle(initialValue = null)
+
     var step by rememberSaveable { mutableStateOf(AddMarkerStep.Name) }
     val nameState = rememberTextFieldState()
     var icon by rememberSaveable { mutableStateOf("map-pin") }
     var color by rememberSaveable { mutableIntStateOf(DEFAULT_MARKER_COLOR) }
+    var seeded by rememberSaveable(editMarkerId) { mutableStateOf(false) }
+
+    LaunchedEffect(existingMarker) {
+        val marker = existingMarker ?: return@LaunchedEffect
+        if (!seeded) {
+            seeded = true
+            nameState.setTextAndPlaceCursorAtEnd(marker.name)
+            icon = marker.icon
+            color = marker.color
+        }
+    }
 
     val permission = rememberLocationPermissionState()
     LifecycleResumeEffect(permission) {
@@ -89,7 +108,8 @@ fun AddMarkerScreen(
         onPauseOrDispose { }
     }
     val granted = permission.status == LocationPermissionStatus.Granted
-    val hasExplicitPoint = initialPoint != null
+    val fixedPoint = initialPoint ?: existingMarker?.let { GeoPoint(it.latitude, it.longitude) }
+    val hasExplicitPoint = initialPoint != null || isEditing
     LaunchedEffect(granted, hasExplicitPoint) {
         if (!hasExplicitPoint && granted && vm.position == null) vm.locate()
     }
@@ -106,7 +126,7 @@ fun AddMarkerScreen(
     BackHandler(enabled = step == AddMarkerStep.Appearance) { handleBack() }
 
     val context = LocalContext.current
-    val point = initialPoint ?: (vm.position as? DataResult.Success)?.data
+    val point = fixedPoint ?: (vm.position as? DataResult.Success)?.data
     val name = nameState.text.toString()
     val canContinue = name.isNotBlank()
     val canSave = canContinue && point != null && (hasExplicitPoint || granted) && !vm.saving
@@ -115,7 +135,7 @@ fun AddMarkerScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.marker_add)) },
+                title = { Text(stringResource(if (isEditing) R.string.marker_edit else R.string.marker_add)) },
                 navigationIcon = {
                     IconButton(onClick = handleBack, enabled = !vm.saving) {
                         Icon(painterResource(R.drawable.ic_arrow_left), stringResource(R.string.cd_back))
@@ -145,7 +165,13 @@ fun AddMarkerScreen(
                             )
                         }
                         AddMarkerStep.Appearance -> Button(
-                            onClick = { vm.save(name, icon, color, point) },
+                            onClick = {
+                                if (editMarkerId != null) {
+                                    vm.update(editMarkerId, name, icon, color)
+                                } else {
+                                    vm.save(name, icon, color, point)
+                                }
+                            },
                             enabled = canSave,
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().height(56.dp),

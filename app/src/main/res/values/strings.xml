@@ -4,20 +4,21 @@
     <string name="retry">Try again</string>
     <string name="cd_back">Back</string>
     <string name="cd_menu">Menu</string>
+    <string name="cd_close">Close</string>
 
     <!-- Onboarding and profile -->
     <string name="onboarding_intro_title">Welcome to Hopwise</string>
-    <string name="onboarding_intro_body">Explore Athens on the map and keep your favorite places one tap away.</string>
+    <string name="onboarding_intro_body">Pin places on the map and keep location-based todos right where you need them.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
-    <string name="onboarding_feature_live_title">Stop details</string>
-    <string name="onboarding_feature_live_body">View information about a stop when available.</string>
-    <string name="onboarding_feature_map_title">Stops around you</string>
-    <string name="onboarding_feature_map_body">Find the nearest stops on the map and get walking directions.</string>
-    <string name="onboarding_feature_favorites_title">Your favorites</string>
-    <string name="onboarding_feature_favorites_body">Star the stops you use most and keep them on your home screen.</string>
-    <string name="onboarding_location_title">Find stops around you</string>
-    <string name="onboarding_location_body">Allow location to see the nearest stops on the map and how far away they are.</string>
+    <string name="onboarding_feature_places_title">Pin your places</string>
+    <string name="onboarding_feature_places_body">Drop custom sticker markers anywhere on the map with your own icons and colors.</string>
+    <string name="onboarding_feature_nearby_title">Todos around you</string>
+    <string name="onboarding_feature_nearby_body">See todos grouped by place within 500 m and check them off as you go.</string>
+    <string name="onboarding_feature_general_title">Anywhere tasks too</string>
+    <string name="onboarding_feature_general_body">Keep general todos alongside your saved places, stored privately on your phone.</string>
+    <string name="onboarding_location_title">Find todos around you</string>
+    <string name="onboarding_location_body">Allow location to center the map, save places where you are, and see todos within 500 m.</string>
     <string name="onboarding_location_point_open">Only while Hopwise is open, never in the background.</string>
     <string name="onboarding_location_point_settings">You can change this anytime in your phone\'s settings.</string>
     <string name="onboarding_location_allow">Allow location</string>
@@ -34,121 +35,48 @@
     <string name="profile_save">Save</string>
     <string name="profile_edit">Edit profile</string>
 
-    <!-- Navigation -->
-    <string name="nav_search">Search</string>
-    <string name="nav_lines">Lines</string>
+    <!-- Navigation & Menu -->
+    <string name="nav_todos">Todos</string>
     <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+    <string name="menu_todos_subtitle">Tasks without a location</string>
+    <string name="menu_settings_subtitle">Language, appearance and privacy</string>
+    <string name="menu_about_subtitle">Version, privacy and credits</string>
 
-    <!-- Relative time -->
-    <string name="ago_just_now">just now</string>
-    <plurals name="ago_minutes">
-        <item quantity="one">%d min ago</item>
-        <item quantity="other">%d min ago</item>
-    </plurals>
-    <plurals name="ago_hours">
-        <item quantity="one">%d hour ago</item>
-        <item quantity="other">%d hours ago</item>
-    </plurals>
-    <string name="updated_ago">Updated %1$s</string>
-    <string name="updated_never">Not updated yet</string>
-    <string name="updated_just_now">Updated just now</string>
-    <plurals name="updated_minutes_ago">
-        <item quantity="one">Updated %d min ago</item>
-        <item quantity="other">Updated %d min ago</item>
-    </plurals>
-    <string name="offline_updated_ago">Offline · updated %1$s</string>
-    <string name="offline_no_data">Offline · showing saved data</string>
-    <string name="arrivals_refresh_failed">Couldn\'t refresh arrivals. Retrying automatically.</string>
-    <string name="map_stops_failed">Couldn\'t load stops for this area</string>
-    <string name="map_stops_offline">Offline · showing saved stops</string>
-
-    <!-- Arrivals -->
-    <string name="arrival_now">Now</string>
-    <plurals name="minutes_short">
-        <item quantity="one">%d min</item>
-        <item quantity="other">%d min</item>
-    </plurals>
-    <string name="cd_arrival">Line %1$s, %2$s</string>
-    <string name="cd_arrival_with_direction">Line %1$s towards %2$s, %3$s</string>
-    <string name="cd_close">Close</string>
-    <string name="arrivals_empty_title">No upcoming arrivals</string>
-    <string name="arrivals_empty_body">Arrival information is unavailable for this stop.</string>
-    <string name="unknown_line">Unknown line</string>
-
-    <!-- Home -->
-    <string name="map_bus_stops">Map of stops</string>
+    <!-- Home & Map -->
+    <string name="map_places">Map of saved places</string>
     <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
-    <string name="home_favorites_empty_title">No favorite stops yet</string>
-    <string name="home_favorites_empty_body">Tap the heart on a stop to see its next arrivals here.</string>
     <string name="tab_nearby">Nearby</string>
-    <string name="tab_favorites">Favorites</string>
+    <string name="tab_places">Places</string>
     <string name="nearby_use_location">Use my location</string>
     <string name="map_recenter">Back to my location</string>
     <string name="nearby_explanation">With permission, Hopwise finds your position when the map opens and only while the app is open.</string>
     <string name="nearby_denied_title">Location permission denied</string>
-    <string name="nearby_denied_body">That\'s fine: you can still search for stops. To see stops near you, allow location access.</string>
+    <string name="nearby_denied_body">That\'s fine: you can still long-press the map to add places and manage todos. Allow location to see todos within 500 m.</string>
     <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
     <string name="nearby_open_settings">Open app settings</string>
-    <string name="nearby_empty">No stops found nearby</string>
     <string name="nearby_location_unavailable">Couldn\'t get your location. Check that location is turned on and try again.</string>
-    <string name="nearby_cached">Offline · showing saved stops near you</string>
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$s km</string>
-
-    <!-- Search -->
-    <string name="search_placeholder">Stop or line, e.g. Syntagma</string>
-    <string name="search_recent">Recent</string>
-    <string name="search_recent_clear">Clear</string>
-    <string name="search_clear">Clear search</string>
-    <string name="search_idle_title">Search stops and lines</string>
-    <string name="search_idle_body">Type in Greek or Latin letters, with or without accents. All lines and the stops you\'ve seen before work offline.</string>
-    <string name="search_no_results">No results for “%1$s”</string>
-    <string name="search_no_results_body">Stops appear in search once you\'ve seen them nearby or on a line.</string>
-    <string name="search_stops">Stops</string>
-    <string name="search_lines">Lines</string>
-
-    <!-- Stop detail -->
-    <string name="stop_fallback_title">Stop %1$s</string>
-    <string name="stop_code">Stop code %1$s</string>
-    <string name="favorite_add">Add to favorites</string>
-    <string name="favorite_remove">Remove from favorites</string>
-    <string name="stop_directions">Walking directions</string>
-
-    <!-- Lines -->
-    <string name="lines_empty">No lines available yet</string>
-    <string name="lines_filter_hint">Filter by number or name</string>
-    <plurals name="lines_count">
-        <item quantity="one">%d line</item>
-        <item quantity="other">%d lines</item>
-    </plurals>
-    <string name="line_title">Line</string>
-    <string name="line_directions">Direction</string>
-    <string name="line_routes_empty">No directions found for this line</string>
-    <string name="line_stops_empty">No stops found for this direction</string>
-    <string name="line_switch_direction">Switch direction</string>
-    <plurals name="line_stops_count">
-        <item quantity="one">%d stop</item>
-        <item quantity="other">%d stops</item>
-    </plurals>
-    <string name="cd_line">Line %1$s, %2$s</string>
+    <string name="place_directions">Directions</string>
 
     <!-- Errors -->
     <string name="error_title">Something went wrong</string>
     <string name="error_network">You\'re offline. Connect to the internet and try again.</string>
-    <string name="error_rate_limited">The transit service is busy right now. Please try again in a minute.</string>
-    <string name="error_server">The transit service didn\'t respond correctly (error %1$d).</string>
-    <string name="error_parse">The transit service sent data we couldn\'t read.</string>
     <string name="error_unknown">An unexpected error occurred.</string>
 
-    <!-- Settings -->
+    <!-- Settings & About -->
     <string name="settings_language">Language</string>
-    <string name="settings_language_description">Also picks whether stop and line names show in Greek or English.</string>
+    <string name="settings_language_description">Choose the language used across Hopwise.</string>
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_greek" translatable="false">Ελληνικά</string>
-    <string name="about_body">Explore Athens with Hopwise.</string>
-    <string name="about_data_source">No transit feed is connected.</string>
-    <string name="transit_config_missing">Supabase configuration missing. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY before building.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_description">Light, dark, or the same as your phone.</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="about_body">Pin places on the map and keep location-based todos wherever you go.</string>
     <string name="about_disclaimer">Hopwise is an independent app.</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_privacy_policy_detail">What Hopwise stores and what it sends</string>
@@ -156,12 +84,7 @@
     <string name="privacy_policy_url">https://tryhopwise.app/en/privacy</string>
     <string name="terms_url">https://tryhopwise.app/en/terms</string>
     <string name="about_version">Version %1$s</string>
-    <string name="nav_about">About</string>
-    <string name="menu_lines_subtitle">Available lines in Athens</string>
-    <string name="menu_settings_subtitle">Language, appearance and privacy</string>
-    <string name="menu_about_subtitle">Version, data sources and credits</string>
     <string name="about_credits">Credits</string>
-    <string name="about_credit_data">Transit data</string>
     <string name="about_credit_map">Map</string>
     <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © OpenStreetMap contributors.</string>
     <string name="about_credit_avatars">Avatars</string>
@@ -170,15 +93,10 @@
     <string name="about_credit_icons_detail">Lucide. ISC License.</string>
     <string name="about_credit_font">Font</string>
     <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
-    <string name="settings_appearance">Appearance</string>
-    <string name="settings_appearance_description">Light, dark, or the same as your phone.</string>
-    <string name="theme_system">Auto</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
 
     <!-- Privacy consent (first launch, Settings → Privacy) -->
     <string name="consent_title">Help improve Hopwise</string>
-    <string name="consent_body">With your permission, Hopwise can send anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics). They help us see which features are used and fix crashes. Nothing is used for ads, and your name, avatar, favorite stops and location are never sent. You can change this anytime in Settings.</string>
+    <string name="consent_body">With your permission, Hopwise can send anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics). They help us see which features are used and fix crashes. Nothing is used for ads, and your name, avatar, saved places, todos and location are never sent. You can change this anytime in Settings.</string>
     <string name="consent_usage_title">Usage statistics</string>
     <string name="consent_usage_body">Anonymous counts of which screens and features are used.</string>
     <string name="consent_crash_title">Crash reports</string>
@@ -195,72 +113,24 @@
     <string name="settings_app_id_unavailable">Not available</string>
     <string name="settings_app_id_copy">Copy app ID</string>
 
-    <!-- Widget -->
-    <string name="widget_description">Next arrivals at your first favorite stop</string>
-    <string name="widget_empty_title">Add a favorite stop</string>
-    <string name="widget_empty_body">Star a stop in Hopwise to see its next arrivals here.</string>
-    <string name="widget_next_bus">Next arrival</string>
-    <string name="widget_then">Then</string>
-    <!-- Sample content for the widget picker preview (layout/widget_preview). -->
-    <string name="widget_preview_stop">Syntagma</string>
-    <string name="widget_preview_route">Piraeus – Syntagma</string>
-    <string name="widget_preview_line" translatable="false">A</string>
-    <string name="widget_preview_minutes" translatable="false">3</string>
-    <string name="widget_preview_minutes_unit">min</string>
-    <plurals name="widget_minutes_unit">
-        <item quantity="one">min</item>
-        <item quantity="other">min</item>
+    <!-- Places & Todos -->
+    <string name="marker_add">New place</string>
+    <string name="marker_edit">Edit place</string>
+    <string name="marker_edit_action">Edit</string>
+    <string name="marker_delete">Delete place</string>
+    <string name="marker_delete_title">Delete this place?</string>
+    <string name="marker_delete_body">This removes the place from your map.</string>
+    <plurals name="marker_delete_body_with_todos">
+        <item quantity="one">This removes the place and its %d todo.</item>
+        <item quantity="other">This removes the place and its %d todos.</item>
     </plurals>
-    <string name="live_badge">Live</string>
-    <string name="scheduled_badge">Scheduled %1$s</string>
-    <string name="schedule_info">Weekly schedule %1$s · Holidays may differ</string>
-    <string name="live_age">Live arrivals updated %1$d s ago</string>
-
-    <!-- Community stop reports -->
-    <string name="community_report_button">Report stop info</string>
-    <string name="community_sheet_title">Report stop info</string>
-    <string name="community_amenities_title">What\'s this stop like?</string>
-    <string name="community_issues_title">Happening now?</string>
-    <string name="community_active_alerts_title">Active alerts</string>
-    <string name="amenity_covered">Covered</string>
-    <string name="amenity_seating">Seating</string>
-    <string name="amenity_lit_at_night">Lit at night</string>
-    <string name="amenity_accessible">Wheelchair / stroller accessible</string>
-    <string name="amenity_electronic_board">Electronic arrival board</string>
-    <string name="amenity_no_covered">No shelter</string>
-    <string name="amenity_no_seating">No seating</string>
-    <string name="amenity_no_lit_at_night">Not lit at night</string>
-    <string name="amenity_no_accessible">Not accessible</string>
-    <string name="amenity_no_electronic_board">No arrival board</string>
-    <string name="amenity_one_report">%1$s · 1 report</string>
-    <string name="amenity_contested">%1$s · Riders disagree</string>
-    <string name="community_yes">Yes</string>
-    <string name="community_no">No</string>
-    <string name="issue_stop_closed">Stop closed or moved</string>
-    <string name="issue_very_crowded">Very crowded</string>
-    <string name="issue_board_broken">Arrival board broken</string>
-    <plurals name="alert_confirmations">
-        <item quantity="one">%d confirmation</item>
-        <item quantity="other">%d confirmations</item>
-    </plurals>
-    <string name="alert_banner_format">%1$s · %2$s</string>
-    <string name="alert_still_there">Still there</string>
-    <string name="alert_resolved">Resolved</string>
-    <string name="community_rate_limited">You already reported this recently. Try again later.</string>
-    <string name="community_alert_ended">This alert has already ended.</string>
-    <string name="community_thanks">Thanks for the update.</string>
-    <string name="community_offline">You\'re offline. Connect to report stop info.</string>
-    <string name="community_failed">Couldn\'t save your report. Try again.</string>
-    <string name="community_load_failed">Couldn\'t load stop info.</string>
-    <string name="cd_amenity_vote">%1$s: %2$s</string>
-    <string name="cd_report_issue">Report: %1$s</string>
-    <string name="cd_alert_open_sheet">%1$s, %2$s. Tap to view or update.</string>
-    <string name="marker_add">New marker</string>
+    <string name="marker_delete_confirm">Delete</string>
+    <string name="marker_cancel">Cancel</string>
     <string name="marker_save">Save</string>
-    <string name="marker_name">Marker name</string>
+    <string name="marker_name">Place name</string>
     <string name="marker_name_placeholder">e.g. Favorite café</string>
-    <string name="marker_icon">Marker icon</string>
-    <string name="marker_color">Marker color</string>
+    <string name="marker_icon">Icon</string>
+    <string name="marker_color">Color</string>
     <string name="marker_color_white">White</string>
     <string name="marker_color_blue">Sky blue</string>
     <string name="marker_color_green">Green</string>
@@ -271,7 +141,7 @@
     <string name="marker_color_mint">Mint</string>
     <string name="marker_color_indigo">Periwinkle</string>
     <string name="marker_approximate">Approximate location</string>
-    <string name="marker_error">Could not save your marker. Try again.</string>
+    <string name="marker_error">Could not save your place. Try again.</string>
     <string name="marker_retry_icons">Retry loading more icons</string>
     <string name="marker_todos_title">Todos</string>
     <string name="marker_todos_empty_title">No todos yet</string>
@@ -287,13 +157,10 @@
     <string name="marker_todos_error">Could not save your todo. Try again.</string>
     <string name="marker_todos_progress">%1$d of %2$d done</string>
     <string name="marker_todos_all_done">All done</string>
-    <string name="tab_places">Places</string>
     <string name="nearby_todos_empty_title">No todos within 500 m</string>
     <string name="nearby_todos_empty_body">Long-press the map or tap + to add a place and attach todos to it.</string>
     <string name="places_empty_title">No places yet</string>
     <string name="places_empty_body">Long-press anywhere on the map or tap + to save your first place.</string>
-    <string name="nav_todos">Todos</string>
-    <string name="menu_todos_subtitle">Tasks without a location</string>
     <string name="general_todos_empty_body">Add todos that aren\'t tied to a specific place.</string>
     <plurals name="marker_open_todos">
         <item quantity="one">%d open todo</item>

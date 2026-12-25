@@ -97,7 +97,7 @@ fun OnboardingLocationStep(
                             .background(colors.primary, CircleShape),
                     ) {
                         Icon(
-                            painter = painterResource(if (granted) R.drawable.ic_check else R.drawable.ic_location),
+                            painter = painterResource(if (granted) R.drawable.ic_check else R.drawable.ic_marker_map_pin),
                             contentDescription = null,
                             tint = colors.onPrimary,
                             modifier = Modifier.size(40.dp),

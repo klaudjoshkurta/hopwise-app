@@ -3,10 +3,16 @@
 The Hopwise privacy policy is published at **<https://tryhopwise.app/en/privacy>**
 (Greek: <https://tryhopwise.app/gr/privacy>).
 
-## Map and saved markers
+## Local places, todos, and profile
 
-With permission, Hopwise locates you when the map opens and requests a position when you create a marker. Marker names, icons and coordinates are stored on your device. Map tiles come from OpenFreeMap and reveal the area being viewed. The icon picker requests individual Lucide icons from jsDelivr. These requests include the icon filename and your IP address. Hopwise does not include your marker name or coordinates in icon requests.
+Your saved places (names, icons, colors, and coordinates), location-based and general todos, profile name, avatar choice, and app settings are stored locally on your device in Android Preferences DataStore. Hopwise does not run user accounts or a cloud backend for your places or todos. If Android Auto Backup is enabled on your device, Android may back up this local preferences file to your personal Google Drive backup according to your system backup settings.
 
-## Stop reports
+## Location and map
 
-If you report stop information (for example whether a stop is covered) or a stop issue, Hopwise creates a random anonymous ID on your device and sends it with the report, together with the stop code and your choice. It is used only to count one vote per device and to limit repeated reports. It is not linked to your name, profile, location or advertising ID, is never shown to other users, and is not used for analytics. No free text is collected.
+With your permission, Hopwise accesses your location only while the app is open—never in the background—to center the map, show nearby todos within 500 m, and save places at your current position. You can also place markers anywhere on the map by long-pressing without granting location access.
+
+Map tiles are fetched from OpenFreeMap, which receives your IP address and the geographic area currently visible on screen. The icon picker fetches individual Lucide SVG icons from jsDelivr, and avatars are fetched from DiceBear; these requests include only the asset identifier and your IP address—never your place names, todos, or coordinates.
+
+## Optional analytics and crash reports
+
+Anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics) are opt-in and disabled by default until you agree on the consent screen. Nothing is used for advertising, and you can change your choices anytime in **Settings → Privacy**.

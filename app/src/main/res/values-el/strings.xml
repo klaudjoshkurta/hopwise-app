@@ -3,20 +3,21 @@
     <string name="retry">Δοκιμάστε ξανά</string>
     <string name="cd_back">Πίσω</string>
     <string name="cd_menu">Μενού</string>
+    <string name="cd_close">Κλείσιμο</string>
 
     <!-- Onboarding and profile -->
     <string name="onboarding_intro_title">Καλώς ήρθατε στο Hopwise</string>
-    <string name="onboarding_intro_body">Εξερευνήστε την Αθήνα στον χάρτη και βρείτε τα αγαπημένα σας με ένα πάτημα.</string>
+    <string name="onboarding_intro_body">Καρφιτσώστε μέρη στον χάρτη και κρατήστε τις εργασίες σας εκεί που τις χρειάζεστε.</string>
     <string name="onboarding_get_started">Ας ξεκινήσουμε</string>
     <string name="onboarding_step">Βήμα %1$d από %2$d</string>
-    <string name="onboarding_feature_live_title">Στάσεις</string>
-    <string name="onboarding_feature_live_body">Δείτε τις πληροφορίες μιας στάσης όταν είναι διαθέσιμες.</string>
-    <string name="onboarding_feature_map_title">Στάσεις γύρω σας</string>
-    <string name="onboarding_feature_map_body">Βρείτε τις κοντινότερες στάσεις στον χάρτη και πάρτε οδηγίες με τα πόδια.</string>
-    <string name="onboarding_feature_favorites_title">Τα αγαπημένα σας</string>
-    <string name="onboarding_feature_favorites_body">Πατήστε το αστέρι στις στάσεις που χρησιμοποιείτε συχνά και κρατήστε τες στην αρχική οθόνη.</string>
-    <string name="onboarding_location_title">Βρείτε στάσεις γύρω σας</string>
-    <string name="onboarding_location_body">Επιτρέψτε την τοποθεσία για να βλέπετε τις κοντινότερες στάσεις στον χάρτη και πόσο μακριά είναι.</string>
+    <string name="onboarding_feature_places_title">Καρφιτσώστε τα μέρη σας</string>
+    <string name="onboarding_feature_places_body">Προσθέστε αυτοκόλλητους δείκτες στον χάρτη με δικά σας εικονίδια και χρώματα.</string>
+    <string name="onboarding_feature_nearby_title">Εργασίες γύρω σας</string>
+    <string name="onboarding_feature_nearby_body">Δείτε εργασίες ομαδοποιημένες ανά μέρος εντός 500 μ. και σημειώστε όσες ολοκληρώνετε.</string>
+    <string name="onboarding_feature_general_title">Και γενικές εργασίες</string>
+    <string name="onboarding_feature_general_body">Κρατήστε εργασίες χωρίς τοποθεσία μαζί με τα μέρη σας, αποθηκευμένες τοπικά στο κινητό.</string>
+    <string name="onboarding_location_title">Βρείτε εργασίες γύρω σας</string>
+    <string name="onboarding_location_body">Επιτρέψτε την τοποθεσία για να κεντράρει ο χάρτης, να αποθηκεύετε μέρη εκεί που βρίσκεστε και να βλέπετε εργασίες εντός 500 μ.</string>
     <string name="onboarding_location_point_open">Μόνο όσο το Hopwise είναι ανοιχτό, ποτέ στο παρασκήνιο.</string>
     <string name="onboarding_location_point_settings">Μπορείτε να το αλλάξετε όποτε θέλετε από τις ρυθμίσεις του τηλεφώνου.</string>
     <string name="onboarding_location_allow">Να επιτρέπεται η τοποθεσία</string>
@@ -33,122 +34,64 @@
     <string name="profile_save">Αποθήκευση</string>
     <string name="profile_edit">Επεξεργασία προφίλ</string>
 
-    <string name="nav_search">Αναζήτηση</string>
-    <string name="nav_lines">Γραμμές</string>
+    <!-- Navigation & Menu -->
+    <string name="nav_todos">Εργασίες</string>
     <string name="nav_settings">Ρυθμίσεις</string>
+    <string name="nav_about">Σχετικά</string>
+    <string name="menu_todos_subtitle">Εργασίες χωρίς τοποθεσία</string>
+    <string name="menu_settings_subtitle">Γλώσσα, εμφάνιση και απόρρητο</string>
+    <string name="menu_about_subtitle">Έκδοση, απόρρητο και ευχαριστίες</string>
 
-    <string name="ago_just_now">μόλις τώρα</string>
-    <plurals name="ago_minutes">
-        <item quantity="one">πριν από %d λεπτό</item>
-        <item quantity="other">πριν από %d λεπτά</item>
-    </plurals>
-    <plurals name="ago_hours">
-        <item quantity="one">πριν από %d ώρα</item>
-        <item quantity="other">πριν από %d ώρες</item>
-    </plurals>
-    <string name="updated_ago">Ενημέρωση %1$s</string>
-    <string name="updated_never">Δεν έχει ενημερωθεί ακόμα</string>
-    <string name="updated_just_now">Ενημερώθηκε μόλις τώρα</string>
-    <plurals name="updated_minutes_ago">
-        <item quantity="one">Ενημέρωση πριν από %d λεπτό</item>
-        <item quantity="other">Ενημέρωση πριν από %d λεπτά</item>
-    </plurals>
-    <string name="offline_updated_ago">Εκτός σύνδεσης · ενημέρωση %1$s</string>
-    <string name="offline_no_data">Εκτός σύνδεσης · αποθηκευμένα δεδομένα</string>
-    <string name="arrivals_refresh_failed">Δεν ανανεώθηκαν οι αφίξεις. Νέα προσπάθεια αυτόματα.</string>
-    <string name="map_stops_failed">Δεν φορτώθηκαν οι στάσεις της περιοχής</string>
-    <string name="map_stops_offline">Εκτός σύνδεσης · αποθηκευμένες στάσεις</string>
-
-    <string name="arrival_now">Τώρα</string>
-    <plurals name="minutes_short">
-        <item quantity="one">%d λεπτό</item>
-        <item quantity="other">%d λεπτά</item>
-    </plurals>
-    <string name="cd_arrival">Γραμμή %1$s, %2$s</string>
-    <string name="cd_arrival_with_direction">Γραμμή %1$s προς %2$s, %3$s</string>
-    <string name="cd_close">Κλείσιμο</string>
-    <string name="arrivals_empty_title">Δεν υπάρχουν αφίξεις</string>
-    <string name="arrivals_empty_body">Δεν υπάρχουν διαθέσιμες πληροφορίες για αυτή τη στάση.</string>
-    <string name="unknown_line">Άγνωστη γραμμή</string>
-
-    <string name="map_bus_stops">Χάρτης στάσεων</string>
-    <string name="home_favorites_empty_title">Δεν έχετε αγαπημένες στάσεις</string>
-    <string name="home_favorites_empty_body">Πατήστε την καρδιά σε μια στάση για να βλέπετε εδώ τις επόμενες αφίξεις.</string>
+    <!-- Home & Map -->
+    <string name="map_places">Χάρτης αποθηκευμένων μερών</string>
     <string name="tab_nearby">Κοντινά</string>
-    <string name="tab_favorites">Αγαπημένα</string>
+    <string name="tab_places">Μέρη</string>
     <string name="nearby_use_location">Χρήση της τοποθεσίας μου</string>
     <string name="map_recenter">Πίσω στην τοποθεσία μου</string>
     <string name="nearby_explanation">Η εφαρμογή εντοπίζει τη θέση σας όταν ανοίγει ο χάρτης, μόνο όσο είναι ανοιχτή.</string>
     <string name="nearby_denied_title">Η άδεια τοποθεσίας απορρίφθηκε</string>
-    <string name="nearby_denied_body">Κανένα πρόβλημα: μπορείτε ακόμα να αναζητάτε στάσεις. Για κοντινές στάσεις, επιτρέψτε την κατά προσέγγιση τοποθεσία.</string>
+    <string name="nearby_denied_body">Κανένα πρόβλημα: μπορείτε ακόμα να προσθέτετε μέρη κρατώντας πατημένο στον χάρτη και να διαχειρίζεστε εργασίες. Επιτρέψτε την τοποθεσία για κοντινές εργασίες εντός 500 μ.</string>
     <string name="nearby_permanently_denied_body">Η πρόσβαση στην τοποθεσία είναι απενεργοποιημένη για το Hopwise. Μπορείτε να την ενεργοποιήσετε από τις ρυθμίσεις της εφαρμογής.</string>
     <string name="nearby_open_settings">Ρυθμίσεις εφαρμογής</string>
-    <string name="nearby_empty">Δεν βρέθηκαν κοντινές στάσεις</string>
     <string name="nearby_location_unavailable">Δεν ήταν δυνατός ο εντοπισμός σας. Ελέγξτε ότι η τοποθεσία είναι ενεργή και δοκιμάστε ξανά.</string>
-    <string name="nearby_cached">Εκτός σύνδεσης · αποθηκευμένες κοντινές στάσεις</string>
     <string name="distance_meters">%1$d μ.</string>
     <string name="distance_kilometers">%1$s χλμ.</string>
+    <string name="place_directions">Οδηγίες</string>
 
-    <string name="search_placeholder">Στάση ή γραμμή, π.χ. Σύνταγμα</string>
-    <string name="search_recent">Πρόσφατα</string>
-    <string name="search_recent_clear">Διαγραφή</string>
-    <string name="search_clear">Καθαρισμός αναζήτησης</string>
-    <string name="search_idle_title">Αναζήτηση στάσεων και γραμμών</string>
-    <string name="search_idle_body">Γράψτε με ελληνικούς ή λατινικούς χαρακτήρες, με ή χωρίς τόνους. Όλες οι γραμμές και οι στάσεις που έχετε δει λειτουργούν και χωρίς σύνδεση.</string>
-    <string name="search_no_results">Κανένα αποτέλεσμα για «%1$s»</string>
-    <string name="search_no_results_body">Οι στάσεις εμφανίζονται στην αναζήτηση αφού τις δείτε στις κοντινές ή σε μια γραμμή.</string>
-    <string name="search_stops">Στάσεις</string>
-    <string name="search_lines">Γραμμές</string>
-
-    <string name="stop_fallback_title">Στάση %1$s</string>
-    <string name="stop_code">Κωδικός στάσης %1$s</string>
-    <string name="favorite_add">Προσθήκη στα αγαπημένα</string>
-    <string name="favorite_remove">Αφαίρεση από τα αγαπημένα</string>
-    <string name="stop_directions">Οδηγίες πεζή</string>
-
-    <string name="lines_empty">Δεν υπάρχουν διαθέσιμες γραμμές ακόμα</string>
-    <string name="lines_filter_hint">Φιλτράρισμα με αριθμό ή όνομα</string>
-    <plurals name="lines_count">
-        <item quantity="one">%d γραμμή</item>
-        <item quantity="other">%d γραμμές</item>
-    </plurals>
-    <string name="line_title">Γραμμή</string>
-    <string name="line_directions">Κατεύθυνση</string>
-    <string name="line_routes_empty">Δεν βρέθηκαν κατευθύνσεις για αυτή τη γραμμή</string>
-    <string name="line_stops_empty">Δεν βρέθηκαν στάσεις για αυτή την κατεύθυνση</string>
-    <string name="line_switch_direction">Αλλαγή κατεύθυνσης</string>
-    <plurals name="line_stops_count">
-        <item quantity="one">%d στάση</item>
-        <item quantity="other">%d στάσεις</item>
-    </plurals>
-    <string name="cd_line">Γραμμή %1$s, %2$s</string>
-
+    <!-- Errors -->
     <string name="error_title">Κάτι πήγε στραβά</string>
     <string name="error_network">Είστε εκτός σύνδεσης. Συνδεθείτε στο διαδίκτυο και δοκιμάστε ξανά.</string>
-    <string name="error_rate_limited">Η υπηρεσία συγκοινωνιών είναι φορτωμένη. Δοκιμάστε ξανά σε ένα λεπτό.</string>
-    <string name="error_server">Η υπηρεσία συγκοινωνιών δεν απάντησε σωστά (σφάλμα %1$d).</string>
-    <string name="error_parse">Η υπηρεσία συγκοινωνιών έστειλε δεδομένα που δεν μπορέσαμε να διαβάσουμε.</string>
     <string name="error_unknown">Παρουσιάστηκε απρόσμενο σφάλμα.</string>
 
+    <!-- Settings & About -->
     <string name="settings_language">Γλώσσα</string>
-    <string name="settings_language_description">Ορίζει επίσης αν τα ονόματα στάσεων και γραμμών εμφανίζονται στα ελληνικά ή στα αγγλικά.</string>
+    <string name="settings_language_description">Επιλέξτε τη γλώσσα που χρησιμοποιείται στο Hopwise.</string>
     <string name="language_system">Προεπιλογή συστήματος</string>
-    <string name="about_body">Εξερευνήστε την Αθήνα με το Hopwise.</string>
-    <string name="about_data_source">Δεν υπάρχει συνδεδεμένη πηγή δεδομένων.</string>
-    <string name="transit_config_missing">Λείπει η ρύθμιση Supabase. Ορίστε SUPABASE_URL και SUPABASE_PUBLISHABLE_KEY πριν τη μεταγλώττιση.</string>
+    <string name="settings_appearance">Εμφάνιση</string>
+    <string name="settings_appearance_description">Φωτεινό, σκοτεινό ή όπως το κινητό σας.</string>
+    <string name="theme_system">Αυτόματο</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
+    <string name="about_body">Καρφιτσώστε μέρη στον χάρτη και κρατήστε εργασίες ανά τοποθεσία όπου κι αν βρίσκεστε.</string>
     <string name="about_disclaimer">Το Hopwise είναι ανεξάρτητη εφαρμογή.</string>
-    <string name="privacy_policy_url">https://tryhopwise.app/gr/privacy</string>
-    <string name="terms_url">https://tryhopwise.app/gr/terms</string>
     <string name="about_privacy_policy">Πολιτική απορρήτου</string>
     <string name="about_privacy_policy_detail">Τι αποθηκεύει και τι στέλνει το Hopwise</string>
+    <string name="privacy_policy_url">https://tryhopwise.app/gr/privacy</string>
+    <string name="terms_url">https://tryhopwise.app/gr/terms</string>
     <string name="about_version">Έκδοση %1$s</string>
-    <string name="nav_about">Σχετικά</string>
-    <string name="menu_lines_subtitle">Διαθέσιμες γραμμές στην Αθήνα</string>
-    <string name="menu_settings_subtitle">Γλώσσα, εμφάνιση και απόρρητο</string>
+    <string name="about_credits">Ευχαριστίες</string>
+    <string name="about_credit_map">Χάρτης</string>
+    <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © συντελεστές του OpenStreetMap.</string>
+    <string name="about_credit_avatars">Άβαταρ</string>
+    <string name="about_credit_avatars_detail">Lorelei της Lisa Wischofsky, μέσω DiceBear. CC0 1.0.</string>
+    <string name="about_credit_icons">Εικονίδια</string>
+    <string name="about_credit_icons_detail">Lucide. Άδεια ISC.</string>
+    <string name="about_credit_font">Γραμματοσειρά</string>
+    <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
 
     <!-- Privacy consent (first launch, Settings → Privacy) -->
     <string name="consent_title">Βοηθήστε να βελτιωθεί το Hopwise</string>
-    <string name="consent_body">Με τη συγκατάθεσή σας, το Hopwise μπορεί να στέλνει ανώνυμα στατιστικά χρήσης (Google Analytics for Firebase) και αναφορές σφαλμάτων (Firebase Crashlytics). Μας βοηθούν να δούμε ποιες λειτουργίες χρησιμοποιούνται και να διορθώνουμε σφάλματα. Τίποτα δεν χρησιμοποιείται για διαφημίσεις, και το όνομα, το άβαταρ, οι αγαπημένες στάσεις και η τοποθεσία σας δεν στέλνονται ποτέ. Μπορείτε να το αλλάξετε οποτεδήποτε από τις Ρυθμίσεις.</string>
+    <string name="consent_body">Με τη συγκατάθεσή σας, το Hopwise μπορεί να στέλνει ανώνυμα στατιστικά χρήσης (Google Analytics for Firebase) και αναφορές σφαλμάτων (Firebase Crashlytics). Μας βοηθούν να δούμε ποιες λειτουργίες χρησιμοποιούνται και να διορθώνουμε σφάλματα. Τίποτα δεν χρησιμοποιείται για διαφημίσεις, και το όνομα, το άβαταρ, τα αποθηκευμένα μέρη, οι εργασίες και η τοποθεσία σας δεν στέλνονται ποτέ. Μπορείτε να το αλλάξετε οποτεδήποτε από τις Ρυθμίσεις.</string>
     <string name="consent_usage_title">Στατιστικά χρήσης</string>
     <string name="consent_usage_body">Ανώνυμες μετρήσεις για το ποιες οθόνες και λειτουργίες χρησιμοποιούνται.</string>
     <string name="consent_crash_title">Αναφορές σφαλμάτων</string>
@@ -164,85 +107,25 @@
     <string name="settings_app_id_label">Το ανώνυμο αναγνωριστικό της εφαρμογής σας (αναφέρετέ το αν μας ζητήσετε να διαγράψουμε τα δεδομένα σας)</string>
     <string name="settings_app_id_unavailable">Μη διαθέσιμο</string>
     <string name="settings_app_id_copy">Αντιγραφή αναγνωριστικού</string>
-    <string name="menu_about_subtitle">Έκδοση, πηγές δεδομένων και ευχαριστίες</string>
-    <string name="about_credits">Ευχαριστίες</string>
-    <string name="about_credit_data">Δεδομένα μετακινήσεων</string>
-    <string name="about_credit_map">Χάρτης</string>
-    <string name="about_credit_map_detail">OpenFreeMap. © OpenMapTiles, © συντελεστές του OpenStreetMap.</string>
-    <string name="about_credit_avatars">Άβαταρ</string>
-    <string name="about_credit_avatars_detail">Lorelei της Lisa Wischofsky, μέσω DiceBear. CC0 1.0.</string>
-    <string name="about_credit_icons">Εικονίδια</string>
-    <string name="about_credit_icons_detail">Lucide. Άδεια ISC.</string>
-    <string name="about_credit_font">Γραμματοσειρά</string>
-    <string name="about_credit_font_detail">Google Sans. SIL Open Font License 1.1.</string>
-    <string name="settings_appearance">Εμφάνιση</string>
-    <string name="settings_appearance_description">Φωτεινό, σκοτεινό ή όπως το κινητό σας.</string>
-    <string name="theme_system">Αυτόματο</string>
-    <string name="theme_light">Φωτεινό</string>
-    <string name="theme_dark">Σκοτεινό</string>
 
-    <string name="widget_description">Επόμενες αφίξεις στην πρώτη αγαπημένη σας στάση</string>
-    <string name="widget_empty_title">Προσθέστε μια αγαπημένη στάση</string>
-    <string name="widget_empty_body">Προσθέστε μια στάση στα αγαπημένα για να δείτε τις επόμενες αφίξεις.</string>
-    <string name="widget_next_bus">Επόμενη άφιξη</string>
-    <string name="widget_then">Μετά</string>
-    <string name="widget_preview_stop">Σύνταγμα</string>
-    <string name="widget_preview_route">Πειραιάς – Σύνταγμα</string>
-    <string name="widget_preview_minutes_unit">λεπτά</string>
-    <plurals name="widget_minutes_unit">
-        <item quantity="one">λεπτό</item>
-        <item quantity="other">λεπτά</item>
+    <!-- Places & Todos -->
+    <string name="marker_add">Νέο μέρος</string>
+    <string name="marker_edit">Επεξεργασία μέρους</string>
+    <string name="marker_edit_action">Επεξεργασία</string>
+    <string name="marker_delete">Διαγραφή μέρους</string>
+    <string name="marker_delete_title">Διαγραφή αυτού του μέρους;</string>
+    <string name="marker_delete_body">Το μέρος θα αφαιρεθεί από τον χάρτη σας.</string>
+    <plurals name="marker_delete_body_with_todos">
+        <item quantity="one">Το μέρος και %d εργασία θα διαγραφούν.</item>
+        <item quantity="other">Το μέρος και %d εργασίες θα διαγραφούν.</item>
     </plurals>
-    <string name="live_badge">Ζωντανά</string>
-    <string name="scheduled_badge">Προγραμματισμένο %1$s</string>
-    <string name="schedule_info">Εβδομαδιαίο πρόγραμμα %1$s · Ενδέχεται να διαφέρει τις αργίες</string>
-    <string name="live_age">Ζωντανές αφίξεις · %1$d δευτ. πριν</string>
-
-    <!-- Community stop reports -->
-    <string name="community_report_button">Αναφορά για τη στάση</string>
-    <string name="community_sheet_title">Αναφορά για τη στάση</string>
-    <string name="community_amenities_title">Πώς είναι αυτή η στάση;</string>
-    <string name="community_issues_title">Συμβαίνει κάτι τώρα;</string>
-    <string name="community_active_alerts_title">Ενεργές ειδοποιήσεις</string>
-    <string name="amenity_covered">Στεγασμένη</string>
-    <string name="amenity_seating">Καθίσματα</string>
-    <string name="amenity_lit_at_night">Φωτισμένη το βράδυ</string>
-    <string name="amenity_accessible">Προσβάσιμη με αμαξίδιο/καρότσι</string>
-    <string name="amenity_electronic_board">Ηλεκτρονική πινακίδα αφίξεων</string>
-    <string name="amenity_no_covered">Χωρίς στέγαστρο</string>
-    <string name="amenity_no_seating">Χωρίς καθίσματα</string>
-    <string name="amenity_no_lit_at_night">Χωρίς φωτισμό το βράδυ</string>
-    <string name="amenity_no_accessible">Μη προσβάσιμη</string>
-    <string name="amenity_no_electronic_board">Χωρίς πινακίδα αφίξεων</string>
-    <string name="amenity_one_report">%1$s · 1 αναφορά</string>
-    <string name="amenity_contested">%1$s · Διχασμένες αναφορές</string>
-    <string name="community_yes">Ναι</string>
-    <string name="community_no">Όχι</string>
-    <string name="issue_stop_closed">Η στάση είναι κλειστή ή μετακινήθηκε</string>
-    <string name="issue_very_crowded">Μεγάλος συνωστισμός</string>
-    <string name="issue_board_broken">Χαλασμένη πινακίδα</string>
-    <plurals name="alert_confirmations">
-        <item quantity="one">%d επιβεβαίωση</item>
-        <item quantity="other">%d επιβεβαιώσεις</item>
-    </plurals>
-    <string name="alert_banner_format">%1$s · %2$s</string>
-    <string name="alert_still_there">Ισχύει ακόμα</string>
-    <string name="alert_resolved">Επιλύθηκε</string>
-    <string name="community_rate_limited">Το έχετε ήδη αναφέρει πρόσφατα. Δοκιμάστε ξανά αργότερα.</string>
-    <string name="community_alert_ended">Αυτή η ειδοποίηση έχει ήδη λήξει.</string>
-    <string name="community_thanks">Ευχαριστούμε για την ενημέρωση.</string>
-    <string name="community_offline">Είστε εκτός σύνδεσης. Συνδεθείτε για να κάνετε αναφορά.</string>
-    <string name="community_failed">Δεν ήταν δυνατή η αποθήκευση της αναφοράς. Δοκιμάστε ξανά.</string>
-    <string name="community_load_failed">Δεν φορτώθηκαν οι πληροφορίες στάσης.</string>
-    <string name="cd_amenity_vote">%1$s: %2$s</string>
-    <string name="cd_report_issue">Αναφορά: %1$s</string>
-    <string name="cd_alert_open_sheet">%1$s, %2$s. Πατήστε για προβολή ή ενημέρωση.</string>
-    <string name="marker_add">Νέος δείκτης</string>
+    <string name="marker_delete_confirm">Διαγραφή</string>
+    <string name="marker_cancel">Ακύρωση</string>
     <string name="marker_save">Αποθήκευση</string>
-    <string name="marker_name">Όνομα δείκτη</string>
+    <string name="marker_name">Όνομα μέρους</string>
     <string name="marker_name_placeholder">π.χ. Αγαπημένο καφέ</string>
     <string name="marker_icon">Εικονίδιο</string>
-    <string name="marker_color">Χρώμα δείκτη</string>
+    <string name="marker_color">Χρώμα</string>
     <string name="marker_color_white">Λευκό</string>
     <string name="marker_color_blue">Γαλάζιο</string>
     <string name="marker_color_green">Πράσινο</string>
@@ -269,13 +152,10 @@
     <string name="marker_todos_error">Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.</string>
     <string name="marker_todos_progress">%1$d από %2$d ολοκληρωμένες</string>
     <string name="marker_todos_all_done">Ολοκληρώθηκαν</string>
-    <string name="tab_places">Μέρη</string>
     <string name="nearby_todos_empty_title">Δεν υπάρχουν εργασίες εντός 500 μ.</string>
     <string name="nearby_todos_empty_body">Κρατήστε πατημένο στον χάρτη ή πατήστε + για να προσθέσετε ένα μέρος με εργασίες.</string>
     <string name="places_empty_title">Δεν υπάρχουν μέρη ακόμα</string>
     <string name="places_empty_body">Κρατήστε πατημένο στον χάρτη ή πατήστε + για να αποθηκεύσετε το πρώτο σας μέρος.</string>
-    <string name="nav_todos">Εργασίες</string>
-    <string name="menu_todos_subtitle">Εργασίες χωρίς τοποθεσία</string>
     <string name="general_todos_empty_body">Προσθέστε εργασίες που δεν συνδέονται με κάποιο συγκεκριμένο μέρος.</string>
     <plurals name="marker_open_todos">
         <item quantity="one">%d ανοιχτή εργασία</item>

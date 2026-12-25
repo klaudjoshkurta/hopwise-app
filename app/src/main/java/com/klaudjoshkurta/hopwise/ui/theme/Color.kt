@@ -6,23 +6,18 @@ import androidx.compose.ui.graphics.Color
  * Every color the app uses, in one place. [Theme.kt] maps these onto Material's light and dark
  * color schemes; screens read them through `MaterialTheme.colorScheme`, never directly.
  *
- * The palette comes from the Hopwise bus illustration: sky-blue body, sunny-yellow stripe, cream
- * windows and black ink outlines, plus a coral accent for favourites.
+ * The palette pairs sky blue, warm sunny yellow, dark ink outlines, and a coral accent.
  *
- *  - primary   blue:   buttons, links, selected states (deepened from the bus so text on white
- *                      stays readable)
- *  - secondary yellow: highlights and the map's stop clusters
- *  - tertiary  coral:  favourites (hearts, stars)
+ *  - primary   blue:   buttons, links, selected states, and scribble-checklist ink
+ *  - secondary yellow: warm highlights and hero cards
+ *  - tertiary  coral:  warm accents
  *
  * Light mode keeps the background and every surface white; the container tones are faint warm
  * greys so cards, tracks and chips still read as separate without leaving the white look.
  */
 
-/** The ink of the bus outlines: text on light surfaces and on the yellow stripe. */
+/** Dark ink used for sticker outlines and text on light/yellow surfaces. */
 val InkBlack = Color(0xFF1C1B19)
-
-/** Stop names drawn on the map, under each bus sticker (map layers can't read the colour scheme). */
-val MapStopLabel = Color(0xFF1F1F1F)
 
 // Light scheme
 val LightPrimary = Color(0xFF2F6FCB)

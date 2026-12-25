@@ -90,6 +90,7 @@ private val MapButtonMargin = 16.dp
 @Composable
 fun HomeScreen(
     onAddMarker: (GeoPoint?) -> Unit,
+    onEditMarker: (markerId: String) -> Unit,
     onAddTodo: (markerId: String) -> Unit,
     onOpenMenu: () -> Unit,
     modifier: Modifier = Modifier,
@@ -146,7 +147,7 @@ fun HomeScreen(
     // True while the camera has drifted away from the user pin; shows "back to my location".
     var awayFromUser by remember { mutableStateOf(false) }
 
-    val mapDescription = stringResource(R.string.map_bus_stops)
+    val mapDescription = stringResource(R.string.map_places)
     val sheetState = rememberStandardBottomSheetState(skipHiddenState = true)
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
     val scope = rememberCoroutineScope()
@@ -192,6 +193,11 @@ fun HomeScreen(
                         userLocation = state.userLocation,
                         onClose = closeDetails,
                         onDirections = { context.openWalkingDirections(it) },
+                        onEdit = { onEditMarker(marker.id) },
+                        onDelete = {
+                            viewModel.onDeleteMarker(marker.id)
+                            closeDetails()
+                        },
                         onAddTodo = { onAddTodo(marker.id) },
                         onToggleTodo = { todoId -> viewModel.onToggleMarkerTodo(marker.id, todoId) },
                         onDeleteTodo = { todoId -> viewModel.onDeleteMarkerTodo(marker.id, todoId) },

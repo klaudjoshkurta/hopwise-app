@@ -29,9 +29,9 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Location from the fused provider. With precise permission it asks for high accuracy (GPS), so
- * nearby stops really are nearby; if the user chose approximate only, it falls back to balanced
+ * nearby places really are nearby; if the user chose approximate only, it falls back to balanced
  * power accuracy, which Android blurs to roughly a couple of kilometres. A one-shot fix finds
- * nearby stops; live updates move the user's map pin.
+ * nearby places; live updates move the user's map pin.
  */
 class FusedLocationRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -123,7 +123,7 @@ class FusedLocationRepository @Inject constructor(
         const val TIMEOUT_MILLIS = 10_000L
         const val MAX_LAST_LOCATION_AGE_NANOS = 2 * 60 * 1_000_000_000L
 
-        // Precise: frequent enough for the pin to follow someone walking to a stop.
+        // Precise: frequent enough for the pin to follow someone walking between places.
         const val PRECISE_UPDATE_INTERVAL_MILLIS = 10_000L
         const val PRECISE_MIN_UPDATE_INTERVAL_MILLIS = 5_000L
         const val PRECISE_MIN_UPDATE_DISTANCE_METERS = 10f

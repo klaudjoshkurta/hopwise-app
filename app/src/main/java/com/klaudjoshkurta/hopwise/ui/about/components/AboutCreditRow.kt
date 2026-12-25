@@ -32,10 +32,9 @@ data class AboutCredit(@StringRes val title: Int, @StringRes val detail: Int, @D
 
 /** Everything Hopwise credits, in the order the About screen lists them. */
 val AboutCredits: List<AboutCredit> = listOf(
-    AboutCredit(R.string.about_credit_data, R.string.about_data_source, R.drawable.ic_bus),
-    AboutCredit(R.string.about_credit_map, R.string.about_credit_map_detail, R.drawable.ic_location),
+    AboutCredit(R.string.about_credit_map, R.string.about_credit_map_detail, R.drawable.ic_marker_map_pin),
     AboutCredit(R.string.about_credit_avatars, R.string.about_credit_avatars_detail, R.drawable.ic_shuffle),
-    AboutCredit(R.string.about_credit_icons, R.string.about_credit_icons_detail, R.drawable.ic_star),
+    AboutCredit(R.string.about_credit_icons, R.string.about_credit_icons_detail, R.drawable.ic_marker_star),
     AboutCredit(R.string.about_credit_font, R.string.about_credit_font_detail, R.drawable.ic_type),
 )
 

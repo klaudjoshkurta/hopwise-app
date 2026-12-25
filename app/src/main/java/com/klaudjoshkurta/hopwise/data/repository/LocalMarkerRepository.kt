@@ -10,6 +10,7 @@ import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 class LocalMarkerRepository @Inject constructor(
@@ -19,10 +20,26 @@ class LocalMarkerRepository @Inject constructor(
     private val generalTodosKey = stringPreferencesKey("general_todos")
 
     private fun read(prefs: Preferences): List<SavedMarker> =
-        prefs[key]?.let { Json.decodeFromString<List<SavedMarker>>(it) }.orEmpty()
+        prefs[key]?.let { raw ->
+            try {
+                Json.decodeFromString<List<SavedMarker>>(raw)
+            } catch (_: SerializationException) {
+                emptyList()
+            } catch (_: IllegalArgumentException) {
+                emptyList()
+            }
+        }.orEmpty()
 
     private fun readGeneralTodos(prefs: Preferences): List<MarkerTodo> =
-        prefs[generalTodosKey]?.let { Json.decodeFromString<List<MarkerTodo>>(it) }.orEmpty()
+        prefs[generalTodosKey]?.let { raw ->
+            try {
+                Json.decodeFromString<List<MarkerTodo>>(raw)
+            } catch (_: SerializationException) {
+                emptyList()
+            } catch (_: IllegalArgumentException) {
+                emptyList()
+            }
+        }.orEmpty()
 
     override val markers = store.data.map(::read).distinctUntilChanged()
 
@@ -31,6 +48,19 @@ class LocalMarkerRepository @Inject constructor(
     override suspend fun add(marker: SavedMarker) {
         store.edit { prefs ->
             prefs[key] = Json.encodeToString(read(prefs) + marker)
+        }
+    }
+
+    override suspend fun update(markerId: String, name: String, icon: String, color: Int) {
+        updateMarker(markerId) { marker ->
+            marker.copy(name = name, icon = icon, color = color)
+        }
+    }
+
+    override suspend fun delete(markerId: String) {
+        store.edit { prefs ->
+            val updated = read(prefs).filterNot { it.id == markerId }
+            prefs[key] = Json.encodeToString(updated)
         }
     }
 

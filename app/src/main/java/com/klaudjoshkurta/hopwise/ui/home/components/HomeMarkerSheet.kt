@@ -26,6 +26,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -33,10 +36,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +55,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -74,8 +80,8 @@ import kotlin.math.roundToInt
 
 /**
  * Details and location-based todos for a tapped [SavedMarker] inside the Home bottom sheet.
- * Shows the marker's sticker icon, name, distance/coordinates, and its todos (or a button to add
- * the first todo when none exist yet).
+ * Shows the marker's sticker icon, name, distance/coordinates, quick actions (directions, edit,
+ * delete), and its todos (or a button to add the first todo when none exist yet).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -84,11 +90,14 @@ fun HomeMarkerSheet(
     userLocation: GeoPoint?,
     onClose: () -> Unit,
     onDirections: (GeoPoint) -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
     onAddTodo: () -> Unit,
     onToggleTodo: (todoId: String) -> Unit,
     onDeleteTodo: (todoId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var confirmDelete by rememberSaveable(marker.id) { mutableStateOf(false) }
     val markerPoint = GeoPoint(marker.latitude, marker.longitude)
     val distanceMeters = userLocation?.distanceTo(markerPoint)?.roundToInt()
     val doneCount = marker.todos.count { it.done }
@@ -98,7 +107,7 @@ fun HomeMarkerSheet(
             verticalAlignment = Alignment.Top,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 16.dp, top = 8.dp, bottom = 14.dp),
+                .padding(start = 18.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
         ) {
             MarkerStickerIcon(
                 icon = marker.icon,
@@ -138,19 +147,42 @@ fun HomeMarkerSheet(
                 }
             }
             Spacer(Modifier.width(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MarkerSheetHeaderAction(
-                    icon = R.drawable.ic_directions,
-                    contentDescription = stringResource(R.string.stop_directions),
-                    tint = MaterialTheme.colorScheme.primary,
-                    onClick = { onDirections(markerPoint) },
-                )
-                MarkerSheetHeaderAction(
-                    icon = R.drawable.ic_x,
-                    contentDescription = stringResource(R.string.cd_close),
-                    onClick = onClose,
-                )
-            }
+            MarkerSheetHeaderAction(
+                icon = R.drawable.ic_x,
+                contentDescription = stringResource(R.string.cd_close),
+                onClick = onClose,
+            )
+        }
+
+        // Quick actions: walking directions, edit place, and delete place.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 16.dp, bottom = 14.dp),
+        ) {
+            MarkerActionChip(
+                icon = R.drawable.ic_directions,
+                label = stringResource(R.string.place_directions),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                onClick = { onDirections(markerPoint) },
+            )
+            MarkerActionChip(
+                icon = R.drawable.ic_pencil,
+                label = stringResource(R.string.marker_edit_action),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                onClick = onEdit,
+            )
+            MarkerActionChip(
+                icon = R.drawable.ic_trash,
+                label = stringResource(R.string.marker_delete_confirm),
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                onClick = { confirmDelete = true },
+            )
         }
 
         if (marker.todos.isEmpty()) {
@@ -203,6 +235,71 @@ fun HomeMarkerSheet(
                     )
                 }
             }
+        }
+    }
+
+    if (confirmDelete) {
+        val body = if (marker.todos.isEmpty()) {
+            stringResource(R.string.marker_delete_body)
+        } else {
+            pluralStringResource(R.plurals.marker_delete_body_with_todos, marker.todos.size, marker.todos.size)
+        }
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.marker_delete_title)) },
+            text = { Text(body) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirmDelete = false
+                        onDelete()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Text(stringResource(R.string.marker_delete_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.marker_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun MarkerActionChip(
+    @DrawableRes icon: Int,
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
         }
     }
 }

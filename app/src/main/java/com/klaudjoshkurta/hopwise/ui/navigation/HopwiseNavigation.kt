@@ -57,6 +57,7 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
             entry<HomeRoute> {
                 HomeScreen(
                     onAddMarker = { point -> navigate(AddMarkerRoute(point?.latitude, point?.longitude)) },
+                    onEditMarker = { markerId -> navigate(AddMarkerRoute(editMarkerId = markerId)) },
                     onAddTodo = { markerId -> navigate(AddTodoRoute(markerId)) },
                     onOpenMenu = { navigate(MenuRoute) },
                 )
@@ -76,7 +77,11 @@ fun HopwiseNavigation(backStack: NavBackStack<NavKey>, modifier: Modifier = Modi
                 } else {
                     null
                 }
-                AddMarkerScreen(onBack = goBack, initialPoint = initialPoint)
+                AddMarkerScreen(
+                    onBack = goBack,
+                    initialPoint = initialPoint,
+                    editMarkerId = route.editMarkerId,
+                )
             }
             entry<AddTodoRoute> { route ->
                 AddTodoScreen(markerId = route.markerId, onBack = goBack)

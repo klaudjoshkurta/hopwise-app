@@ -38,6 +38,19 @@ class AddMarkerUseCase @Inject constructor(private val repository: MarkerReposit
     }
 }
 
+class UpdateMarkerUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(markerId: String, name: String, icon: String, color: Int) {
+        require(name.isNotBlank() && icon.isNotBlank())
+        repository.update(markerId = markerId, name = name.trim(), icon = icon, color = color)
+    }
+}
+
+class DeleteMarkerUseCase @Inject constructor(private val repository: MarkerRepository) {
+    suspend operator fun invoke(markerId: String) {
+        repository.delete(markerId)
+    }
+}
+
 class AddMarkerTodoUseCase @Inject constructor(private val repository: MarkerRepository) {
     suspend operator fun invoke(markerId: String, title: String, notes: String = "") {
         val trimmedTitle = title.trim()

@@ -1,7 +1,7 @@
 package com.klaudjoshkurta.hopwise.domain.model
 
 /**
- * The outcome of an operation that can fail, e.g. a network refresh.
+ * The outcome of an operation that can fail, e.g. a location lookup.
  *
  * Errors are values, not exceptions: callers must handle [Failure] explicitly,
  * which keeps exceptions from ever reaching the UI.
@@ -16,13 +16,8 @@ sealed interface DataError {
     /** No connectivity, timeout, DNS failure… The user is most likely offline. */
     data object Network : DataError
 
-    data object MissingTransitConfiguration : DataError
-
-    /** The server asked us to slow down (HTTP 429 or community rate limit). */
+    /** The server asked us to slow down. */
     data object RateLimited : DataError
-
-    /** A community stop alert no longer exists or has already ended. */
-    data object ReportNotActive : DataError
 
     /** Any other non-2xx HTTP response. */
     data class Http(val code: Int) : DataError
@@ -39,7 +34,6 @@ sealed interface DataError {
     data class Unknown(val message: String?) : DataError
 }
 
-/** True when the error most likely means "no connection", so cached data should be shown. */
 val DataError.isOffline: Boolean
     get() = this == DataError.Network
 

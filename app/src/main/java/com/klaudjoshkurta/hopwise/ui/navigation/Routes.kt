@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class AddMarkerRoute(
     val latitude: Double? = null,
     val longitude: Double? = null,
+    val editMarkerId: String? = null,
 ) : NavKey
 @Serializable data class AddTodoRoute(val markerId: String? = null) : NavKey
 @Serializable data object GeneralTodosRoute : NavKey

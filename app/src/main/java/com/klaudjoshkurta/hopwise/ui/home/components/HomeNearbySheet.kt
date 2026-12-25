@@ -36,12 +36,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.components.AppButton
 import com.klaudjoshkurta.hopwise.ui.common.components.AppOutlinedButton
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.EmptyState
+import com.klaudjoshkurta.hopwise.ui.common.components.ErrorState
 import com.klaudjoshkurta.hopwise.ui.common.components.Pill
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.home.HomeUiState
@@ -132,6 +134,19 @@ private fun LazyListScope.nearbyTodosSection(
                         if (nearby.permanently) AppOutlinedButton(stringResource(R.string.nearby_open_settings), onOpenAppSettings)
                         else AppOutlinedButton(stringResource(R.string.nearby_use_location), onUseLocation)
                     },
+                )
+            }
+            is NearbyState.Error -> item {
+                val messageRes = when (nearby.error) {
+                    DataError.LocationUnavailable -> R.string.nearby_location_unavailable
+                    DataError.Network -> R.string.error_network
+                    else -> R.string.error_unknown
+                }
+                ErrorState(
+                    title = stringResource(R.string.error_title),
+                    message = stringResource(messageRes),
+                    retryLabel = stringResource(R.string.retry),
+                    onRetry = onUseLocation,
                 )
             }
             else -> item {

@@ -6,12 +6,14 @@ import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,7 @@ class HomeViewModel @Inject constructor(
     private val observeLocation: ObserveLocationUseCase,
     observeProfile: ObserveProfileUseCase,
     observeMarkers: ObserveMarkersUseCase,
+    private val deleteMarker: DeleteMarkerUseCase,
     private val toggleMarkerTodo: ToggleMarkerTodoUseCase,
     private val deleteMarkerTodo: DeleteMarkerTodoUseCase,
 ) : ViewModel() {
@@ -79,12 +82,34 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onDeleteMarker(markerId: String) {
+        viewModelScope.launch {
+            try {
+                deleteMarker(markerId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
+    }
+
     fun onToggleMarkerTodo(markerId: String, todoId: String) {
-        viewModelScope.launch { toggleMarkerTodo(markerId, todoId) }
+        viewModelScope.launch {
+            try {
+                toggleMarkerTodo(markerId, todoId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
     }
 
     fun onDeleteMarkerTodo(markerId: String, todoId: String) {
-        viewModelScope.launch { deleteMarkerTodo(markerId, todoId) }
+        viewModelScope.launch {
+            try {
+                deleteMarkerTodo(markerId, todoId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
     }
 
     fun onLocationPermissionDenied(permanently: Boolean) {

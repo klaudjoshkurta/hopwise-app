@@ -4,6 +4,7 @@ import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
@@ -36,6 +37,7 @@ class HomeViewModelTest {
         observeLocation = ObserveLocationUseCase(location),
         observeProfile = ObserveProfileUseCase(FakeProfileRepository()),
         observeMarkers = ObserveMarkersUseCase(markers),
+        deleteMarker = DeleteMarkerUseCase(markers),
         toggleMarkerTodo = ToggleMarkerTodoUseCase(markers),
         deleteMarkerTodo = DeleteMarkerTodoUseCase(markers),
     )
