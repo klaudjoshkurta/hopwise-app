@@ -27,13 +27,14 @@ import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /**
  * The menu, opened from the avatar on Home: a tinted profile card (tap it to edit the profile),
- * then Todos, Settings and About grouped in a rounded card.
+ * then Todos, Tips & Tricks, Settings and About grouped in a rounded card.
  */
 @Composable
 fun MenuScreen(
     onBack: () -> Unit,
     onEditProfile: () -> Unit,
     onOpenTodos: () -> Unit,
+    onOpenTips: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -72,6 +73,14 @@ fun MenuScreen(
                 )
                 MenuDivider()
                 MenuItem(
+                    icon = R.drawable.ic_lightbulb,
+                    label = stringResource(R.string.nav_tips_tricks),
+                    subtitle = stringResource(R.string.menu_tips_subtitle),
+                    tint = MenuItemTint.Coral,
+                    onClick = onOpenTips,
+                )
+                MenuDivider()
+                MenuItem(
                     icon = R.drawable.ic_settings,
                     label = stringResource(R.string.nav_settings),
                     subtitle = stringResource(R.string.menu_settings_subtitle),
@@ -83,7 +92,7 @@ fun MenuScreen(
                     icon = R.drawable.ic_info,
                     label = stringResource(R.string.nav_about),
                     subtitle = stringResource(R.string.menu_about_subtitle),
-                    tint = MenuItemTint.Coral,
+                    tint = MenuItemTint.Neutral,
                     onClick = onOpenAbout,
                 )
             }

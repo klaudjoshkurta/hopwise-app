@@ -2,6 +2,7 @@ package com.klaudjoshkurta.hopwise.ui.home
 
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 
 /** Everything the Home screen draws: the map, the Places sheet, and the active place checklist. */
@@ -9,8 +10,14 @@ data class HomeUiState(
     val locationState: HomeLocationState = HomeLocationState.Idle,
     /** Live or last-known user position for the blue dot and distance sorting. */
     val userLocation: GeoPoint? = null,
+    /** The user's display name for the Places sheet header pill; empty until loaded. */
+    val userName: String = "",
     /** The profile avatar for the menu button; null until loaded. */
     val avatarId: String? = null,
+    /** Total incomplete todos across saved places and general todos. */
+    val activeTodoCount: Int = 0,
+    /** Incomplete unassigned (general) todos that can be dragged straight onto a place. */
+    val unassignedTodos: List<MarkerTodo> = emptyList(),
     /** Saved places displayed on the map and in the Places sheet. */
     val markers: List<SavedMarker> = emptyList(),
     /** True once the initial emission from local storage has completed. */

@@ -6,13 +6,16 @@ import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
+import com.klaudjoshkurta.hopwise.domain.usecase.AssignGeneralTodoToMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetCurrentLocationUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveGeneralTodosUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SetMarkerReminderUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ToggleGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -40,9 +43,12 @@ class HomeViewModel @Inject constructor(
     private val observeLocation: ObserveLocationUseCase,
     observeProfile: ObserveProfileUseCase,
     observeMarkers: ObserveMarkersUseCase,
+    observeGeneralTodos: ObserveGeneralTodosUseCase,
     private val deleteMarker: DeleteMarkerUseCase,
     private val toggleMarkerTodo: ToggleMarkerTodoUseCase,
     private val deleteMarkerTodo: DeleteMarkerTodoUseCase,
+    private val toggleGeneralTodo: ToggleGeneralTodoUseCase,
+    private val assignGeneralTodoToMarker: AssignGeneralTodoToMarkerUseCase,
     private val setMarkerReminder: SetMarkerReminderUseCase,
 ) : ViewModel() {
 
@@ -67,11 +73,18 @@ class HomeViewModel @Inject constructor(
         liveLocation,
         observeProfile(),
         loadedMarkers,
-    ) { locState, live, profile, (markers, loaded) ->
+        observeGeneralTodos(),
+    ) { locState, live, profile, (markers, loaded), generalTodos ->
+        val openGeneralTodos = generalTodos.filter { !it.done }
+        val activeTodos = markers.sumOf { marker -> marker.todos.count { !it.done } } +
+            openGeneralTodos.size
         HomeUiState(
             locationState = locState,
             userLocation = live ?: (locState as? HomeLocationState.Content)?.userLocation,
+            userName = profile?.name.orEmpty(),
             avatarId = profile?.avatarId,
+            activeTodoCount = activeTodos,
+            unassignedTodos = openGeneralTodos,
             markers = markers,
             markersLoaded = loaded,
         )
@@ -126,6 +139,26 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 deleteMarkerTodo(markerId, todoId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
+    }
+
+    fun onToggleGeneralTodo(todoId: String) {
+        viewModelScope.launch {
+            try {
+                toggleGeneralTodo(todoId)
+            } catch (_: IOException) {
+                // Keep UI responsive on transient DataStore I/O errors.
+            }
+        }
+    }
+
+    fun onAssignGeneralTodoToMarker(todoId: String, markerId: String) {
+        viewModelScope.launch {
+            try {
+                assignGeneralTodoToMarker(todoId = todoId, markerId = markerId)
             } catch (_: IOException) {
                 // Keep UI responsive on transient DataStore I/O errors.
             }

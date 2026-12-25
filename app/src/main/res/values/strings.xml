@@ -10,14 +10,11 @@
     <string name="onboarding_intro_title">Welcome to Hopwise</string>
     <string name="onboarding_intro_body">Pin places on the map and keep location-based todos right where you need them.</string>
     <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip_tutorial">Skip tutorial</string>
+    <string name="onboarding_tutorial_page">Slide %1$d of %2$d</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
     <string name="onboarding_step_short" translatable="false">%1$d/%2$d</string>
-    <string name="onboarding_feature_places_title">Pin your places</string>
-    <string name="onboarding_feature_places_body">Drop custom sticker markers anywhere on the map with your own icons and colors.</string>
-    <string name="onboarding_feature_nearby_title">Todos around you</string>
-    <string name="onboarding_feature_nearby_body">See todos grouped by place within 500 m and check them off as you go.</string>
-    <string name="onboarding_feature_general_title">Anywhere tasks too</string>
-    <string name="onboarding_feature_general_body">Keep general todos alongside your saved places, stored privately on your phone.</string>
     <string name="onboarding_location_title">Find todos around you</string>
     <string name="onboarding_location_body">Allow location to center the map, save places where you are, and see todos within 500 m.</string>
     <string name="onboarding_location_point_open_title">Only when you need it</string>
@@ -40,14 +37,45 @@
 
     <!-- Navigation & Menu -->
     <string name="nav_todos">Todos</string>
+    <string name="nav_tips_tricks">Tips &amp; Tricks</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_about">About</string>
     <string name="menu_todos_subtitle">Tasks without a location</string>
+    <string name="menu_tips_subtitle">Quick guides on how Hopwise works</string>
     <string name="menu_settings_subtitle">Language, appearance and privacy</string>
     <string name="menu_about_subtitle">Version, privacy and credits</string>
 
+    <!-- Tutorial & Tips & Tricks -->
+    <string name="tips_intro">See how to get the most out of Hopwise — revisit these quick guides anytime.</string>
+    <string name="tips_step_badge" translatable="false">%1$02d · %2$s</string>
+    <string name="tip_pin_place_badge">Map</string>
+    <string name="tip_pin_place_title">Pin your places on the map</string>
+    <string name="tip_pin_place_body">Press and hold anywhere on the map until the ring fills, or tap New place and the starter chips below to drop a custom sticker marker.</string>
+    <string name="tip_pin_place_pro">Tap New place or any starter chip like Home or Work to search by address too.</string>
+    <string name="tip_pin_place_cd">Animation showing a long press ring filling on the map and dropping a custom Coffee Shop sticker pin.</string>
+    <string name="tip_place_todos_badge">Checklists</string>
+    <string name="tip_place_todos_title">Keep todos right on each place</string>
+    <string name="tip_place_todos_body">Tap any pinned place to open its sheet, cross off items with a scribble, or tap + in the header pill to add a todo fast.</string>
+    <string name="tip_place_todos_pro">Your active todo total updates live inside the dashed header pill.</string>
+    <string name="tip_place_todos_cd">Animation showing todos being completed inside a Supermarket place sheet.</string>
+    <string name="tip_nearby_reminders_badge">Reminders</string>
+    <string name="tip_nearby_reminders_title">Get nudged when you arrive</string>
+    <string name="tip_nearby_reminders_body">Places sort by distance so nearby errands stay on top. Turn on Arrival reminders on any place to get notified within 500 m.</string>
+    <string name="tip_nearby_reminders_pro">You can toggle arrival reminders per place inside each marker\'s sheet.</string>
+    <string name="tip_nearby_reminders_cd">Animation showing a location dot entering a 500 meter zone around a Pharmacy and triggering an arrival notification.</string>
+    <string name="tip_general_todos_badge">Drag &amp; Pin</string>
+    <string name="tip_general_todos_title">Drag any todo onto a place</string>
+    <string name="tip_general_todos_body">Unassigned todos appear right in the bottom sheet. Press and hold any todo chip, then drag it straight onto a map marker or place row to pin it.</string>
+    <string name="tip_general_todos_pro">You can also view and manage all unassigned todos anytime in Menu → Todos.</string>
+    <string name="tip_general_todos_cd">Animation showing an unassigned todo chip being dragged from the bottom sheet onto a Gift Shop marker on the map.</string>
+
     <!-- Home & Map -->
     <string name="map_places">Map of saved places</string>
+    <string name="home_unassigned_todos_title">Unassigned todos</string>
+    <string name="home_unassigned_todos_hint">Hold &amp; drag onto a place</string>
+    <string name="home_drag_drop_prompt">Drop on a place to pin</string>
+    <string name="home_drag_drop_target">Release to pin to %1$s</string>
+    <string name="home_drag_drop_pinned">Pinned to %1$s</string>
     <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
     <string name="location_use_my_location">Use my location</string>
     <string name="map_recenter">Back to my location</string>
@@ -162,6 +190,11 @@
         <item quantity="one">%d open todo</item>
         <item quantity="other">%d open todos</item>
     </plurals>
+    <plurals name="home_active_todos">
+        <item quantity="one">%d active todo</item>
+        <item quantity="other">%d active todos</item>
+    </plurals>
+    <string name="home_no_active_todos">No active todos</string>
     <string name="cd_delete_todo">Delete todo</string>
 
     <!-- Quick Add Todo & Place Search -->

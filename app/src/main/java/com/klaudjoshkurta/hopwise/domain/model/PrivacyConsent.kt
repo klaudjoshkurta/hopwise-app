@@ -34,6 +34,7 @@ enum class TelemetryScreen(val screenName: String) {
     Onboarding("onboarding"),
     Menu("menu"),
     Profile("profile"),
+    TipsTricks("tips_tricks"),
     Settings("settings"),
     About("about"),
 }

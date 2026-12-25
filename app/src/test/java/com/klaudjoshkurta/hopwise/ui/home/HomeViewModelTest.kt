@@ -3,14 +3,18 @@ package com.klaudjoshkurta.hopwise.ui.home
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
+import com.klaudjoshkurta.hopwise.domain.usecase.AssignGeneralTodoToMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.GetCurrentLocationUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ObserveGeneralTodosUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SetMarkerReminderUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.ToggleGeneralTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ToggleMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.testing.FakeLocationRepository
 import com.klaudjoshkurta.hopwise.testing.FakeMarkerRepository
@@ -41,9 +45,12 @@ class HomeViewModelTest {
         observeLocation = ObserveLocationUseCase(location),
         observeProfile = ObserveProfileUseCase(FakeProfileRepository()),
         observeMarkers = ObserveMarkersUseCase(markers),
+        observeGeneralTodos = ObserveGeneralTodosUseCase(markers),
         deleteMarker = DeleteMarkerUseCase(markers),
         toggleMarkerTodo = ToggleMarkerTodoUseCase(markers),
         deleteMarkerTodo = DeleteMarkerTodoUseCase(markers),
+        toggleGeneralTodo = ToggleGeneralTodoUseCase(markers),
+        assignGeneralTodoToMarker = AssignGeneralTodoToMarkerUseCase(markers),
         setMarkerReminder = SetMarkerReminderUseCase(markers),
     )
 
@@ -60,6 +67,54 @@ class HomeViewModelTest {
         assertEquals(point, vm.uiState.value.userLocation)
         assertEquals(point, (vm.uiState.value.locationState as HomeLocationState.Content).userLocation)
         assertTrue(vm.uiState.value.markersLoaded)
+    }
+
+    @Test
+    fun `activeTodoCount sums incomplete marker and general todos`() = runTest(main.dispatcher) {
+        markers.markers.value = listOf(
+            SavedMarker(
+                id = "m1",
+                name = "Bakery",
+                icon = "cake",
+                latitude = 37.98,
+                longitude = 23.73,
+                todos = listOf(
+                    MarkerTodo(id = "t1", title = "Bread", done = false),
+                    MarkerTodo(id = "t2", title = "Cake", done = true),
+                ),
+            ),
+        )
+        markers.generalTodos.value = listOf(
+            MarkerTodo(id = "g1", title = "Call mom", done = false),
+            MarkerTodo(id = "g2", title = "Pay bill", done = false),
+            MarkerTodo(id = "g3", title = "Done task", done = true),
+        )
+        val vm = viewModel()
+        backgroundScope.launch { vm.uiState.collect {} }
+        runCurrent()
+
+        assertEquals(3, vm.uiState.value.activeTodoCount)
+        assertEquals(listOf("g1", "g2"), vm.uiState.value.unassignedTodos.map { it.id })
+    }
+
+    @Test
+    fun `assigning an unassigned todo moves it onto the target marker`() = runTest(main.dispatcher) {
+        markers.markers.value = listOf(
+            SavedMarker(id = "m1", name = "Gift Shop", icon = "gift", latitude = 37.98, longitude = 23.73),
+        )
+        markers.generalTodos.value = listOf(
+            MarkerTodo(id = "g1", title = "Buy birthday card", done = false),
+        )
+        val vm = viewModel()
+        backgroundScope.launch { vm.uiState.collect {} }
+        runCurrent()
+
+        vm.onAssignGeneralTodoToMarker(todoId = "g1", markerId = "m1")
+        runCurrent()
+
+        assertTrue(vm.uiState.value.unassignedTodos.isEmpty())
+        assertEquals(listOf("Buy birthday card"), vm.uiState.value.markers.single().todos.map { it.title })
+        assertEquals(1, vm.uiState.value.activeTodoCount)
     }
 
     @Test

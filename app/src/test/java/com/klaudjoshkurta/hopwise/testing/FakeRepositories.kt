@@ -73,9 +73,20 @@ class FakeMarkerRepository : MarkerRepository {
     override suspend fun toggleTodo(markerId: String, todoId: String) = Unit
     override suspend fun deleteTodo(markerId: String, todoId: String) = Unit
     override suspend fun addGeneralTodo(todo: MarkerTodo) = Unit
-    override suspend fun toggleGeneralTodo(todoId: String) = Unit
+    override suspend fun toggleGeneralTodo(todoId: String) {
+        generalTodos.value = generalTodos.value.map {
+            if (it.id == todoId) it.copy(done = !it.done) else it
+        }
+    }
     override suspend fun deleteGeneralTodo(todoId: String) = Unit
-    override suspend fun assignGeneralTodoToMarker(todoId: String, markerId: String) = Unit
+    override suspend fun assignGeneralTodoToMarker(todoId: String, markerId: String) {
+        val todo = generalTodos.value.firstOrNull { it.id == todoId } ?: return
+        if (markers.value.none { it.id == markerId }) return
+        markers.value = markers.value.map {
+            if (it.id == markerId) it.copy(todos = it.todos + todo) else it
+        }
+        generalTodos.value = generalTodos.value.filterNot { it.id == todoId }
+    }
     override suspend fun addWithGeneralTodo(marker: SavedMarker, generalTodoId: String) = Unit
 }
 

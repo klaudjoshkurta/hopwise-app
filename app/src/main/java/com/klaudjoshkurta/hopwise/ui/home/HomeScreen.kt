@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,8 +41,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -60,6 +63,8 @@ import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
+import com.klaudjoshkurta.hopwise.ui.home.components.DraggedTodoOverlay
+import com.klaudjoshkurta.hopwise.ui.home.components.HomeDragStatusPill
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapAttribution
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
@@ -69,19 +74,13 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetHandle
 import com.klaudjoshkurta.hopwise.ui.home.components.rememberArrivalReminderPermissionController
+import com.klaudjoshkurta.hopwise.ui.home.components.rememberHomeTodoDragState
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 import com.klaudjoshkurta.hopwise.utils.openWalkingDirections
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-/** Height of the sheet when collapsed: handle, header and first items. */
-private val SheetPeekHeight = 240.dp
-
-/** Slightly taller while empty so the sticker hero, starter chips, and action buttons fit cleanly. */
-private val EmptySheetPeekHeight = 310.dp
-
-/** A bit taller while a marker's details and todos are shown. */
-private val DetailSheetPeekHeight = 400.dp
 
 /** Distance of floating map controls from the sheet's top edge. */
 private val MapButtonMargin = 16.dp
@@ -162,14 +161,7 @@ fun HomeScreen(
     val sheetState = rememberStandardBottomSheetState(skipHiddenState = true)
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
     val scope = rememberCoroutineScope()
-    val navBarHeight = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
     val showingDetails = selectedMarker != null
-    val targetPeekHeight = navBarHeight + when {
-        showingDetails -> DetailSheetPeekHeight
-        markers.isEmpty() -> EmptySheetPeekHeight
-        else -> SheetPeekHeight
-    }
-    val peekHeight by animateDpAsState(targetValue = targetPeekHeight, label = "sheetPeekHeight")
 
     val openMarker: (String) -> Unit = { markerId ->
         selectedMarkerId = markerId
@@ -200,115 +192,195 @@ fun HomeScreen(
         if (denied?.permanently == true) openAppSettings() else useLocation()
     }
 
-    BottomSheetScaffold(
-        scaffoldState = scaffoldState,
-        modifier = modifier,
-        sheetPeekHeight = peekHeight,
-        sheetDragHandle = {
-            HomeSheetHandle(
-                fullyExpanded = sheetState.targetValue == SheetValue.Expanded,
-            )
-        },
-        sheetContainerColor = MaterialTheme.colorScheme.surface,
-        sheetContent = {
-            AnimatedContent(
-                targetState = selectedMarker?.id,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "sheetContent",
-            ) { markerId ->
-                val marker = markerId?.let { id -> markers.firstOrNull { it.id == id } }
-                if (marker != null) {
-                    HomeMarkerSheet(
-                        marker = marker,
-                        userLocation = state.userLocation,
-                        reminderEffectivelyActive = marker.remindOnArrival && reminderPermissions.hasAllPermissions,
-                        onClose = closeDetails,
-                        onDirections = { context.openWalkingDirections(it) },
-                        onEdit = { onEditMarker(marker.id) },
-                        onDelete = {
-                            viewModel.onDeleteMarker(marker.id)
-                            closeDetails()
-                        },
-                        onAddTodo = { onAddTodo(marker.id) },
-                        onToggleTodo = { todoId -> viewModel.onToggleMarkerTodo(marker.id, todoId) },
-                        onDeleteTodo = { todoId -> viewModel.onDeleteMarkerTodo(marker.id, todoId) },
-                        onToggleReminder = { enabled -> reminderPermissions.toggle(marker.id, enabled) },
-                    )
-                } else {
-                    HomePlacesSheet(
-                        markers = markers,
-                        userLocation = state.userLocation,
-                        hasLocationPermission = permission.status == LocationPermissionStatus.Granted,
-                        locationPermanentlyDenied = permission.status == LocationPermissionStatus.PermanentlyDenied,
-                        avatarId = state.avatarId,
-                        onOpenMarker = openMarkerFromList,
-                        onAddTodo = { onQuickAddTodo(mapCenter ?: state.userLocation) },
-                        onAddPlace = { onAddMarker(null) },
-                        onAddStarterPlace = onAddStarterPlace,
-                        onUseLocation = useLocation,
-                        onOpenAppSettings = openAppSettings,
-                        onOpenMenu = onOpenMenu,
-                    )
-                }
-            }
-        },
-    ) {
-        val spacing = HopwiseTheme.spacing
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val mapHeightPx = constraints.maxHeight
-            HomeMap(
-                markers = markers,
-                userLocation = state.userLocation,
-                cameraTarget = state.userLocation ?: state.locationState.cameraTarget(),
-                recenterSignal = recenterSignal,
-                focus = mapFocus,
-                onOpenMarker = openMarker,
-                onAwayFromUserChange = { awayFromUser = it },
-                onLongPress = { point -> onAddMarker(point) },
-                onCameraCenterChange = { mapCenter = it },
-                viewportInsets = PaddingValues(bottom = targetPeekHeight),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .semantics { contentDescription = mapDescription },
-            )
-            AnimatedVisibility(
-                visible = markers.isEmpty() && !mapHintDismissed,
-                enter = fadeIn() + scaleIn(initialScale = 0.92f),
-                exit = fadeOut() + scaleOut(targetScale = 0.92f),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = 14.dp, start = spacing.xl, end = spacing.xl),
-            ) {
-                MapEmptyHintPill(onDismiss = { mapHintDismissed = true })
-            }
-            AnimatedVisibility(
-                visible = awayFromUser,
-                enter = fadeIn() + scaleIn(initialScale = 0.8f),
-                exit = fadeOut() + scaleOut(targetScale = 0.8f),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .offset {
-                        val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
-                            ?: (mapHeightPx - targetPeekHeight.toPx())
-                        IntOffset(
-                            x = 0,
-                            y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx() - spacing.sm.toPx()).roundToInt(),
-                        )
-                    },
-            ) {
-                HomeRecenterButton(onClick = recenter)
-            }
-            HomeMapAttribution(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .offset {
-                        val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
-                            ?: (mapHeightPx - targetPeekHeight.toPx())
-                        IntOffset(x = spacing.sm.roundToPx(), y = (sheetTop - spacing.xl.toPx()).roundToInt())
-                    },
-            )
+    val dragState = rememberHomeTodoDragState()
+    var rootOriginInRoot by remember { mutableStateOf(Offset.Zero) }
+    var pinnedBannerMarkerName by remember { mutableStateOf<String?>(null) }
+    val haptic = LocalHapticFeedback.current
+    val mapDropHitSlopPx = with(LocalDensity.current) { 24.dp.toPx() }
+
+    LaunchedEffect(pinnedBannerMarkerName) {
+        if (pinnedBannerMarkerName != null) {
+            delay(2200.milliseconds)
+            pinnedBannerMarkerName = null
         }
+    }
+
+    val hoveredMarkerName = dragState.hoveredMarkerId?.let { id ->
+        markers.firstOrNull { it.id == id }?.name
+    }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned { coords -> rootOriginInRoot = coords.positionInRoot() },
+    ) {
+        val targetPeekHeight = maxHeight / 2
+        val peekHeight by animateDpAsState(targetValue = targetPeekHeight, label = "sheetPeekHeight")
+
+        BottomSheetScaffold(
+            scaffoldState = scaffoldState,
+            modifier = Modifier.fillMaxSize(),
+            sheetPeekHeight = peekHeight,
+            sheetDragHandle = {
+                HomeSheetHandle(
+                    fullyExpanded = sheetState.targetValue == SheetValue.Expanded,
+                )
+            },
+            sheetContainerColor = MaterialTheme.colorScheme.surface,
+            sheetContent = {
+                AnimatedContent(
+                    targetState = selectedMarker?.id,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "sheetContent",
+                ) { markerId ->
+                    val marker = markerId?.let { id -> markers.firstOrNull { it.id == id } }
+                    if (marker != null) {
+                        HomeMarkerSheet(
+                            marker = marker,
+                            userLocation = state.userLocation,
+                            reminderEffectivelyActive = marker.remindOnArrival && reminderPermissions.hasAllPermissions,
+                            onClose = closeDetails,
+                            onDirections = { context.openWalkingDirections(it) },
+                            onEdit = { onEditMarker(marker.id) },
+                            onDelete = {
+                                viewModel.onDeleteMarker(marker.id)
+                                closeDetails()
+                            },
+                            onAddTodo = { onAddTodo(marker.id) },
+                            onToggleTodo = { todoId -> viewModel.onToggleMarkerTodo(marker.id, todoId) },
+                            onDeleteTodo = { todoId -> viewModel.onDeleteMarkerTodo(marker.id, todoId) },
+                            onToggleReminder = { enabled -> reminderPermissions.toggle(marker.id, enabled) },
+                        )
+                    } else {
+                        HomePlacesSheet(
+                            markers = markers,
+                            userLocation = state.userLocation,
+                            hasLocationPermission = permission.status == LocationPermissionStatus.Granted,
+                            locationPermanentlyDenied = permission.status == LocationPermissionStatus.PermanentlyDenied,
+                            userName = state.userName,
+                            avatarId = state.avatarId,
+                            activeTodoCount = state.activeTodoCount,
+                            unassignedTodos = state.unassignedTodos,
+                            draggingTodoId = dragState.draggingTodo?.id,
+                            hoveredDropMarkerId = dragState.hoveredMarkerId,
+                            onOpenMarker = openMarkerFromList,
+                            onAddTodo = { onQuickAddTodo(mapCenter ?: state.userLocation) },
+                            onAddPlace = { onAddMarker(null) },
+                            onAddStarterPlace = onAddStarterPlace,
+                            onUseLocation = useLocation,
+                            onOpenAppSettings = openAppSettings,
+                            onOpenMenu = onOpenMenu,
+                            onToggleUnassignedTodo = viewModel::onToggleGeneralTodo,
+                            onStartDragTodo = { todo, startPos ->
+                                pinnedBannerMarkerName = null
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                dragState.startDrag(todo, startPos, mapDropHitSlopPx)
+                            },
+                            onDragTodo = { delta ->
+                                val enteredMarkerId = dragState.updateDrag(delta, mapDropHitSlopPx)
+                                if (enteredMarkerId != null) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                            },
+                            onEndDragTodo = {
+                                val drop = dragState.finishDrag()
+                                if (drop != null) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    viewModel.onAssignGeneralTodoToMarker(drop.first.id, drop.second)
+                                    pinnedBannerMarkerName = markers.firstOrNull { it.id == drop.second }?.name
+                                }
+                            },
+                            onCancelDragTodo = { dragState.cancelDrag() },
+                            onPlaceRowBoundsChanged = dragState::registerSheetRowBounds,
+                        )
+                    }
+                }
+            },
+        ) {
+            val spacing = HopwiseTheme.spacing
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val mapHeightPx = constraints.maxHeight
+                HomeMap(
+                    markers = markers,
+                    userLocation = state.userLocation,
+                    cameraTarget = state.userLocation ?: state.locationState.cameraTarget(),
+                    recenterSignal = recenterSignal,
+                    focus = mapFocus,
+                    onOpenMarker = openMarker,
+                    onAwayFromUserChange = { awayFromUser = it },
+                    onLongPress = { point -> onAddMarker(point) },
+                    onCameraCenterChange = { mapCenter = it },
+                    viewportInsets = PaddingValues(bottom = targetPeekHeight),
+                    hoveredDropMarkerId = dragState.hoveredMarkerId,
+                    isDraggingTodo = dragState.isDragging,
+                    onMarkerBoundsChanged = dragState::registerMapPinBounds,
+                    isPointOnMarker = dragState::isPointInsideAnyMapPin,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .semantics { contentDescription = mapDescription },
+                )
+                AnimatedVisibility(
+                    visible = markers.isEmpty() && !mapHintDismissed && !dragState.isDragging && pinnedBannerMarkerName == null,
+                    enter = fadeIn() + scaleIn(initialScale = 0.92f),
+                    exit = fadeOut() + scaleOut(targetScale = 0.92f),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 14.dp, start = spacing.xl, end = spacing.xl),
+                ) {
+                    MapEmptyHintPill(onDismiss = { mapHintDismissed = true })
+                }
+                val dragStatusText = when {
+                    dragState.isDragging && hoveredMarkerName != null ->
+                        stringResource(R.string.home_drag_drop_target, hoveredMarkerName)
+                    dragState.isDragging ->
+                        stringResource(R.string.home_drag_drop_prompt)
+                    pinnedBannerMarkerName != null ->
+                        stringResource(R.string.home_drag_drop_pinned, pinnedBannerMarkerName!!)
+                    else -> ""
+                }
+                HomeDragStatusPill(
+                    visible = dragState.isDragging || pinnedBannerMarkerName != null,
+                    text = dragStatusText,
+                    highlighted = hoveredMarkerName != null || pinnedBannerMarkerName != null,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 14.dp, start = spacing.xl, end = spacing.xl),
+                )
+                AnimatedVisibility(
+                    visible = awayFromUser && !dragState.isDragging,
+                    enter = fadeIn() + scaleIn(initialScale = 0.8f),
+                    exit = fadeOut() + scaleOut(targetScale = 0.8f),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset {
+                            val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
+                                ?: (mapHeightPx - targetPeekHeight.toPx())
+                            IntOffset(
+                                x = 0,
+                                y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx() - spacing.sm.toPx()).roundToInt(),
+                            )
+                        },
+                ) {
+                    HomeRecenterButton(onClick = recenter)
+                }
+                HomeMapAttribution(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset {
+                            val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
+                                ?: (mapHeightPx - targetPeekHeight.toPx())
+                            IntOffset(x = spacing.sm.roundToPx(), y = (sheetTop - spacing.xl.toPx()).roundToInt())
+                        },
+                )
+            }
+        }
+
+        DraggedTodoOverlay(
+            dragState = dragState,
+            rootOriginInRoot = rootOriginInRoot,
+        )
     }
 }
 

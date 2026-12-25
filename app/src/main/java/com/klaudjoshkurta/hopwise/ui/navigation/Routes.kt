@@ -33,6 +33,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class OnboardingRoute(val includeConsent: Boolean = true) : NavKey
 @Serializable data object MenuRoute : NavKey
 @Serializable data object ProfileRoute : NavKey
+@Serializable data object TipsTricksRoute : NavKey
 @Serializable data object AboutRoute : NavKey
 
 /** The generic name a destination is reported under. */
@@ -42,6 +43,7 @@ fun NavKey.telemetryScreen(): TelemetryScreen? = when (this) {
     is OnboardingRoute -> TelemetryScreen.Onboarding
     MenuRoute -> TelemetryScreen.Menu
     ProfileRoute -> TelemetryScreen.Profile
+    TipsTricksRoute -> TelemetryScreen.TipsTricks
     AboutRoute -> TelemetryScreen.About
     else -> null
 }

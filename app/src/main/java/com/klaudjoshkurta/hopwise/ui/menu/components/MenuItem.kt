@@ -29,7 +29,7 @@ import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /** Which palette colour a menu icon sits on. */
-enum class MenuItemTint { Yellow, Blue, Coral }
+enum class MenuItemTint { Yellow, Blue, Coral, Neutral }
 
 /** A rounded card that groups [MenuItem]s; put a [MenuDivider] between them. */
 @Composable
@@ -60,6 +60,7 @@ fun MenuItem(
         MenuItemTint.Yellow -> colors.secondaryContainer to colors.onSecondaryContainer
         MenuItemTint.Blue -> colors.primaryContainer to colors.onPrimaryContainer
         MenuItemTint.Coral -> colors.tertiaryContainer to colors.onTertiaryContainer
+        MenuItemTint.Neutral -> colors.surfaceContainerHighest to colors.onSurfaceVariant
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,

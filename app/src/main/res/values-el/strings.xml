@@ -9,13 +9,10 @@
     <string name="onboarding_intro_title">Καλώς ήρθατε στο Hopwise</string>
     <string name="onboarding_intro_body">Καρφιτσώστε μέρη στον χάρτη και κρατήστε τις εργασίες σας εκεί που τις χρειάζεστε.</string>
     <string name="onboarding_get_started">Ας ξεκινήσουμε</string>
+    <string name="onboarding_next">Επόμενο</string>
+    <string name="onboarding_skip_tutorial">Παράλειψη οδηγού</string>
+    <string name="onboarding_tutorial_page">Διαφάνεια %1$d από %2$d</string>
     <string name="onboarding_step">Βήμα %1$d από %2$d</string>
-    <string name="onboarding_feature_places_title">Καρφιτσώστε τα μέρη σας</string>
-    <string name="onboarding_feature_places_body">Προσθέστε αυτοκόλλητους δείκτες στον χάρτη με δικά σας εικονίδια και χρώματα.</string>
-    <string name="onboarding_feature_nearby_title">Εργασίες γύρω σας</string>
-    <string name="onboarding_feature_nearby_body">Δείτε εργασίες ομαδοποιημένες ανά μέρος εντός 500 μ. και σημειώστε όσες ολοκληρώνετε.</string>
-    <string name="onboarding_feature_general_title">Και γενικές εργασίες</string>
-    <string name="onboarding_feature_general_body">Κρατήστε εργασίες χωρίς τοποθεσία μαζί με τα μέρη σας, αποθηκευμένες τοπικά στο κινητό.</string>
     <string name="onboarding_location_title">Βρείτε εργασίες γύρω σας</string>
     <string name="onboarding_location_body">Επιτρέψτε την τοποθεσία για να κεντράρει ο χάρτης, να αποθηκεύετε μέρη εκεί που βρίσκεστε και να βλέπετε εργασίες εντός 500 μ.</string>
     <string name="onboarding_location_point_open_title">Μόνο όταν τη χρειάζεστε</string>
@@ -38,14 +35,44 @@
 
     <!-- Navigation & Menu -->
     <string name="nav_todos">Εργασίες</string>
+    <string name="nav_tips_tricks">Συμβουλές &amp; Κόλπα</string>
     <string name="nav_settings">Ρυθμίσεις</string>
     <string name="nav_about">Σχετικά</string>
     <string name="menu_todos_subtitle">Εργασίες χωρίς τοποθεσία</string>
+    <string name="menu_tips_subtitle">Σύντομοι οδηγοί για το πώς λειτουργεί το Hopwise</string>
     <string name="menu_settings_subtitle">Γλώσσα, εμφάνιση και απόρρητο</string>
     <string name="menu_about_subtitle">Έκδοση, απόρρητο και ευχαριστίες</string>
 
+    <!-- Tutorial & Tips & Tricks -->
+    <string name="tips_intro">Δείτε πώς να αξιοποιήσετε στο έπακρο το Hopwise — μπορείτε να επιστρέφετε σε αυτούς τους οδηγούς όποτε θέλετε.</string>
+    <string name="tip_pin_place_badge">Χάρτης</string>
+    <string name="tip_pin_place_title">Καρφιτσώστε τα μέρη σας στον χάρτη</string>
+    <string name="tip_pin_place_body">Κρατήστε πατημένο οπουδήποτε στον χάρτη μέχρι να γεμίσει ο κύκλος, ή πατήστε Νέο μέρος και τις προτάσεις για να προσθέσετε έναν αυτοκόλλητο δείκτη.</string>
+    <string name="tip_pin_place_pro">Πατήστε Νέο μέρος ή ένα έτοιμο chip όπως Σπίτι ή Δουλειά για αναζήτηση διεύθυνσης.</string>
+    <string name="tip_pin_place_cd">Κινούμενη εικόνα που δείχνει τον κύκλο παρατεταμένου πατήματος να γεμίζει στον χάρτη και να προσθέτει δείκτη καφετέριας.</string>
+    <string name="tip_place_todos_badge">Λίστες</string>
+    <string name="tip_place_todos_title">Κρατήστε εργασίες σε κάθε μέρος</string>
+    <string name="tip_place_todos_body">Πατήστε οποιοδήποτε μέρος για να ανοίξετε τη λίστα του, να σβήσετε όσα ολοκληρώνετε, ή πατήστε + στο επάνω pill για γρήγορη προσθήκη.</string>
+    <string name="tip_place_todos_pro">Ο συνολικός αριθμός ενεργών εργασιών ενημερώνεται ζωντανά στο επάνω διακεκομμένο pill.</string>
+    <string name="tip_place_todos_cd">Κινούμενη εικόνα που δείχνει εργασίες να ολοκληρώνονται στην καρτέλα ενός σούπερ μάρκετ.</string>
+    <string name="tip_nearby_reminders_badge">Υπενθυμίσεις</string>
+    <string name="tip_nearby_reminders_title">Ειδοποίηση μόλις φτάσετε</string>
+    <string name="tip_nearby_reminders_body">Τα μέρη ταξινομούνται κατά απόσταση ώστε τα κοντινά να είναι πρώτα. Ενεργοποιήστε τις υπενθυμίσεις άφιξης για ειδοποίηση εντός 500 μ.</string>
+    <string name="tip_nearby_reminders_pro">Μπορείτε να ενεργοποιείτε ή να απενεργοποιείτε τις υπενθυμίσεις ξεχωριστά για κάθε μέρος.</string>
+    <string name="tip_nearby_reminders_cd">Κινούμενη εικόνα που δείχνει την τοποθεσία να μπαίνει στη ζώνη 500 μέτρων ενός φαρμακείου και να εμφανίζεται ειδοποίηση άφιξης.</string>
+    <string name="tip_general_todos_badge">Σύρετε</string>
+    <string name="tip_general_todos_title">Σύρετε κάθε εργασία σε ένα μέρος</string>
+    <string name="tip_general_todos_body">Οι εργασίες χωρίς μέρος εμφανίζονται στην κάτω καρτέλα. Κρατήστε πατημένη μια εργασία και σύρετέ τη απευθείας πάνω σε έναν δείκτη στον χάρτη ή σε μια γραμμή μέρους.</string>
+    <string name="tip_general_todos_pro">Μπορείτε επίσης να διαχειριστείτε όλες τις γενικές εργασίες στο Μενού → Εργασίες.</string>
+    <string name="tip_general_todos_cd">Κινούμενη εικόνα που δείχνει μια εργασία να σύρεται από την κάτω καρτέλα πάνω σε έναν δείκτη καταστήματος στον χάρτη.</string>
+
     <!-- Home & Map -->
     <string name="map_places">Χάρτης αποθηκευμένων μερών</string>
+    <string name="home_unassigned_todos_title">Εργασίες χωρίς μέρος</string>
+    <string name="home_unassigned_todos_hint">Κρατήστε &amp; σύρετε σε μέρος</string>
+    <string name="home_drag_drop_prompt">Αφήστε σε ένα μέρος</string>
+    <string name="home_drag_drop_target">Αφήστε για καρφίτσωμα στο %1$s</string>
+    <string name="home_drag_drop_pinned">Καρφιτσώθηκε στο %1$s</string>
     <string name="location_use_my_location">Χρήση της τοποθεσίας μου</string>
     <string name="map_recenter">Πίσω στην τοποθεσία μου</string>
     <string name="location_open_settings">Ρυθμίσεις εφαρμογής</string>
@@ -156,6 +183,11 @@
         <item quantity="one">%d ανοιχτή εργασία</item>
         <item quantity="other">%d ανοιχτές εργασίες</item>
     </plurals>
+    <plurals name="home_active_todos">
+        <item quantity="one">%d ενεργή εργασία</item>
+        <item quantity="other">%d ενεργές εργασίες</item>
+    </plurals>
+    <string name="home_no_active_todos">Καμία ενεργή εργασία</string>
     <string name="cd_delete_todo">Διαγραφή εργασίας</string>
 
     <!-- Quick Add Todo & Place Search -->

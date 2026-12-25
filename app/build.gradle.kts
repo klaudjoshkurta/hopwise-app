@@ -100,9 +100,10 @@ dependencies {
     implementation(libs.maplibre.compose)
     runtimeOnly(libs.maplibre.compose.runtime.opengl)
 
-    /** Images (DiceBear avatars & Lucide SVG marker icons) */
+    /** Images (DiceBear avatars, Lucide SVG marker icons & tutorial GIFs) */
     implementation(libs.coil.compose)
     implementation(libs.coil.svg)
+    implementation(libs.coil.gif)
     implementation(libs.coil.network.okhttp)
 
     /** Location */

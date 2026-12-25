@@ -24,6 +24,7 @@ import com.klaudjoshkurta.hopwise.ui.menu.MenuScreen
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingScreen
 import com.klaudjoshkurta.hopwise.ui.profile.ProfileScreen
 import com.klaudjoshkurta.hopwise.ui.settings.SettingsScreen
+import com.klaudjoshkurta.hopwise.ui.tips.TipsTricksScreen
 import com.klaudjoshkurta.hopwise.ui.todo.AddTodoScreen
 import com.klaudjoshkurta.hopwise.ui.todo.AssignTodoLocationScreen
 import com.klaudjoshkurta.hopwise.ui.todo.GeneralTodosScreen
@@ -178,11 +179,13 @@ fun HopwiseNavigation(
                     onBack = goBack,
                     onEditProfile = { navigate(ProfileRoute) },
                     onOpenTodos = { navigate(GeneralTodosRoute) },
+                    onOpenTips = { navigate(TipsTricksRoute) },
                     onOpenSettings = { navigate(SettingsRoute) },
                     onOpenAbout = { navigate(AboutRoute) },
                 )
             }
             entry<ProfileRoute> { ProfileScreen(onBack = goBack) }
+            entry<TipsTricksRoute> { TipsTricksScreen(onBack = goBack) }
             entry<SettingsRoute> { SettingsScreen(onBack = goBack) }
             entry<AboutRoute> { AboutScreen(onBack = goBack) }
         },
