@@ -1,0 +1,87 @@
+package com.klaudjoshkurta.hopwise.data.repository
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
+import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
+import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
+import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
+
+class LocalMarkerRepository @Inject constructor(
+    private val store: DataStore<Preferences>,
+) : MarkerRepository {
+    private val key = stringPreferencesKey("saved_markers")
+    private val generalTodosKey = stringPreferencesKey("general_todos")
+
+    private fun read(prefs: Preferences): List<SavedMarker> =
+        prefs[key]?.let { Json.decodeFromString<List<SavedMarker>>(it) }.orEmpty()
+
+    private fun readGeneralTodos(prefs: Preferences): List<MarkerTodo> =
+        prefs[generalTodosKey]?.let { Json.decodeFromString<List<MarkerTodo>>(it) }.orEmpty()
+
+    override val markers = store.data.map(::read).distinctUntilChanged()
+
+    override val generalTodos = store.data.map(::readGeneralTodos).distinctUntilChanged()
+
+    override suspend fun add(marker: SavedMarker) {
+        store.edit { prefs ->
+            prefs[key] = Json.encodeToString(read(prefs) + marker)
+        }
+    }
+
+    override suspend fun addTodo(markerId: String, todo: MarkerTodo) {
+        updateMarker(markerId) { it.copy(todos = it.todos + todo) }
+    }
+
+    override suspend fun toggleTodo(markerId: String, todoId: String) {
+        updateMarker(markerId) { marker ->
+            marker.copy(
+                todos = marker.todos.map { todo ->
+                    if (todo.id == todoId) todo.copy(done = !todo.done) else todo
+                },
+            )
+        }
+    }
+
+    override suspend fun deleteTodo(markerId: String, todoId: String) {
+        updateMarker(markerId) { marker ->
+            marker.copy(todos = marker.todos.filterNot { it.id == todoId })
+        }
+    }
+
+    override suspend fun addGeneralTodo(todo: MarkerTodo) {
+        store.edit { prefs ->
+            prefs[generalTodosKey] = Json.encodeToString(readGeneralTodos(prefs) + todo)
+        }
+    }
+
+    override suspend fun toggleGeneralTodo(todoId: String) {
+        store.edit { prefs ->
+            val updated = readGeneralTodos(prefs).map { todo ->
+                if (todo.id == todoId) todo.copy(done = !todo.done) else todo
+            }
+            prefs[generalTodosKey] = Json.encodeToString(updated)
+        }
+    }
+
+    override suspend fun deleteGeneralTodo(todoId: String) {
+        store.edit { prefs ->
+            val updated = readGeneralTodos(prefs).filterNot { it.id == todoId }
+            prefs[generalTodosKey] = Json.encodeToString(updated)
+        }
+    }
+
+    private suspend fun updateMarker(markerId: String, transform: (SavedMarker) -> SavedMarker) {
+        store.edit { prefs ->
+            val updated = read(prefs).map { marker ->
+                if (marker.id == markerId) transform(marker) else marker
+            }
+            prefs[key] = Json.encodeToString(updated)
+        }
+    }
+}

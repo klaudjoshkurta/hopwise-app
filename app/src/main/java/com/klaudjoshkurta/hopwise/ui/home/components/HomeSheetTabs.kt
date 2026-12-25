@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 
 /** The two lists the Home sheet can show. */
-enum class HomeSheetTab(@StringRes val label: Int) {
+enum class HomeSheetTab(@param:StringRes val label: Int) {
     Nearby(R.string.tab_nearby),
-    Favorites(R.string.tab_favorites),
+    Places(R.string.tab_places),
 }
 
 /** A pill-shaped segmented control: grey track, the selected tab raised in white. */

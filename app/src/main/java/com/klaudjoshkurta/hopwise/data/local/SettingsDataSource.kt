@@ -11,15 +11,11 @@ import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.PrivacyConsent
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.UUID
-import javax.inject.Inject
 
-/**
- * Small key-value settings in Preferences DataStore (the coroutine-based replacement for
- * SharedPreferences; think of it as an async localStorage that exposes a Flow).
- */
+/** Small key-value settings in Preferences DataStore. */
 class SettingsDataSource @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
@@ -53,23 +49,6 @@ class SettingsDataSource @Inject constructor(
         }
     }
 
-    /** Stop codes opened from search, newest first. */
-    val recentStopCodes: Flow<List<String>> = dataStore.data.map { prefs ->
-        prefs[RECENT_STOPS]?.split(RECENT_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty()
-    }
-
-    /** Moves [stopCode] to the front of the recents, keeping at most [limit]. */
-    suspend fun addRecentStop(stopCode: String, limit: Int) {
-        dataStore.edit { prefs ->
-            val current = prefs[RECENT_STOPS]?.split(RECENT_SEPARATOR)?.filter { it.isNotBlank() }.orEmpty()
-            prefs[RECENT_STOPS] = (listOf(stopCode) + (current - stopCode)).take(limit).joinToString(RECENT_SEPARATOR)
-        }
-    }
-
-    suspend fun clearRecentStops() {
-        dataStore.edit { it.remove(RECENT_STOPS) }
-    }
-
     /** The privacy choices, or null if the user has never answered the consent screen. */
     val privacyConsent: Flow<PrivacyConsent?> = dataStore.data.map { prefs ->
         val version = prefs[CONSENT_POLICY_VERSION] ?: return@map null
@@ -90,31 +69,14 @@ class SettingsDataSource @Inject constructor(
         }
     }
 
-    /**
-     * Random anonymous reporter ID persisted on this device for community stop reports.
-     * Generated lazily on first use inside a single [DataStore.edit] so concurrent callers get the
-     * same ID. Never shown, logged, or sent to analytics.
-     */
-    suspend fun reporterId(): String {
-        val prefs = dataStore.edit { mutable ->
-            if (mutable[COMMUNITY_REPORTER_ID].isNullOrBlank()) {
-                mutable[COMMUNITY_REPORTER_ID] = UUID.randomUUID().toString()
-            }
-        }
-        return requireNotNull(prefs[COMMUNITY_REPORTER_ID])
-    }
-
     private companion object {
         val CONSENT_USAGE_STATISTICS = booleanPreferencesKey("consent_usage_statistics")
         val CONSENT_CRASH_REPORTS = booleanPreferencesKey("consent_crash_reports")
         val CONSENT_DECIDED_AT = longPreferencesKey("consent_decided_at")
         val CONSENT_POLICY_VERSION = intPreferencesKey("consent_policy_version")
-        val COMMUNITY_REPORTER_ID = stringPreferencesKey("community_reporter_id")
         val LANGUAGE = stringPreferencesKey("language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PROFILE_NAME = stringPreferencesKey("profile_name")
         val PROFILE_AVATAR = stringPreferencesKey("profile_avatar")
-        val RECENT_STOPS = stringPreferencesKey("recent_stops")
-        const val RECENT_SEPARATOR = ","
     }
 }

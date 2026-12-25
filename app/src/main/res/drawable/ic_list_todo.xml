@@ -1,0 +1,21 @@
+<!-- Lucide "list-todo" icon (ISC license, lucide.dev), converted to a vector drawable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:autoMirrored="false"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,5h4a1,1 0,0 1,1 1v4a1,1 0,0 1,-1 1H4a1,1 0,0 1,-1 -1V6a1,1 0,0 1,1 -1z"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M3,17l2,2l4,-4M13,6h8M13,12h8M13,18h8"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

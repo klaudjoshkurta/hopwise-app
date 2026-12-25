@@ -1,0 +1,447 @@
+package com.klaudjoshkurta.hopwise.ui.marker
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLengthTrim
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
+import com.klaudjoshkurta.hopwise.domain.model.DataResult
+import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
+import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
+import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
+import com.klaudjoshkurta.hopwise.ui.home.components.DARK_STYLE
+import com.klaudjoshkurta.hopwise.ui.home.components.POSITRON_STYLE
+import com.klaudjoshkurta.hopwise.ui.theme.InkBlack
+import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.interaction.MapInteractions
+import org.maplibre.compose.map.MaplibreMap
+import org.maplibre.compose.map.StyleLoadState
+import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.overlay.MapOverlay
+import org.maplibre.compose.overlay.include
+import org.maplibre.compose.style.BaseStyle
+import org.maplibre.spatialk.geojson.Position
+
+private enum class AddMarkerStep { Name, Appearance }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddMarkerScreen(
+    onBack: () -> Unit,
+    initialPoint: GeoPoint? = null,
+    vm: MarkerViewModel = hiltViewModel(),
+) {
+    var step by rememberSaveable { mutableStateOf(AddMarkerStep.Name) }
+    val nameState = rememberTextFieldState()
+    var icon by rememberSaveable { mutableStateOf("map-pin") }
+    var color by rememberSaveable { mutableIntStateOf(DEFAULT_MARKER_COLOR) }
+
+    val permission = rememberLocationPermissionState()
+    LifecycleResumeEffect(permission) {
+        permission.refresh()
+        onPauseOrDispose { }
+    }
+    val granted = permission.status == LocationPermissionStatus.Granted
+    val hasExplicitPoint = initialPoint != null
+    LaunchedEffect(granted, hasExplicitPoint) {
+        if (!hasExplicitPoint && granted && vm.position == null) vm.locate()
+    }
+    LaunchedEffect(vm.saved) { if (vm.saved) onBack() }
+
+    val handleBack = {
+        if (!vm.saving) {
+            when (step) {
+                AddMarkerStep.Name -> onBack()
+                AddMarkerStep.Appearance -> step = AddMarkerStep.Name
+            }
+        }
+    }
+    BackHandler(enabled = step == AddMarkerStep.Appearance) { handleBack() }
+
+    val context = LocalContext.current
+    val point = initialPoint ?: (vm.position as? DataResult.Success)?.data
+    val name = nameState.text.toString()
+    val canContinue = name.isNotBlank()
+    val canSave = canContinue && point != null && (hasExplicitPoint || granted) && !vm.saving
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.marker_add)) },
+                navigationIcon = {
+                    IconButton(onClick = handleBack, enabled = !vm.saving) {
+                        Icon(painterResource(R.drawable.ic_arrow_left), stringResource(R.string.cd_back))
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+                    when (step) {
+                        AddMarkerStep.Name -> Button(
+                            onClick = { step = AddMarkerStep.Appearance },
+                            enabled = canContinue,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.onboarding_continue),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        AddMarkerStep.Appearance -> Button(
+                            onClick = { vm.save(name, icon, color, point) },
+                            enabled = canSave,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.marker_save),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        AnimatedContent(
+            targetState = step,
+            transitionSpec = {
+                val forward = targetState.ordinal > initialState.ordinal
+                slideInHorizontally { if (forward) it else -it } togetherWith
+                    slideOutHorizontally { if (forward) -it else it }
+            },
+            label = "addMarkerStep",
+            modifier = Modifier.fillMaxSize().padding(padding),
+        ) { currentStep ->
+            when (currentStep) {
+                AddMarkerStep.Name -> MarkerNameStep(
+                    nameState = nameState,
+                    onNext = { if (nameState.text.isNotBlank()) step = AddMarkerStep.Appearance },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                AddMarkerStep.Appearance -> {
+                    val preview: @Composable (Modifier) -> Unit = { modifier ->
+                        Box(modifier, contentAlignment = Alignment.Center) {
+                            when {
+                                !hasExplicitPoint && !granted -> {
+                                    val settings = permission.status == LocationPermissionStatus.PermanentlyDenied
+                                    Button(onClick = { if (settings) context.openAppSettings() else permission.request() }) {
+                                        Text(stringResource(if (settings) R.string.nearby_open_settings else R.string.nearby_use_location))
+                                    }
+                                }
+                                point != null -> {
+                                    val center = Position(latitude = point.latitude, longitude = point.longitude)
+                                    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                                    val map = rememberMapState(
+                                        baseStyle = BaseStyle.Uri(if (dark) DARK_STYLE else POSITRON_STYLE),
+                                        initialCameraPosition = CameraPosition(center = center, zoom = 16.0),
+                                    ) {}
+                                    MaplibreMap(Modifier.fillMaxSize(), state = map, interactions = MapInteractions.None) {
+                                        include(MapOverlay.AttributionOnly)
+                                    }
+                                    if (map.style.loadState != StyleLoadState.Ready) {
+                                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer)) {
+                                            Text(
+                                                "%.5f, %.5f".format(java.util.Locale.ROOT, point.latitude, point.longitude),
+                                                Modifier.align(Alignment.BottomCenter).padding(10.dp),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                        }
+                                    }
+                                    // The preview map is locked to the saved point. Keep the pin visible without tiles.
+                                    MarkerPin(
+                                        name = name.trim().ifEmpty { stringResource(R.string.marker_name) },
+                                        icon = icon,
+                                        color = Color(color),
+                                        modifier = Modifier.layout { measurable, constraints ->
+                                            val pin = measurable.measure(constraints)
+                                            layout(pin.width, pin.height) {
+                                                pin.place(0, -minOf(pin.height / 2, (constraints.maxHeight - pin.height) / 2))
+                                            }
+                                        },
+                                    )
+                                    if (!hasExplicitPoint && !permission.isPrecise) {
+                                        Surface(Modifier.align(Alignment.TopStart).padding(10.dp), shape = CircleShape) {
+                                            Text(
+                                                stringResource(R.string.marker_approximate),
+                                                Modifier.padding(8.dp),
+                                                style = MaterialTheme.typography.labelMedium,
+                                            )
+                                        }
+                                    }
+                                }
+                                vm.position is DataResult.Failure -> Column(
+                                    Modifier.padding(16.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(stringResource(R.string.nearby_location_unavailable))
+                                    TextButton(onClick = vm::locate) { Text(stringResource(R.string.retry)) }
+                                }
+                                else -> CircularProgressIndicator()
+                            }
+                        }
+                    }
+
+                    val picker: @Composable (Modifier) -> Unit = { modifier ->
+                        Column(modifier.padding(horizontal = 18.dp)) {
+                            if (vm.failed) {
+                                Text(
+                                    text = stringResource(R.string.marker_error),
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                            }
+                            val unavailable = remember { mutableStateListOf<String>() }
+                            LazyVerticalGrid(
+                                columns = GridCells.Adaptive(52.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                contentPadding = PaddingValues(top = 12.dp, bottom = 12.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                item(span = { GridItemSpan(maxLineSpan) }, key = "color_header") {
+                                    Text(
+                                        text = stringResource(R.string.marker_color),
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                }
+                                item(span = { GridItemSpan(maxLineSpan) }, key = "color_picker") {
+                                    MarkerColorPicker(
+                                        selectedColor = color,
+                                        onSelect = { color = it },
+                                        modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+                                    )
+                                }
+                                item(span = { GridItemSpan(maxLineSpan) }, key = "icon_header") {
+                                    Text(
+                                        text = stringResource(R.string.marker_icon),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                }
+                                items(markerIcons.filterNot { it in unavailable }, key = { it }) { item ->
+                                    val selected = item == icon
+                                    var ready by remember(item) { mutableStateOf(if (selected) true else null) }
+                                    Surface(
+                                        selected = selected,
+                                        onClick = {
+                                            if (ready == true) {
+                                                icon = item
+                                            }
+                                        },
+                                        color = Color.Transparent,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier.height(56.dp).semantics { contentDescription = item.replace('-', ' ') },
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            if (selected) {
+                                                MarkerStickerIcon(
+                                                    icon = item,
+                                                    stickerColor = Color(color),
+                                                    iconSize = 26.dp,
+                                                    borderWidth = 4.5.dp,
+                                                    shadowBlur = 2.dp,
+                                                )
+                                            } else {
+                                                MarkerGlyph(item, LocalContentColor.current, Modifier.size(24.dp)) { loaded ->
+                                                    ready = loaded
+                                                    if (!loaded && item !in unavailable) unavailable.add(item)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if (unavailable.isNotEmpty()) {
+                                    item(span = { GridItemSpan(maxLineSpan) }) {
+                                        TextButton(onClick = { unavailable.clear() }) {
+                                            Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(18.dp))
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(stringResource(R.string.marker_retry_icons))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        if (maxWidth > maxHeight && maxWidth >= 540.dp) {
+                            Row {
+                                preview(Modifier.weight(1f).fillMaxHeight())
+                                picker(Modifier.weight(1f).fillMaxHeight())
+                            }
+                        } else {
+                            Column {
+                                preview(Modifier.weight(if (this@BoxWithConstraints.maxHeight < 450.dp) 0.55f else 1f).fillMaxWidth())
+                                picker(Modifier.weight(1f).fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarkerNameStep(
+    nameState: TextFieldState,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    Column(
+        modifier = modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.marker_name),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BasicTextField(
+            state = nameState,
+            inputTransformation = InputTransformation.maxLengthTrim(64),
+            lineLimits = TextFieldLineLimits.SingleLine,
+            textStyle = MaterialTheme.typography.headlineMedium.copy(
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
+            onKeyboardAction = { onNext() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+            decorator = { innerTextField ->
+                Box(Modifier.fillMaxWidth()) {
+                    if (nameState.text.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.marker_name_placeholder),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                        )
+                    }
+                    innerTextField()
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun MarkerColorPicker(
+    selectedColor: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(markerColors, key = { it.argb }) { (argb, labelRes) ->
+            val selected = argb == selectedColor
+            val label = stringResource(labelRes)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (selected) {
+                            Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .selectable(
+                        selected = selected,
+                        role = Role.RadioButton,
+                    ) { onSelect(argb) }
+                    .semantics { contentDescription = label },
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color(argb))
+                        .border(1.dp, InkBlack.copy(alpha = 0.14f), CircleShape),
+                ) {
+                    if (selected) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = InkBlack,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
