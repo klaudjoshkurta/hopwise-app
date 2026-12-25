@@ -28,6 +28,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -94,25 +96,33 @@ fun HomeNearbySheet(
     onOpenAppSettings: () -> Unit,
     onOpenMenu: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().fillMaxHeight()) {
+    Column(
+        modifier = Modifier.fillMaxWidth().fillMaxHeight()
+    ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 20.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.tab_places),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeAddButton(onClick = onAddTodo)
-                HomeAvatarButton(avatarId = avatarId, onClick = onOpenMenu)
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(
+                onClick = onAddTodo,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_plus),
+                    contentDescription = null
+                )
             }
+            HomeAvatarButton(avatarId = avatarId, onClick = onOpenMenu)
         }
-        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        ) {
             placesSection(
                 markers = markers,
                 userLocation = userLocation,

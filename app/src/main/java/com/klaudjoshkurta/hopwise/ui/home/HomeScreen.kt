@@ -296,8 +296,11 @@ fun HomeScreen(
         scaffoldState = scaffoldState,
         modifier = modifier,
         sheetPeekHeight = peekHeight,
-        sheetDragHandle = { HomeSheetHandle(fullyExpanded = sheetState.targetValue == SheetValue.Expanded) },
-        // White in the light theme, the regular dark surface in the dark theme.
+        sheetDragHandle = {
+            HomeSheetHandle(
+                fullyExpanded = sheetState.targetValue == SheetValue.Expanded
+            )
+        },
         sheetContainerColor = MaterialTheme.colorScheme.surface,
         sheetContent = {
             AnimatedContent(
