@@ -15,18 +15,28 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
@@ -44,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -74,6 +85,9 @@ import kotlinx.coroutines.launch
 /** Height of the sheet when collapsed: handle, header and first items. */
 private val SheetPeekHeight = 240.dp
 
+/** Slightly taller while empty so the sticker hero, starter chips, and action buttons fit cleanly. */
+private val EmptySheetPeekHeight = 310.dp
+
 /** A bit taller while a marker's details and todos are shown. */
 private val DetailSheetPeekHeight = 400.dp
 
@@ -90,6 +104,7 @@ private val MapButtonMargin = 16.dp
 @Composable
 fun HomeScreen(
     onAddMarker: (GeoPoint?) -> Unit,
+    onAddStarterPlace: (name: String, icon: String, color: Int) -> Unit,
     onEditMarker: (markerId: String) -> Unit,
     onQuickAddTodo: (searchBias: GeoPoint?) -> Unit,
     onAddTodo: (markerId: String) -> Unit,
@@ -237,6 +252,7 @@ fun HomeScreen(
     var mapCenter by remember { mutableStateOf<GeoPoint?>(null) }
     // True while the camera has drifted away from the user pin; shows "back to my location".
     var awayFromUser by remember { mutableStateOf(false) }
+    var mapHintDismissed by rememberSaveable { mutableStateOf(false) }
 
     val mapDescription = stringResource(R.string.map_places)
     val sheetState = rememberStandardBottomSheetState(skipHiddenState = true)
@@ -244,7 +260,11 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val navBarHeight = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
     val showingDetails = selectedMarker != null
-    val targetPeekHeight = navBarHeight + if (showingDetails) DetailSheetPeekHeight else SheetPeekHeight
+    val targetPeekHeight = navBarHeight + when {
+        showingDetails -> DetailSheetPeekHeight
+        markers.isEmpty() -> EmptySheetPeekHeight
+        else -> SheetPeekHeight
+    }
     val peekHeight by animateDpAsState(targetValue = targetPeekHeight, label = "sheetPeekHeight")
 
     val openMarker: (String) -> Unit = { markerId ->
@@ -306,10 +326,15 @@ fun HomeScreen(
                     HomeNearbySheet(
                         markers = markers,
                         userLocation = state.userLocation,
+                        hasLocationPermission = permission.status == LocationPermissionStatus.Granted,
+                        locationPermanentlyDenied = permission.status == LocationPermissionStatus.PermanentlyDenied,
                         avatarId = state.avatarId,
                         onOpenMarker = openMarkerFromList,
                         onAddTodo = { onQuickAddTodo(mapCenter ?: state.userLocation) },
                         onAddPlace = { onAddMarker(null) },
+                        onAddStarterPlace = onAddStarterPlace,
+                        onUseLocation = useLocation,
+                        onOpenAppSettings = openAppSettings,
                         onOpenMenu = onOpenMenu,
                     )
                 }
@@ -334,6 +359,18 @@ fun HomeScreen(
                     .fillMaxSize()
                     .semantics { contentDescription = mapDescription },
             )
+            // Subtle first-run hint pill surfacing the map long-press gesture while no places exist.
+            AnimatedVisibility(
+                visible = markers.isEmpty() && !mapHintDismissed,
+                enter = fadeIn() + scaleIn(initialScale = 0.92f),
+                exit = fadeOut() + scaleOut(targetScale = 0.92f),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 14.dp, start = 20.dp, end = 20.dp),
+            ) {
+                MapEmptyHintPill(onDismiss = { mapHintDismissed = true })
+            }
             // Centred just above the sheet's top edge, following it as the sheet is dragged. Only
             // there once the user has panned away from their own pin.
             AnimatedVisibility(
@@ -410,6 +447,46 @@ fun HomeScreen(
 /** Where the camera should go once nearby location is known. */
 private fun NearbyState.cameraTarget(): GeoPoint? =
     (this as? NearbyState.Content)?.userLocation
+
+@Composable
+private fun MapEmptyHintPill(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onDismiss,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 9.dp, bottom = 9.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_marker_map_pin),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.map_empty_long_press_hint),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                painter = painterResource(R.drawable.ic_x),
+                contentDescription = stringResource(R.string.cd_close),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
 
 private fun Context.hasForegroundLocationPermission(): Boolean =
     ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==

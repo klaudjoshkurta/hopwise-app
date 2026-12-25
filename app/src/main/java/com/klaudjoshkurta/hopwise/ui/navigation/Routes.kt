@@ -15,6 +15,8 @@ import kotlinx.serialization.Serializable
     val longitude: Double? = null,
     val editMarkerId: String? = null,
     val initialName: String? = null,
+    val initialIcon: String? = null,
+    val initialColor: Int? = null,
     val initialTodoTitle: String? = null,
     val initialTodoNotes: String = "",
     val moveGeneralTodoId: String? = null,

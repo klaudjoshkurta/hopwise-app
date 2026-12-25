@@ -82,6 +82,8 @@ fun AddMarkerScreen(
     initialPoint: GeoPoint? = null,
     editMarkerId: String? = null,
     initialName: String? = null,
+    initialIcon: String? = null,
+    initialColor: Int? = null,
     initialTodoTitle: String? = null,
     initialTodoNotes: String = "",
     moveGeneralTodoId: String? = null,
@@ -94,8 +96,8 @@ fun AddMarkerScreen(
 
     var step by rememberSaveable { mutableStateOf(AddMarkerStep.Name) }
     val nameState = rememberTextFieldState(initialText = if (isEditing) "" else initialName.orEmpty())
-    var icon by rememberSaveable { mutableStateOf("map-pin") }
-    var color by rememberSaveable { mutableIntStateOf(DEFAULT_MARKER_COLOR) }
+    var icon by rememberSaveable { mutableStateOf(if (isEditing) "map-pin" else initialIcon ?: "map-pin") }
+    var color by rememberSaveable { mutableIntStateOf(if (isEditing) DEFAULT_MARKER_COLOR else initialColor ?: DEFAULT_MARKER_COLOR) }
     var seeded by rememberSaveable(editMarkerId) { mutableStateOf(false) }
 
     // Optional place selected via Photon search on Step 1.

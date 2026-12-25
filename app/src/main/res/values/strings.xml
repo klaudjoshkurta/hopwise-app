@@ -159,8 +159,14 @@
     <string name="marker_todos_all_done">All done</string>
     <string name="nearby_todos_empty_title">No todos within 500 m</string>
     <string name="nearby_todos_empty_body">Long-press the map or tap + to add a place and attach todos to it.</string>
-    <string name="places_empty_title">No places yet</string>
-    <string name="places_empty_body">Long-press anywhere on the map or tap + to save your first place.</string>
+    <string name="places_empty_title">Pin your first place</string>
+    <string name="places_empty_body">Pick a starter below, or long-press anywhere on the map.</string>
+    <string name="map_empty_long_press_hint">Long-press the map to pin a place</string>
+    <string name="starter_place_home">Home</string>
+    <string name="starter_place_work">Work</string>
+    <string name="starter_place_supermarket">Supermarket</string>
+    <string name="starter_place_pharmacy">Pharmacy</string>
+    <string name="starter_place_coffee">Coffee</string>
     <string name="general_todos_empty_body">Add todos that aren\'t tied to a specific place.</string>
     <plurals name="marker_open_todos">
         <item quantity="one">%d open todo</item>

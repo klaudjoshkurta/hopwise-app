@@ -65,6 +65,15 @@ fun HopwiseNavigation(
                     onAddMarker = { point ->
                         navigate(AddMarkerRoute(latitude = point?.latitude, longitude = point?.longitude))
                     },
+                    onAddStarterPlace = { name, icon, color ->
+                        navigate(
+                            AddMarkerRoute(
+                                initialName = name,
+                                initialIcon = icon,
+                                initialColor = color,
+                            ),
+                        )
+                    },
                     onEditMarker = { markerId -> navigate(AddMarkerRoute(editMarkerId = markerId)) },
                     onQuickAddTodo = { bias ->
                         navigate(
@@ -109,6 +118,8 @@ fun HopwiseNavigation(
                     initialPoint = initialPoint,
                     editMarkerId = route.editMarkerId,
                     initialName = route.initialName,
+                    initialIcon = route.initialIcon,
+                    initialColor = route.initialColor,
                     initialTodoTitle = route.initialTodoTitle,
                     initialTodoNotes = route.initialTodoNotes,
                     moveGeneralTodoId = route.moveGeneralTodoId,

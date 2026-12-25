@@ -154,8 +154,14 @@
     <string name="marker_todos_all_done">Ολοκληρώθηκαν</string>
     <string name="nearby_todos_empty_title">Δεν υπάρχουν εργασίες εντός 500 μ.</string>
     <string name="nearby_todos_empty_body">Κρατήστε πατημένο στον χάρτη ή πατήστε + για να προσθέσετε ένα μέρος με εργασίες.</string>
-    <string name="places_empty_title">Δεν υπάρχουν μέρη ακόμα</string>
-    <string name="places_empty_body">Κρατήστε πατημένο στον χάρτη ή πατήστε + για να αποθηκεύσετε το πρώτο σας μέρος.</string>
+    <string name="places_empty_title">Καρφιτσώστε το πρώτο σας μέρος</string>
+    <string name="places_empty_body">Διαλέξτε μια πρόταση παρακάτω ή κρατήστε πατημένο τον χάρτη.</string>
+    <string name="map_empty_long_press_hint">Κρατήστε πατημένο τον χάρτη για καρφίτσωμα</string>
+    <string name="starter_place_home">Σπίτι</string>
+    <string name="starter_place_work">Δουλειά</string>
+    <string name="starter_place_supermarket">Σούπερ μάρκετ</string>
+    <string name="starter_place_pharmacy">Φαρμακείο</string>
+    <string name="starter_place_coffee">Καφές</string>
     <string name="general_todos_empty_body">Προσθέστε εργασίες που δεν συνδέονται με κάποιο συγκεκριμένο μέρος.</string>
     <plurals name="marker_open_todos">
         <item quantity="one">%d ανοιχτή εργασία</item>
