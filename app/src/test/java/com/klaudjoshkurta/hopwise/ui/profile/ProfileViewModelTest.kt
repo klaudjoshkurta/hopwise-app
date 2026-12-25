@@ -2,7 +2,9 @@ package com.klaudjoshkurta.hopwise.ui.profile
 
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.SavePrivacyConsentUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.SaveProfileUseCase
+import com.klaudjoshkurta.hopwise.testing.FakeConsentRepository
 import com.klaudjoshkurta.hopwise.testing.FakeProfileRepository
 import com.klaudjoshkurta.hopwise.testing.MainDispatcherRule
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingViewModel
@@ -45,11 +47,27 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `OnboardingViewModel manages onboarding profile independently`() = runTest(main.dispatcher) {
-        val repo = FakeProfileRepository()
-        val vm = OnboardingViewModel(saveProfile = SaveProfileUseCase(repo))
+    fun `OnboardingViewModel manages onboarding profile and privacy consent independently`() = runTest(main.dispatcher) {
+        val profileRepo = FakeProfileRepository()
+        val consentRepo = FakeConsentRepository()
+        val vm = OnboardingViewModel(
+            saveProfile = SaveProfileUseCase(profileRepo),
+            savePrivacyConsent = SavePrivacyConsentUseCase(consentRepo) { 1_000L },
+        )
 
         assertFalse(vm.uiState.value.canFinish)
+        assertFalse(vm.uiState.value.usageStatistics)
+        assertFalse(vm.uiState.value.crashReports)
+
+        var consentSaved = false
+        vm.saveConsent(usageStatistics = false, crashReports = true) { consentSaved = true }
+        runCurrent()
+
+        assertTrue(consentSaved)
+        assertFalse(consentRepo.consent.value!!.usageStatistics)
+        assertTrue(consentRepo.consent.value!!.crashReports)
+        assertFalse(vm.uiState.value.usageStatistics)
+        assertTrue(vm.uiState.value.crashReports)
 
         vm.onNameChange("Nikos")
         assertTrue(vm.uiState.value.canFinish)
@@ -59,6 +77,6 @@ class ProfileViewModelTest {
         runCurrent()
 
         assertTrue(finished)
-        assertEquals("Nikos", repo.profile.value?.name)
+        assertEquals("Nikos", profileRepo.profile.value?.name)
     }
 }

@@ -36,14 +36,17 @@ fun HopwiseApp(
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
         return
     }
-    // Privacy choices come first (first launch, or the policy changed). Once saved, this flips and
-    // the app carries on where it would have opened.
-    if (consentNeeded == true) {
+    // Existing users see standalone consent if the privacy policy version changed. On a fresh
+    // install (no profile yet), onboarding runs first and includes the consent step before profile
+    // creation; Firebase remains disabled in the manifest until consent is saved.
+    if (profileExists && consentNeeded == true) {
         ConsentScreen(modifier)
         return
     }
     // Created once with the right first screen, then saved across rotation and process death.
-    val backStack = rememberNavBackStack(if (profileExists) HomeRoute else OnboardingRoute)
+    val backStack = rememberNavBackStack(
+        if (profileExists) HomeRoute else OnboardingRoute(includeConsent = consentNeeded == true),
+    )
 
     // When opened from an arrival reminder notification, return to Home so it can open that place.
     LaunchedEffect(pendingMarkerId, profileExists) {

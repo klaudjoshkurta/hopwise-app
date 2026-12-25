@@ -18,7 +18,9 @@
     <string name="onboarding_feature_general_body">Κρατήστε εργασίες χωρίς τοποθεσία μαζί με τα μέρη σας, αποθηκευμένες τοπικά στο κινητό.</string>
     <string name="onboarding_location_title">Βρείτε εργασίες γύρω σας</string>
     <string name="onboarding_location_body">Επιτρέψτε την τοποθεσία για να κεντράρει ο χάρτης, να αποθηκεύετε μέρη εκεί που βρίσκεστε και να βλέπετε εργασίες εντός 500 μ.</string>
+    <string name="onboarding_location_point_open_title">Μόνο όταν τη χρειάζεστε</string>
     <string name="onboarding_location_point_open">Μόνο όσο το Hopwise είναι ανοιχτό, εκτός αν ενεργοποιήσετε τις υπενθυμίσεις άφιξης.</string>
+    <string name="onboarding_location_point_settings_title">Πάντα υπό τον έλεγχό σας</string>
     <string name="onboarding_location_point_settings">Μπορείτε να το αλλάξετε όποτε θέλετε από τις ρυθμίσεις του τηλεφώνου.</string>
     <string name="onboarding_location_allow">Να επιτρέπεται η τοποθεσία</string>
     <string name="onboarding_location_skip">Όχι τώρα</string>
@@ -80,12 +82,12 @@
 
     <!-- Privacy consent (first launch, Settings → Privacy) -->
     <string name="consent_title">Βοηθήστε να βελτιωθεί το Hopwise</string>
-    <string name="consent_body">Με τη συγκατάθεσή σας, το Hopwise μπορεί να στέλνει ανώνυμα στατιστικά χρήσης (Google Analytics for Firebase) και αναφορές σφαλμάτων (Firebase Crashlytics). Μας βοηθούν να δούμε ποιες λειτουργίες χρησιμοποιούνται και να διορθώνουμε σφάλματα. Τίποτα δεν χρησιμοποιείται για διαφημίσεις, και το όνομα, το άβαταρ, τα αποθηκευμένα μέρη, οι εργασίες και η τοποθεσία σας δεν στέλνονται ποτέ. Μπορείτε να το αλλάξετε οποτεδήποτε από τις Ρυθμίσεις.</string>
+    <string name="consent_body">Προαιρετικά μοιραστείτε ανώνυμα στατιστικά χρήσης και αναφορές σφαλμάτων για τη βελτίωση της εφαρμογής. Τίποτα δεν χρησιμοποιείται για διαφημίσεις, και το όνομα, το άβαταρ, τα αποθηκευμένα μέρη, οι εργασίες και η τοποθεσία σας δεν στέλνονται ποτέ.</string>
     <string name="consent_usage_title">Στατιστικά χρήσης</string>
-    <string name="consent_usage_body">Ανώνυμες μετρήσεις για το ποιες οθόνες και λειτουργίες χρησιμοποιούνται.</string>
+    <string name="consent_usage_body">Ανώνυμες μετρήσεις οθονών και λειτουργιών που χρησιμοποιούνται (Google Analytics for Firebase).</string>
     <string name="consent_crash_title">Αναφορές σφαλμάτων</string>
-    <string name="consent_crash_body">Τεχνικές λεπτομέρειες που στέλνονται όταν η εφαρμογή κλείνει απροσδόκητα, ώστε να το διορθώσουμε.</string>
-    <string name="consent_no_effect">Το Hopwise λειτουργεί ακριβώς το ίδιο ό,τι κι αν επιλέξετε.</string>
+    <string name="consent_crash_body">Τεχνικές λεπτομέρειες όταν η εφαρμογή κλείνει απροσδόκητα, ώστε να το διορθώσουμε (Firebase Crashlytics).</string>
+    <string name="consent_no_effect">Το Hopwise λειτουργεί ακριβώς το ίδιο ό,τι κι αν επιλέξετε. Μπορείτε να το αλλάξετε οποτεδήποτε στις Ρυθμίσεις.</string>
     <string name="consent_privacy_link">Διαβάστε την πολιτική απορρήτου</string>
     <string name="consent_save">Αποθήκευση επιλογών</string>
     <string name="consent_reject_all">Απόρριψη όλων</string>

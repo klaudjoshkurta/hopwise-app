@@ -89,8 +89,9 @@ fun HopwiseNavigation(
                     onPendingMarkerHandled = onPendingMarkerHandled,
                 )
             }
-            entry<OnboardingRoute> {
+            entry<OnboardingRoute> { route ->
                 OnboardingScreen(
+                    includeConsent = route.includeConsent,
                     // Onboarding is done for good: Home replaces it, so back leaves the app.
                     onFinished = {
                         backStack.clear()

@@ -11,6 +11,7 @@
     <string name="onboarding_intro_body">Pin places on the map and keep location-based todos right where you need them.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_step_short" translatable="false">%1$d/%2$d</string>
     <string name="onboarding_feature_places_title">Pin your places</string>
     <string name="onboarding_feature_places_body">Drop custom sticker markers anywhere on the map with your own icons and colors.</string>
     <string name="onboarding_feature_nearby_title">Todos around you</string>
@@ -19,7 +20,9 @@
     <string name="onboarding_feature_general_body">Keep general todos alongside your saved places, stored privately on your phone.</string>
     <string name="onboarding_location_title">Find todos around you</string>
     <string name="onboarding_location_body">Allow location to center the map, save places where you are, and see todos within 500 m.</string>
+    <string name="onboarding_location_point_open_title">Only when you need it</string>
     <string name="onboarding_location_point_open">Only while Hopwise is open, unless you turn on arrival reminders.</string>
+    <string name="onboarding_location_point_settings_title">Always under your control</string>
     <string name="onboarding_location_point_settings">You can change this anytime in your phone\'s settings.</string>
     <string name="onboarding_location_allow">Allow location</string>
     <string name="onboarding_location_skip">Not now</string>
@@ -85,12 +88,12 @@
 
     <!-- Privacy consent (first launch, Settings → Privacy) -->
     <string name="consent_title">Help improve Hopwise</string>
-    <string name="consent_body">With your permission, Hopwise can send anonymous usage statistics (Google Analytics for Firebase) and crash reports (Firebase Crashlytics). They help us see which features are used and fix crashes. Nothing is used for ads, and your name, avatar, saved places, todos and location are never sent. You can change this anytime in Settings.</string>
+    <string name="consent_body">Optionally share anonymous usage statistics and crash reports to help fix bugs and improve features. Nothing is used for ads, and your name, avatar, saved places, todos and location are never sent.</string>
     <string name="consent_usage_title">Usage statistics</string>
-    <string name="consent_usage_body">Anonymous counts of which screens and features are used.</string>
+    <string name="consent_usage_body">Anonymous counts of screens and features used (Google Analytics for Firebase).</string>
     <string name="consent_crash_title">Crash reports</string>
-    <string name="consent_crash_body">Technical details sent when the app crashes, so we can fix it.</string>
-    <string name="consent_no_effect">Hopwise works exactly the same whatever you choose.</string>
+    <string name="consent_crash_body">Technical details sent when the app crashes, so we can fix it (Firebase Crashlytics).</string>
+    <string name="consent_no_effect">Hopwise works exactly the same whatever you choose. You can change this anytime in Settings.</string>
     <string name="consent_privacy_link">Read the privacy policy</string>
     <string name="consent_save">Save choices</string>
     <string name="consent_reject_all">Reject all</string>
