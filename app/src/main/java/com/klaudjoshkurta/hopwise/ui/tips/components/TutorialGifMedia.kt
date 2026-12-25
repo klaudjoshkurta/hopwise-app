@@ -65,7 +65,8 @@ fun rememberTutorialGifImageLoader(): ImageLoader {
 }
 
 /**
- * Displays a looping tutorial GIF from `res/raw` inside a bordered 16:10 rounded frame.
+ * Displays a looping tutorial GIF from `res/raw` inside a bordered 9:8 rounded frame matching
+ * the recorded app viewports.
  * In Compose Previews, renders the first frame synchronously so layouts can be inspected visually.
  */
 @Composable
@@ -88,7 +89,7 @@ fun TutorialGifMedia(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(16f / 10f),
+            .aspectRatio(9f / 8f),
     ) {
         if (isPreview) {
             val firstFrame = remember(gifRes, resources) {
