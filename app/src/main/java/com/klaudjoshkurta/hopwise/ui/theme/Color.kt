@@ -19,6 +19,20 @@ import androidx.compose.ui.graphics.Color
 /** Dark ink used for sticker outlines and text on light/yellow surfaces. */
 val InkBlack = Color(0xFF1C1B19)
 
+/** Blue fill used for the live user location dot over the map. */
+val UserLocationDotBlue = Color(0xFF1674ED)
+
+/** Pastel sticker backing palette for map markers and starter chips. */
+val StickerWhite = Color(0xFFFFFFFF)
+val StickerSkyBlue = Color(0xFF75CCF4)
+val StickerGreen = Color(0xFF8BE28B)
+val StickerYellow = Color(0xFFFFDF73)
+val StickerCoral = Color(0xFFFFA585)
+val StickerPink = Color(0xFFFF8DB8)
+val StickerPurple = Color(0xFFC4A5E5)
+val StickerMint = Color(0xFF7AE0D0)
+val StickerPeriwinkle = Color(0xFFA2B6F7)
+
 // Light scheme
 val LightPrimary = Color(0xFF2F6FCB)
 val LightOnPrimary = Color.White

@@ -1,12 +1,6 @@
 package com.klaudjoshkurta.hopwise.ui.home
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -29,16 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
@@ -60,7 +51,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,10 +64,12 @@ import com.klaudjoshkurta.hopwise.ui.home.components.HomeMap
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapAttribution
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMapFocus
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeMarkerSheet
-import com.klaudjoshkurta.hopwise.ui.home.components.HomeNearbySheet
+import com.klaudjoshkurta.hopwise.ui.home.components.HomePlacesSheet
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButton
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeRecenterButtonHeight
 import com.klaudjoshkurta.hopwise.ui.home.components.HomeSheetHandle
+import com.klaudjoshkurta.hopwise.ui.home.components.rememberArrivalReminderPermissionController
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 import com.klaudjoshkurta.hopwise.utils.openWalkingDirections
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -96,9 +88,8 @@ private val MapButtonMargin = 16.dp
 
 /**
  * The start screen: the map edge to edge, with a permanent sheet that can be dragged up but not
- * hidden. The sheet lists nearby todos (within 500 m) or all saved places; tapping a marker opens
- * its details and todos in place. The `+` button opens task-first Quick Add, long-pressing the map
- * drops a new place pin, and the avatar opens the menu.
+ * hidden. The sheet lists all saved places (with `+` and avatar buttons in the sheet header);
+ * tapping a marker opens its details, arrival reminder toggle, and todos in place.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,30 +105,27 @@ fun HomeScreen(
     onPendingMarkerHandled: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val markers by viewModel.markers.collectAsStateWithLifecycle(emptyList())
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val markers = state.markers
     val context = LocalContext.current
 
-    // Forwards the system permission dialog's result to the ViewModel.
     val permission = rememberLocationPermissionState { status ->
         when (status) {
-            LocationPermissionStatus.Granted -> viewModel.onLoadNearby()
+            LocationPermissionStatus.Granted -> viewModel.onLoadLocation()
             LocationPermissionStatus.Denied -> viewModel.onLocationPermissionDenied(permanently = false)
             LocationPermissionStatus.PermanentlyDenied -> viewModel.onLocationPermissionDenied(permanently = true)
             LocationPermissionStatus.NotRequested -> Unit
         }
     }
 
-    // Permission may change in system settings while we're in the background.
     LifecycleResumeEffect(permission) {
         permission.refresh()
         onPauseOrDispose { }
     }
 
-    // Already granted earlier → start locating and centre the map straight away.
     LaunchedEffect(permission.status) {
-        if (permission.status == LocationPermissionStatus.Granted && state.nearby is NearbyState.Idle) {
-            viewModel.onLoadNearby()
+        if (permission.status == LocationPermissionStatus.Granted && state.locationState is HomeLocationState.Idle) {
+            viewModel.onLoadLocation()
         }
     }
 
@@ -149,108 +137,24 @@ fun HomeScreen(
                 askedForPrecise = true
                 permission.request()
             }
-            else -> viewModel.onLoadNearby()
+            else -> viewModel.onLoadLocation()
         }
     }
     val openAppSettings: () -> Unit = { context.openAppSettings() }
 
-    // Arrival reminder permission chain: foreground -> POST_NOTIFICATIONS -> prominent disclosure -> background.
-    var pendingReminderMarkerId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showBackgroundDisclosure by rememberSaveable { mutableStateOf(false) }
+    val reminderPermissions = rememberArrivalReminderPermissionController(
+        onForegroundGranted = {
+            permission.refresh()
+            if (permission.status == LocationPermissionStatus.Granted) viewModel.onLoadLocation()
+        },
+        onSetMarkerReminder = viewModel::onSetMarkerReminder,
+    )
 
-    val backgroundLocationLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        val markerId = pendingReminderMarkerId
-        pendingReminderMarkerId = null
-        if (markerId != null && (granted || context.hasBackgroundLocationPermission())) {
-            viewModel.onSetMarkerReminder(markerId, enabled = true)
-        }
-    }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        val markerId = pendingReminderMarkerId ?: return@rememberLauncherForActivityResult
-        if (granted || context.hasNotificationPermission()) {
-            if (context.hasBackgroundLocationPermission()) {
-                pendingReminderMarkerId = null
-                viewModel.onSetMarkerReminder(markerId, enabled = true)
-            } else {
-                showBackgroundDisclosure = true
-            }
-        } else {
-            pendingReminderMarkerId = null
-        }
-    }
-
-    val reminderForegroundLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { results ->
-        permission.refresh()
-        val markerId = pendingReminderMarkerId ?: return@rememberLauncherForActivityResult
-        val granted = results.values.any { it } || context.hasForegroundLocationPermission()
-        if (!granted) {
-            pendingReminderMarkerId = null
-            return@rememberLauncherForActivityResult
-        }
-        viewModel.onLoadNearby()
-        when {
-            !context.hasNotificationPermission() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            !context.hasBackgroundLocationPermission() -> {
-                showBackgroundDisclosure = true
-            }
-            else -> {
-                pendingReminderMarkerId = null
-                viewModel.onSetMarkerReminder(markerId, enabled = true)
-            }
-        }
-    }
-
-    val onToggleReminder: (markerId: String, enabled: Boolean) -> Unit = { markerId, enabled ->
-        if (!enabled) {
-            pendingReminderMarkerId = null
-            showBackgroundDisclosure = false
-            viewModel.onSetMarkerReminder(markerId, enabled = false)
-        } else {
-            when {
-                !context.hasForegroundLocationPermission() -> {
-                    pendingReminderMarkerId = markerId
-                    reminderForegroundLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
-                        ),
-                    )
-                }
-                !context.hasNotificationPermission() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-                    pendingReminderMarkerId = markerId
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-                !context.hasBackgroundLocationPermission() -> {
-                    pendingReminderMarkerId = markerId
-                    showBackgroundDisclosure = true
-                }
-                else -> {
-                    pendingReminderMarkerId = null
-                    viewModel.onSetMarkerReminder(markerId, enabled = true)
-                }
-            }
-        }
-    }
-
-    // Bumped by the locate button so the map re-centres even if the location didn't change.
     var recenterSignal by rememberSaveable { mutableIntStateOf(0) }
-    // The marker whose details the sheet shows; null shows the Places list.
     var selectedMarkerId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedMarker = selectedMarkerId?.let { id -> markers.firstOrNull { it.id == id } }
-    // Where to fly the camera when a place is picked from the list.
     var mapFocus by remember { mutableStateOf<HomeMapFocus?>(null) }
-    // Current camera center, used as Photon search bias when adding a todo or place.
     var mapCenter by remember { mutableStateOf<GeoPoint?>(null) }
-    // True while the camera has drifted away from the user pin; shows "back to my location".
     var awayFromUser by remember { mutableStateOf(false) }
     var mapHintDismissed by rememberSaveable { mutableStateOf(false) }
 
@@ -278,17 +182,21 @@ fun HomeScreen(
     val closeDetails = { selectedMarkerId = null }
     BackHandler(enabled = showingDetails, onBack = closeDetails)
 
-    // Deep-link from an arrival reminder notification: fly to and open that place's checklist.
-    LaunchedEffect(pendingMarkerId, markers) {
-        val targetId = pendingMarkerId ?: return@LaunchedEffect
-        val target = markers.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
-        openMarkerFromList(target)
-        onPendingMarkerHandled()
+    // Deep-link from an arrival reminder notification: open if present, or clear if deleted.
+    LaunchedEffect(pendingMarkerId, state.markers, state.markersLoaded) {
+        when (val resolution = resolvePendingMarker(pendingMarkerId, state.markers, state.markersLoaded)) {
+            PendingMarkerResolution.Waiting -> Unit
+            is PendingMarkerResolution.Open -> {
+                openMarkerFromList(resolution.marker)
+                onPendingMarkerHandled()
+            }
+            PendingMarkerResolution.NotFound -> onPendingMarkerHandled()
+        }
     }
 
     val recenter = {
         recenterSignal++
-        val denied = state.nearby as? NearbyState.PermissionDenied
+        val denied = state.locationState as? HomeLocationState.PermissionDenied
         if (denied?.permanently == true) openAppSettings() else useLocation()
     }
 
@@ -298,7 +206,7 @@ fun HomeScreen(
         sheetPeekHeight = peekHeight,
         sheetDragHandle = {
             HomeSheetHandle(
-                fullyExpanded = sheetState.targetValue == SheetValue.Expanded
+                fullyExpanded = sheetState.targetValue == SheetValue.Expanded,
             )
         },
         sheetContainerColor = MaterialTheme.colorScheme.surface,
@@ -313,6 +221,7 @@ fun HomeScreen(
                     HomeMarkerSheet(
                         marker = marker,
                         userLocation = state.userLocation,
+                        reminderEffectivelyActive = marker.remindOnArrival && reminderPermissions.hasAllPermissions,
                         onClose = closeDetails,
                         onDirections = { context.openWalkingDirections(it) },
                         onEdit = { onEditMarker(marker.id) },
@@ -323,10 +232,10 @@ fun HomeScreen(
                         onAddTodo = { onAddTodo(marker.id) },
                         onToggleTodo = { todoId -> viewModel.onToggleMarkerTodo(marker.id, todoId) },
                         onDeleteTodo = { todoId -> viewModel.onDeleteMarkerTodo(marker.id, todoId) },
-                        onToggleReminder = { enabled -> onToggleReminder(marker.id, enabled) },
+                        onToggleReminder = { enabled -> reminderPermissions.toggle(marker.id, enabled) },
                     )
                 } else {
-                    HomeNearbySheet(
+                    HomePlacesSheet(
                         markers = markers,
                         userLocation = state.userLocation,
                         hasLocationPermission = permission.status == LocationPermissionStatus.Granted,
@@ -344,27 +253,24 @@ fun HomeScreen(
             }
         },
     ) {
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        val spacing = HopwiseTheme.spacing
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val mapHeightPx = constraints.maxHeight
             HomeMap(
                 markers = markers,
                 userLocation = state.userLocation,
-                cameraTarget = state.userLocation ?: state.nearby.cameraTarget(),
+                cameraTarget = state.userLocation ?: state.locationState.cameraTarget(),
                 recenterSignal = recenterSignal,
                 focus = mapFocus,
                 onOpenMarker = openMarker,
                 onAwayFromUserChange = { awayFromUser = it },
                 onLongPress = { point -> onAddMarker(point) },
                 onCameraCenterChange = { mapCenter = it },
-                // Centre the camera in the part of the map the collapsed sheet leaves visible.
                 viewportInsets = PaddingValues(bottom = targetPeekHeight),
                 modifier = Modifier
                     .fillMaxSize()
                     .semantics { contentDescription = mapDescription },
             )
-            // Subtle first-run hint pill surfacing the map long-press gesture while no places exist.
             AnimatedVisibility(
                 visible = markers.isEmpty() && !mapHintDismissed,
                 enter = fadeIn() + scaleIn(initialScale = 0.92f),
@@ -372,12 +278,10 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 14.dp, start = 20.dp, end = 20.dp),
+                    .padding(top = 14.dp, start = spacing.xl, end = spacing.xl),
             ) {
                 MapEmptyHintPill(onDismiss = { mapHintDismissed = true })
             }
-            // Centred just above the sheet's top edge, following it as the sheet is dragged. Only
-            // there once the user has panned away from their own pin.
             AnimatedVisibility(
                 visible = awayFromUser,
                 enter = fadeIn() + scaleIn(initialScale = 0.8f),
@@ -389,75 +293,35 @@ fun HomeScreen(
                             ?: (mapHeightPx - targetPeekHeight.toPx())
                         IntOffset(
                             x = 0,
-                            // Leaves room for the map attribution between the button and the sheet.
-                            y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx() - 8.dp.toPx()).roundToInt(),
+                            y = (sheetTop - HomeRecenterButtonHeight.toPx() - MapButtonMargin.toPx() - spacing.sm.toPx()).roundToInt(),
                         )
                     },
             ) {
                 HomeRecenterButton(onClick = recenter)
             }
-            // The tiles' licences ask for this on screen: bottom-left of the visible map, just above the sheet.
             HomeMapAttribution(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
+                    .align(Alignment.TopCenter)
                     .offset {
                         val sheetTop = runCatching { sheetState.requireOffset() }.getOrNull()
                             ?: (mapHeightPx - targetPeekHeight.toPx())
-                        IntOffset(x = 8.dp.roundToPx(), y = (sheetTop - 20.dp.toPx()).roundToInt())
+                        IntOffset(x = spacing.sm.roundToPx(), y = (sheetTop - spacing.xl.toPx()).roundToInt())
                     },
             )
         }
     }
-
-    if (showBackgroundDisclosure) {
-        AlertDialog(
-            onDismissRequest = {
-                showBackgroundDisclosure = false
-                pendingReminderMarkerId = null
-            },
-            title = { Text(stringResource(R.string.reminder_disclosure_title)) },
-            text = { Text(stringResource(R.string.reminder_disclosure_body)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showBackgroundDisclosure = false
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                        } else {
-                            val markerId = pendingReminderMarkerId
-                            pendingReminderMarkerId = null
-                            if (markerId != null) {
-                                viewModel.onSetMarkerReminder(markerId, enabled = true)
-                            }
-                        }
-                    },
-                ) {
-                    Text(stringResource(R.string.onboarding_continue))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showBackgroundDisclosure = false
-                        pendingReminderMarkerId = null
-                    },
-                ) {
-                    Text(stringResource(R.string.onboarding_location_skip))
-                }
-            },
-        )
-    }
 }
 
-/** Where the camera should go once nearby location is known. */
-private fun NearbyState.cameraTarget(): GeoPoint? =
-    (this as? NearbyState.Content)?.userLocation
+/** Where the camera should go once initial location is known. */
+private fun HomeLocationState.cameraTarget(): GeoPoint? =
+    (this as? HomeLocationState.Content)?.userLocation
 
 @Composable
 private fun MapEmptyHintPill(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = HopwiseTheme.spacing
     Surface(
         onClick = onDismiss,
         shape = CircleShape,
@@ -469,7 +333,7 @@ private fun MapEmptyHintPill(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 9.dp, bottom = 9.dp),
+            modifier = Modifier.padding(start = 14.dp, end = spacing.md, top = 9.dp, bottom = 9.dp),
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_marker_map_pin),
@@ -477,12 +341,12 @@ private fun MapEmptyHintPill(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(spacing.sm))
             Text(
                 text = stringResource(R.string.map_empty_long_press_hint),
                 style = MaterialTheme.typography.labelLarge,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(spacing.sm))
             Icon(
                 painter = painterResource(R.drawable.ic_x),
                 contentDescription = stringResource(R.string.cd_close),
@@ -492,19 +356,3 @@ private fun MapEmptyHintPill(
         }
     }
 }
-
-private fun Context.hasForegroundLocationPermission(): Boolean =
-    ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-        PackageManager.PERMISSION_GRANTED ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-        PackageManager.PERMISSION_GRANTED
-
-private fun Context.hasNotificationPermission(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-        PackageManager.PERMISSION_GRANTED
-
-private fun Context.hasBackgroundLocationPermission(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
-        PackageManager.PERMISSION_GRANTED

@@ -18,8 +18,10 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.klaudjoshkurta.hopwise.data.geofence.ArrivalNotificationHelper
+import com.klaudjoshkurta.hopwise.data.geofence.GeofenceManager
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
+import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLanguageUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveThemeModeUseCase
 import com.klaudjoshkurta.hopwise.ui.app.HopwiseApp
@@ -27,6 +29,7 @@ import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -41,6 +44,8 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var observeLanguage: ObserveLanguageUseCase
     @Inject lateinit var observeThemeMode: ObserveThemeModeUseCase
+    @Inject lateinit var markerRepository: MarkerRepository
+    @Inject lateinit var geofenceManager: GeofenceManager
 
     private var pendingMarkerId by mutableStateOf<String?>(null)
 
@@ -48,9 +53,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        if (savedInstanceState == null) {
-            pendingMarkerId = intent?.getStringExtra(ArrivalNotificationHelper.EXTRA_MARKER_ID)
-        }
+        pendingMarkerId = savedInstanceState?.getString(STATE_PENDING_MARKER_ID)
+            ?: intent?.getStringExtra(ArrivalNotificationHelper.EXTRA_MARKER_ID)
 
         lifecycleScope.launch {
             observeLanguage().distinctUntilChanged().collect(::applyLanguage)
@@ -82,6 +86,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Re-sync geofences whenever returning from system settings so newly granted or revoked
+        // precise/background/notification permissions take effect immediately.
+        lifecycleScope.launch {
+            geofenceManager.sync(markerRepository.markers.first())
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PENDING_MARKER_ID, pendingMarkerId)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -96,6 +114,10 @@ class MainActivity : AppCompatActivity() {
         if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != desired.toLanguageTags()) {
             AppCompatDelegate.setApplicationLocales(desired)
         }
+    }
+
+    private companion object {
+        const val STATE_PENDING_MARKER_ID = "pending_marker_id"
     }
 }
 

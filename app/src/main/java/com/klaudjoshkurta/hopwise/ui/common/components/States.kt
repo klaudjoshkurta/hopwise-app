@@ -17,33 +17,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
+/** Centered empty-state layout with an optional icon, supporting copy, and primary action. */
 @Composable
-fun EmptyState(
+fun HopwiseEmptyState(
     title: String,
     modifier: Modifier = Modifier,
     message: String? = null,
@@ -52,74 +45,33 @@ fun EmptyState(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(HopwiseTheme.spacing.sm),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(HopwiseTheme.spacing.xxl),
     ) {
         if (icon != null) {
-            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         if (message != null) {
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
         action?.invoke()
     }
 }
 
-@Composable
-fun ErrorState(
-    title: String,
-    message: String,
-    retryLabel: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    EmptyState(
-        title = title,
-        message = message,
-        icon = R.drawable.ic_error,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        action = { AppButton(text = retryLabel, onClick = onRetry, icon = R.drawable.ic_refresh) },
-    )
-}
-
-/** "Offline · updated X min ago" strip shown above cached content. */
-@Composable
-fun OfflineBanner(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Icon(painterResource(R.drawable.ic_cloud_off), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(text, style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
-/** A refresh failed for a reason other than being offline; cached content still shows below. */
-@Composable
-fun ErrorBanner(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Icon(painterResource(R.drawable.ic_error), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(text, style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
-/** Pulsing placeholder rows shown while the first data loads. */
+/** Pulsing placeholder rows shown while initial screen settings load. */
 @Composable
 fun SkeletonList(loadingDescription: String, modifier: Modifier = Modifier, rows: Int = 6) {
     val transition = rememberInfiniteTransition(label = "skeleton")
@@ -129,46 +81,58 @@ fun SkeletonList(loadingDescription: String, modifier: Modifier = Modifier, rows
         animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
         label = "skeletonAlpha",
     )
+    val spacing = HopwiseTheme.spacing
     Column(
         modifier = modifier
             .fillMaxWidth()
             .semantics { contentDescription = loadingDescription },
     ) {
         repeat(rows) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.md),
+            ) {
                 Box(
-                    Modifier.size(width = 48.dp, height = 28.dp).alpha(alpha)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)),
+                    Modifier
+                        .size(width = 48.dp, height = 28.dp)
+                        .alpha(alpha)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall),
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(spacing.md))
                 Box(
-                    Modifier.weight(1f).height(16.dp).alpha(alpha)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp)),
+                    Modifier
+                        .weight(1f)
+                        .height(16.dp)
+                        .alpha(alpha)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall),
                 )
             }
         }
     }
 }
 
-/**
- * Re-composes its content every [intervalMillis] with the current time, so "updated X ago"
- * labels keep counting up without the ViewModel having to tick.
- */
+@Preview(name = "Empty State Light")
 @Composable
-fun WithCurrentTime(intervalMillis: Long = 15_000, content: @Composable (nowMillis: Long) -> Unit) {
-    LocalFixedTime.current?.let { fixed ->
-        content(fixed)
-        return
+private fun HopwiseEmptyStateLightPreview() {
+    HopwiseTheme(darkTheme = false) {
+        HopwiseEmptyState(
+            title = "No todos yet",
+            message = "Add a todo to remember when you're at this place.",
+            icon = R.drawable.ic_list_todo,
+            action = { HopwiseButton(text = "Add first todo", onClick = {}, icon = R.drawable.ic_plus) },
+        )
     }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(intervalMillis) {
-        while (true) {
-            delay(intervalMillis)
-            now = System.currentTimeMillis()
-        }
-    }
-    content(now)
 }
 
-/** Previews (and any future UI tests) provide a fixed "now" here so relative times are deterministic. */
-val LocalFixedTime = staticCompositionLocalOf<Long?> { null }
+@Preview(name = "Empty State Dark")
+@Composable
+private fun HopwiseEmptyStateDarkPreview() {
+    HopwiseTheme(darkTheme = true) {
+        HopwiseEmptyState(
+            title = "No todos yet",
+            message = "Add a todo to remember when you're at this place.",
+            icon = R.drawable.ic_list_todo,
+            action = { HopwiseButton(text = "Add first todo", onClick = {}, icon = R.drawable.ic_plus) },
+        )
+    }
+}

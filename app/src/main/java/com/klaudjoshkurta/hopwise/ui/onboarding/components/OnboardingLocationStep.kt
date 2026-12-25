@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,14 +32,12 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
-import com.klaudjoshkurta.hopwise.ui.common.components.AppIconButton
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseIconButton
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingStep
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /**
  * The middle onboarding step: why Hopwise wants location, on a blue card with a large pin.
- * "Allow location" shows the system dialog (the screen moves on once the user answers); "Not now"
- * skips it. If location is already allowed, or Android won't show the dialog again, there's just
- * "Continue". Home still asks later if it's skipped here.
  */
 @Composable
 fun OnboardingLocationStep(
@@ -50,6 +47,7 @@ fun OnboardingLocationStep(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val spacing = HopwiseTheme.spacing
     val granted = permission.status == LocationPermissionStatus.Granted
     val canAsk = !granted && permission.status != LocationPermissionStatus.PermanentlyDenied
     Column(
@@ -61,9 +59,9 @@ fun OnboardingLocationStep(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 4.dp, end = 20.dp, top = 4.dp),
+                .padding(start = spacing.xs, end = spacing.xl, top = spacing.xs),
         ) {
-            AppIconButton(
+            HopwiseIconButton(
                 icon = R.drawable.ic_arrow_left,
                 contentDescription = stringResource(R.string.cd_back),
                 onClick = onBack,
@@ -75,14 +73,14 @@ fun OnboardingLocationStep(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = spacing.xl, vertical = spacing.sm),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp)
-                    .background(colors.primaryContainer, RoundedCornerShape(32.dp)),
+                    .background(colors.primaryContainer, MaterialTheme.shapes.extraLarge),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -112,41 +110,40 @@ fun OnboardingLocationStep(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(spacing.sm))
             Text(
                 text = stringResource(R.string.onboarding_location_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.onSurfaceVariant,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(spacing.xxl))
             LocationPoint(R.drawable.ic_smartphone, stringResource(R.string.onboarding_location_point_open))
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(spacing.md))
             LocationPoint(R.drawable.ic_settings, stringResource(R.string.onboarding_location_point_settings))
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = spacing.xl, end = spacing.xl, top = spacing.sm, bottom = spacing.md),
         ) {
             if (canAsk) {
                 OnboardingButton(
                     text = stringResource(R.string.onboarding_location_allow),
                     onClick = permission::request,
                 )
-                TextButton(onClick = onNext, modifier = Modifier.padding(top = 4.dp)) {
+                TextButton(onClick = onNext, modifier = Modifier.padding(top = spacing.xs)) {
                     Text(stringResource(R.string.onboarding_location_skip), style = MaterialTheme.typography.titleSmall)
                 }
             } else {
                 OnboardingButton(
                     text = stringResource(R.string.onboarding_continue),
                     onClick = onNext,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = spacing.sm),
                 )
             }
         }
     }
 }
 
-/** A small icon in a soft disc next to one reassuring sentence. */
 @Composable
 private fun LocationPoint(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -164,7 +161,7 @@ private fun LocationPoint(@DrawableRes icon: Int, text: String, modifier: Modifi
                 modifier = Modifier.size(18.dp),
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(HopwiseTheme.spacing.md))
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }

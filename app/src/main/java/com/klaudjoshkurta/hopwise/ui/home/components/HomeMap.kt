@@ -34,6 +34,7 @@ import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.marker.MarkerPin
+import com.klaudjoshkurta.hopwise.ui.theme.UserLocationDotBlue
 import kotlin.math.pow
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -240,7 +241,7 @@ private fun UserLocationMarker(
                 .shadow(elevation = 4.dp, shape = CircleShape)
                 .background(Color.White, CircleShape)
                 .padding(USER_DOT_BORDER)
-                .background(Color(0xFF1674ED), CircleShape),
+                .background(UserLocationDotBlue, CircleShape),
         )
     }
 }

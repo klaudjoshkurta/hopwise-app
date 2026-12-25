@@ -20,16 +20,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.AppIconButton
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseIconButton
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingStep
 import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileForm
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /**
  * The last onboarding step: back and the step dots on top, a bold title, the shared
- * [ProfileForm], and "Done" pinned at the bottom (above the keyboard). "Done" is enabled once
- * [canFinish] (a non-blank name, not already saving).
+ * [ProfileForm], and "Done" pinned at the bottom (above the keyboard).
  */
 @Composable
 fun OnboardingProfileStep(
@@ -44,6 +43,7 @@ fun OnboardingProfileStep(
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = HopwiseTheme.spacing
     Column(
         modifier
             .fillMaxSize()
@@ -54,9 +54,9 @@ fun OnboardingProfileStep(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 4.dp, end = 20.dp, top = 4.dp),
+                .padding(start = spacing.xs, end = spacing.xl, top = spacing.xs),
         ) {
-            AppIconButton(
+            HopwiseIconButton(
                 icon = R.drawable.ic_arrow_left,
                 contentDescription = stringResource(R.string.cd_back),
                 onClick = onBack,
@@ -68,22 +68,22 @@ fun OnboardingProfileStep(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = spacing.xl),
         ) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(spacing.sm))
             Text(
                 text = stringResource(R.string.profile_create_title),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(spacing.sm))
             Text(
                 text = stringResource(R.string.profile_create_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(spacing.xxl))
             ProfileForm(
                 name = name,
                 onNameChange = onNameChange,
@@ -92,13 +92,13 @@ fun OnboardingProfileStep(
                 onAvatarSelected = onAvatarSelected,
                 onShuffleAvatars = onShuffleAvatars,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(spacing.xxl))
         }
         OnboardingButton(
             text = stringResource(R.string.profile_done),
             onClick = onFinish,
             enabled = canFinish,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+            modifier = Modifier.padding(start = spacing.xl, end = spacing.xl, top = spacing.sm, bottom = spacing.xl),
         )
     }
 }

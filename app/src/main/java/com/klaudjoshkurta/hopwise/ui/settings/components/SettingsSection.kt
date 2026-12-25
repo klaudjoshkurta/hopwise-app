@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /** A titled group of settings, with an optional line explaining what it changes. */
 @Composable
@@ -21,7 +21,8 @@ fun SettingsSection(
     description: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+    val spacing = HopwiseTheme.spacing
+    Column(modifier.padding(horizontal = spacing.xl, vertical = spacing.md)) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -34,7 +35,7 @@ fun SettingsSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(spacing.md))
         content()
     }
 }

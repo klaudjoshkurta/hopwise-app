@@ -5,9 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.klaudjoshkurta.hopwise.domain.model.DataError
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerTodoUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.DeleteMarkerUseCase
-import com.klaudjoshkurta.hopwise.domain.usecase.MarkerPositionUseCase
+import com.klaudjoshkurta.hopwise.domain.usecase.GetCurrentLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveLocationUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveMarkersUseCase
 import com.klaudjoshkurta.hopwise.domain.usecase.ObserveProfileUseCase
@@ -35,7 +36,7 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val currentLocation: MarkerPositionUseCase,
+    private val getCurrentLocation: GetCurrentLocationUseCase,
     private val observeLocation: ObserveLocationUseCase,
     observeProfile: ObserveProfileUseCase,
     observeMarkers: ObserveMarkersUseCase,
@@ -45,42 +46,48 @@ class HomeViewModel @Inject constructor(
     private val setMarkerReminder: SetMarkerReminderUseCase,
 ) : ViewModel() {
 
-    val markers = observeMarkers()
-    private val nearby = MutableStateFlow<NearbyState>(NearbyState.Idle)
+    private val locationState = MutableStateFlow<HomeLocationState>(HomeLocationState.Idle)
 
     /** Live location while permission is granted; restarts automatically if granted later. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val liveLocation = nearby
-        .map { it is NearbyState.Content }
+    private val liveLocation = locationState
+        .map { it is HomeLocationState.Content }
         .distinctUntilChanged()
         .flatMapLatest { active ->
             if (active) observeLocation().map<GeoPoint, GeoPoint?> { it }.onStart { emit(null) }
             else flowOf(null)
         }
 
+    private val loadedMarkers = observeMarkers()
+        .map<List<SavedMarker>, Pair<List<SavedMarker>, Boolean>> { it to true }
+        .onStart { emit(emptyList<SavedMarker>() to false) }
+
     val uiState: StateFlow<HomeUiState> = combine(
-        nearby,
+        locationState,
         liveLocation,
         observeProfile(),
-    ) { nearbyState, live, profile ->
+        loadedMarkers,
+    ) { locState, live, profile, (markers, loaded) ->
         HomeUiState(
-            nearby = nearbyState,
-            userLocation = live ?: (nearbyState as? NearbyState.Content)?.userLocation,
+            locationState = locState,
+            userLocation = live ?: (locState as? HomeLocationState.Content)?.userLocation,
             avatarId = profile?.avatarId,
+            markers = markers,
+            markersLoaded = loaded,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     /** Called once permission is granted (either just now, or already on screen open). */
-    fun onLoadNearby() {
-        if (nearby.value == NearbyState.Loading) return
-        nearby.value = NearbyState.Loading
+    fun onLoadLocation() {
+        if (locationState.value == HomeLocationState.Loading) return
+        locationState.value = HomeLocationState.Loading
         viewModelScope.launch {
-            nearby.value = when (val result = currentLocation()) {
+            locationState.value = when (val result = getCurrentLocation()) {
                 is DataResult.Failure -> when (result.error) {
-                    DataError.LocationPermissionMissing -> NearbyState.PermissionDenied(permanently = false)
-                    else -> NearbyState.Error(result.error)
+                    DataError.LocationPermissionMissing -> HomeLocationState.PermissionDenied(permanently = false)
+                    else -> HomeLocationState.Error(result.error)
                 }
-                is DataResult.Success -> NearbyState.Content(userLocation = result.data)
+                is DataResult.Success -> HomeLocationState.Content(userLocation = result.data)
             }
         }
     }
@@ -126,6 +133,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onLocationPermissionDenied(permanently: Boolean) {
-        nearby.value = NearbyState.PermissionDenied(permanently)
+        locationState.value = HomeLocationState.PermissionDenied(permanently)
     }
 }

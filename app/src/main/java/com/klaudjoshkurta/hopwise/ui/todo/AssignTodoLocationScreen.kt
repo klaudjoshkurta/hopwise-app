@@ -16,16 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,9 +44,11 @@ import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseStickerIcon
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseTopBar
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
-import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
 import com.klaudjoshkurta.hopwise.ui.marker.PlaceSearchSection
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 import com.klaudjoshkurta.hopwise.utils.distanceText
 import kotlin.math.roundToInt
 
@@ -59,7 +56,6 @@ import kotlin.math.roundToInt
  * Dedicated full-screen page to assign a saved place or a newly pinned location to a general
  * (location-less) todo.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssignTodoLocationScreen(
     todoId: String,
@@ -68,9 +64,9 @@ fun AssignTodoLocationScreen(
     modifier: Modifier = Modifier,
     viewModel: AssignTodoLocationViewModel = hiltViewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val todo by remember(todoId) { viewModel.observeTodo(todoId) }
         .collectAsStateWithLifecycle(initialValue = null)
-    val markers by viewModel.markers.collectAsStateWithLifecycle()
 
     val permission = rememberLocationPermissionState()
     LifecycleResumeEffect(permission) {
@@ -81,16 +77,17 @@ fun AssignTodoLocationScreen(
     LaunchedEffect(canUseCurrentLocation) {
         if (canUseCurrentLocation) viewModel.loadLocation()
     }
-    LaunchedEffect(viewModel.assigned) {
-        if (viewModel.assigned) onBack()
+    LaunchedEffect(uiState.assigned) {
+        if (uiState.assigned) onBack()
     }
 
-    val userLocation = viewModel.userLocation
-    val sortedMarkers = remember(markers, userLocation) {
+    val spacing = HopwiseTheme.spacing
+    val userLocation = uiState.userLocation
+    val sortedMarkers = remember(uiState.markers, userLocation) {
         if (userLocation != null) {
-            markers.sortedBy { userLocation.distanceTo(GeoPoint(it.latitude, it.longitude)) }
+            uiState.markers.sortedBy { userLocation.distanceTo(GeoPoint(it.latitude, it.longitude)) }
         } else {
-            markers
+            uiState.markers
         }
     }
 
@@ -98,22 +95,10 @@ fun AssignTodoLocationScreen(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.assign_location_title),
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack, enabled = !viewModel.assigning) {
-                        Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surface,
-                ),
+            HopwiseTopBar(
+                title = stringResource(R.string.assign_location_title),
+                onBack = onBack,
+                backEnabled = !uiState.assigning,
             )
         },
     ) { padding ->
@@ -123,23 +108,23 @@ fun AssignTodoLocationScreen(
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = PaddingValues(
-                top = 8.dp,
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp,
+                top = spacing.sm,
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + spacing.xxl,
             ),
         ) {
             if (currentTodo != null) {
                 item(key = "todo_preview") {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 20.dp),
+                            .padding(horizontal = spacing.xxl)
+                            .padding(bottom = spacing.xl),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = 14.dp),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_list_todo),
@@ -147,7 +132,7 @@ fun AssignTodoLocationScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp),
                             )
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(spacing.md))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     text = currentTodo.title,
@@ -173,13 +158,13 @@ fun AssignTodoLocationScreen(
                 }
             }
 
-            if (viewModel.failed) {
+            if (uiState.failed) {
                 item(key = "error") {
                     Text(
                         text = stringResource(R.string.assign_location_error),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = spacing.xxl, vertical = spacing.sm),
                     )
                 }
             }
@@ -190,7 +175,7 @@ fun AssignTodoLocationScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = spacing.xxl)
                         .padding(bottom = 10.dp)
                         .semantics { heading() },
                 )
@@ -210,7 +195,7 @@ fun AssignTodoLocationScreen(
                         )
                     },
                     maxResultsHeight = 240.dp,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = spacing.xxl),
                 )
             }
 
@@ -222,15 +207,15 @@ fun AssignTodoLocationScreen(
                             onCreatePlaceForTodo(active.id, active.title, userLocation, null)
                         },
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .padding(top = 12.dp),
+                            .padding(horizontal = spacing.xxl)
+                            .padding(top = spacing.md),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = 14.dp),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_locate_fixed),
@@ -238,7 +223,7 @@ fun AssignTodoLocationScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp),
                             )
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(spacing.md))
                             Text(
                                 text = stringResource(R.string.assign_location_use_here),
                                 style = MaterialTheme.typography.titleSmall,
@@ -264,7 +249,7 @@ fun AssignTodoLocationScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
-                            .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp)
+                            .padding(start = spacing.xxl, end = spacing.xxl, top = spacing.xxl, bottom = spacing.sm)
                             .semantics { heading() },
                     )
                 }
@@ -276,7 +261,7 @@ fun AssignTodoLocationScreen(
                     SavedPlacePickerRow(
                         marker = marker,
                         distanceMeters = distanceMeters,
-                        enabled = !viewModel.assigning,
+                        enabled = !uiState.assigning,
                         onClick = { viewModel.assignToMarker(todoId = todoId, markerId = marker.id) },
                     )
                 }
@@ -292,22 +277,23 @@ private fun SavedPlacePickerRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val spacing = HopwiseTheme.spacing
     val openCount = marker.todos.count { !it.done }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .padding(horizontal = spacing.xxl, vertical = 14.dp),
     ) {
-        MarkerStickerIcon(
+        HopwiseStickerIcon(
             icon = marker.icon,
             stickerColor = Color(marker.color),
             iconSize = 22.dp,
             borderWidth = 4.dp,
             shadowBlur = 1.5.dp,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(spacing.md))
         Column(Modifier.weight(1f)) {
             Text(
                 text = marker.name,
@@ -333,7 +319,7 @@ private fun SavedPlacePickerRow(
                 )
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(spacing.sm))
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,

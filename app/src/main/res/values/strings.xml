@@ -19,7 +19,7 @@
     <string name="onboarding_feature_general_body">Keep general todos alongside your saved places, stored privately on your phone.</string>
     <string name="onboarding_location_title">Find todos around you</string>
     <string name="onboarding_location_body">Allow location to center the map, save places where you are, and see todos within 500 m.</string>
-    <string name="onboarding_location_point_open">Only while Hopwise is open, never in the background.</string>
+    <string name="onboarding_location_point_open">Only while Hopwise is open, unless you turn on arrival reminders.</string>
     <string name="onboarding_location_point_settings">You can change this anytime in your phone\'s settings.</string>
     <string name="onboarding_location_allow">Allow location</string>
     <string name="onboarding_location_skip">Not now</string>
@@ -46,24 +46,13 @@
     <!-- Home & Map -->
     <string name="map_places">Map of saved places</string>
     <string name="map_attribution" translatable="false">© OpenFreeMap © OpenStreetMap</string>
-    <string name="tab_nearby">Nearby</string>
-    <string name="tab_places">Places</string>
-    <string name="nearby_use_location">Use my location</string>
+    <string name="location_use_my_location">Use my location</string>
     <string name="map_recenter">Back to my location</string>
-    <string name="nearby_explanation">With permission, Hopwise finds your position when the map opens and only while the app is open.</string>
-    <string name="nearby_denied_title">Location permission denied</string>
-    <string name="nearby_denied_body">That\'s fine: you can still long-press the map to add places and manage todos. Allow location to see todos within 500 m.</string>
-    <string name="nearby_permanently_denied_body">Location access is turned off for Hopwise. You can turn it on in the app settings.</string>
-    <string name="nearby_open_settings">Open app settings</string>
-    <string name="nearby_location_unavailable">Couldn\'t get your location. Check that location is turned on and try again.</string>
+    <string name="location_open_settings">Open app settings</string>
+    <string name="location_unavailable">Couldn\'t get your location. Check that location is turned on and try again.</string>
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$s km</string>
     <string name="place_directions">Directions</string>
-
-    <!-- Errors -->
-    <string name="error_title">Something went wrong</string>
-    <string name="error_network">You\'re offline. Connect to the internet and try again.</string>
-    <string name="error_unknown">An unexpected error occurred.</string>
 
     <!-- Settings & About -->
     <string name="settings_language">Language</string>
@@ -117,7 +106,6 @@
     <string name="marker_add">New place</string>
     <string name="marker_edit">Edit place</string>
     <string name="marker_edit_action">Edit</string>
-    <string name="marker_delete">Delete place</string>
     <string name="marker_delete_title">Delete this place?</string>
     <string name="marker_delete_body">This removes the place from your map.</string>
     <plurals name="marker_delete_body_with_todos">
@@ -158,8 +146,6 @@
     <string name="marker_todos_error">Could not save your todo. Try again.</string>
     <string name="marker_todos_progress">%1$d of %2$d done</string>
     <string name="marker_todos_all_done">All done</string>
-    <string name="nearby_todos_empty_title">No todos within 500 m</string>
-    <string name="nearby_todos_empty_body">Long-press the map or tap + to add a place and attach todos to it.</string>
     <string name="places_empty_title">Pin your first place</string>
     <string name="places_empty_body">Pick a starter below, or long-press anywhere on the map.</string>
     <string name="map_empty_long_press_hint">Long-press the map to pin a place</string>
@@ -198,6 +184,8 @@
     <!-- Arrival Reminders & Prominent Disclosure -->
     <string name="reminder_toggle_title">Remind on arrival</string>
     <string name="reminder_toggle_subtitle">Notify within %1$d m when open todos exist</string>
+    <string name="reminder_precise_title">Precise location needed</string>
+    <string name="reminder_precise_body">Arrival reminders need Precise location to know when you reach a saved place. Enable Precise location to turn reminders on.</string>
     <string name="reminder_disclosure_title">Allow background location?</string>
     <string name="reminder_disclosure_body">Hopwise uses background location solely to notify you when you arrive near a saved place that has open todos, even when the app is closed.\n\nYour location stays on your device and is never sent to any server. You can turn this off anytime.</string>
     <string name="reminder_channel_name">Arrival reminders</string>

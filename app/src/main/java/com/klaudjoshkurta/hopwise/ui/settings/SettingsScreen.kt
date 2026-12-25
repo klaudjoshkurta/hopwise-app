@@ -11,15 +11,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -28,17 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.AppLanguage
 import com.klaudjoshkurta.hopwise.domain.model.ThemeMode
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseLargeTopBar
 import com.klaudjoshkurta.hopwise.ui.common.components.SkeletonList
 import com.klaudjoshkurta.hopwise.ui.consent.components.ConsentSwitchRow
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsAppIdRow
@@ -46,12 +38,10 @@ import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsLanguageOption
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsLinkRow
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsSection
 import com.klaudjoshkurta.hopwise.ui.settings.components.SettingsThemeOption
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /**
- * Appearance, language and privacy. The theme is three tiles side by side (follow the system,
- * light, dark); languages are a card of rows with a check mark on the chosen one. Changes are saved
- * straight away and applied app-wide by MainActivity. Privacy has the same two opt-ins as the
- * consent screen, the anonymous app ID, and links to the privacy policy and terms of use.
+ * Appearance, language and privacy settings. Changes are saved immediately and applied app-wide.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,27 +52,16 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    // The bar stays the same colour whether or not the content is scrolled under it.
-    val barColors = TopAppBarDefaults.largeTopAppBarColors(
-        containerColor = MaterialTheme.colorScheme.surface,
-        scrolledContainerColor = MaterialTheme.colorScheme.surface,
-    )
+    val spacing = HopwiseTheme.spacing
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.nav_settings), modifier = Modifier.semantics { heading() }) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(painterResource(R.drawable.ic_arrow_left), contentDescription = stringResource(R.string.cd_back))
-                        }
-                    }
-                },
-                colors = barColors,
+            HopwiseLargeTopBar(
+                title = stringResource(R.string.nav_settings),
                 scrollBehavior = scrollBehavior,
+                onBack = onBack,
             )
         },
     ) { padding ->
@@ -100,7 +79,7 @@ fun SettingsScreen(
                     description = stringResource(R.string.settings_appearance_description),
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
                         modifier = Modifier.fillMaxWidth().selectableGroup(),
                     ) {
                         ThemeMode.entries.forEach { mode ->
@@ -118,7 +97,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_language),
                     description = stringResource(R.string.settings_language_description),
                 ) {
-                    val shape = RoundedCornerShape(16.dp)
+                    val shape = MaterialTheme.shapes.medium
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -143,7 +122,7 @@ fun SettingsScreen(
                     val uriHandler = LocalUriHandler.current
                     val privacyUrl = stringResource(R.string.privacy_policy_url)
                     val termsUrl = stringResource(R.string.terms_url)
-                    val shape = RoundedCornerShape(16.dp)
+                    val shape = MaterialTheme.shapes.medium
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -182,14 +161,12 @@ fun SettingsScreen(
     }
 }
 
-/** The label shown for each theme option. */
 private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
 }
 
-/** The icon on each theme tile. */
 @DrawableRes
 private fun ThemeMode.iconRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.drawable.ic_smartphone
@@ -197,7 +174,6 @@ private fun ThemeMode.iconRes(): Int = when (this) {
     ThemeMode.DARK -> R.drawable.ic_moon
 }
 
-/** The label shown for each language option. */
 private fun AppLanguage.labelRes(): Int = when (this) {
     AppLanguage.SYSTEM -> R.string.language_system
     AppLanguage.ENGLISH -> R.string.language_english

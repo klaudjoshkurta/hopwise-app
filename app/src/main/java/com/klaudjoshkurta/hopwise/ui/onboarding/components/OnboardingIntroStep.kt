@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -33,10 +31,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseStickerIcon
 import com.klaudjoshkurta.hopwise.ui.onboarding.OnboardingStep
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
+import com.klaudjoshkurta.hopwise.ui.theme.StickerGreen
+import com.klaudjoshkurta.hopwise.ui.theme.StickerPink
+import com.klaudjoshkurta.hopwise.ui.theme.StickerSkyBlue
 
-private data class Feature(@DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val body: Int)
+private data class Feature(@param:DrawableRes val icon: Int, @param:StringRes val title: Int, @param:StringRes val body: Int)
 
 private val Features = listOf(
     Feature(R.drawable.ic_marker_map_pin, R.string.onboarding_feature_places_title, R.string.onboarding_feature_places_body),
@@ -51,6 +53,7 @@ private val Features = listOf(
 @Composable
 fun OnboardingIntroStep(onNext: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
+    val spacing = HopwiseTheme.spacing
     Column(
         modifier
             .fillMaxSize()
@@ -60,44 +63,44 @@ fun OnboardingIntroStep(onNext: () -> Unit, modifier: Modifier = Modifier) {
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = spacing.xl, vertical = spacing.md),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(240.dp)
-                    .background(colors.secondaryContainer, RoundedCornerShape(32.dp)),
+                    .background(colors.secondaryContainer, MaterialTheme.shapes.extraLarge),
             ) {
                 OnboardingStepDots(
                     current = OnboardingStep.Intro,
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(20.dp),
+                        .padding(spacing.xl),
                 )
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.Center).padding(top = 12.dp),
+                    modifier = Modifier.align(Alignment.Center).padding(top = spacing.md),
                 ) {
-                    MarkerStickerIcon(
+                    HopwiseStickerIcon(
                         icon = "heart",
-                        stickerColor = Color(0xFF8BE28B),
+                        stickerColor = StickerGreen,
                         iconSize = 36.dp,
                         borderWidth = 6.dp,
                         shadowBlur = 2.5.dp,
                         modifier = Modifier.offset(y = 10.dp),
                     )
-                    MarkerStickerIcon(
+                    HopwiseStickerIcon(
                         icon = "map-pin",
-                        stickerColor = Color(0xFF75CCF4),
+                        stickerColor = StickerSkyBlue,
                         iconSize = 52.dp,
                         borderWidth = 8.dp,
                         shadowBlur = 3.dp,
                         modifier = Modifier.offset(y = (-6).dp),
                     )
-                    MarkerStickerIcon(
+                    HopwiseStickerIcon(
                         icon = "star",
-                        stickerColor = Color(0xFFFF8DB8),
+                        stickerColor = StickerPink,
                         iconSize = 36.dp,
                         borderWidth = 6.dp,
                         shadowBlur = 2.5.dp,
@@ -112,36 +115,36 @@ fun OnboardingIntroStep(onNext: () -> Unit, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(spacing.sm))
             Text(
                 text = stringResource(R.string.onboarding_intro_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.onSurfaceVariant,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(spacing.xxl))
             Features.forEach { feature ->
                 FeatureRow(feature)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(spacing.lg))
             }
         }
         OnboardingButton(
             text = stringResource(R.string.onboarding_get_started),
             onClick = onNext,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+            modifier = Modifier.padding(start = spacing.xl, end = spacing.xl, top = spacing.sm, bottom = spacing.xl),
         )
     }
 }
 
-/** An icon on a soft blue square, a title, and one line of explanation. */
 @Composable
 private fun FeatureRow(feature: Feature, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
+    val spacing = HopwiseTheme.spacing
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(48.dp)
-                .background(colors.primaryContainer, RoundedCornerShape(16.dp)),
+                .background(colors.primaryContainer, MaterialTheme.shapes.medium),
         ) {
             Icon(
                 painter = painterResource(feature.icon),
@@ -150,7 +153,7 @@ private fun FeatureRow(feature: Feature, modifier: Modifier = Modifier) {
                 modifier = Modifier.size(24.dp),
             )
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(spacing.lg))
         Column(Modifier.weight(1f)) {
             Text(stringResource(feature.title), style = MaterialTheme.typography.titleMedium)
             Text(

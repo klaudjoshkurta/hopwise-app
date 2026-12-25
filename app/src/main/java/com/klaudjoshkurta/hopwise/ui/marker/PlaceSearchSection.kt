@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -53,6 +52,7 @@ import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.PlaceSearchResult
 import com.klaudjoshkurta.hopwise.domain.usecase.SearchPlacesUseCase
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
@@ -142,12 +142,13 @@ fun PlaceSearchSection(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Search,
             ),
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester),
         )
 
+        val spacing = HopwiseTheme.spacing
         when (val current = searchState) {
             PlaceSearchUiState.Idle -> Unit
             PlaceSearchUiState.TooShort -> {
@@ -155,7 +156,7 @@ fun PlaceSearchSection(
                     text = stringResource(R.string.place_search_min_chars),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                    modifier = Modifier.padding(start = spacing.xs, top = spacing.sm),
                 )
             }
             PlaceSearchUiState.Loading -> Unit
@@ -165,7 +166,7 @@ fun PlaceSearchSection(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 4.dp, top = 6.dp),
+                        .padding(start = spacing.xs, top = 6.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.place_search_error),
@@ -184,13 +185,13 @@ fun PlaceSearchSection(
                         text = stringResource(R.string.place_search_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                        modifier = Modifier.padding(start = spacing.xs, top = spacing.sm),
                     )
                 } else {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(spacing.sm))
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         LazyColumn(

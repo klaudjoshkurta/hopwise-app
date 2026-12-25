@@ -62,14 +62,20 @@ class GeofenceManager @Inject constructor(
     }
 
     fun hasRequiredPermissions(): Boolean {
-        val hasForeground =
+        // Android geofencing requires precise (FINE) location; approximate alone cannot trigger reliably.
+        val hasPreciseLocation =
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-                PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
                 PackageManager.PERMISSION_GRANTED
-        if (!hasForeground) return false
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (!hasPreciseLocation) return false
+        val hasBackground = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+        if (!hasBackground) return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
         } else {
             true

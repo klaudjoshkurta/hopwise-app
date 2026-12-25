@@ -8,6 +8,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
 
 /** Material light scheme built from the light palette in [Color.kt]. */
@@ -88,15 +90,21 @@ private val DarkColorScheme = darkColorScheme(
     inversePrimary = DarkInversePrimary,
 )
 
+/** Convenience accessor for custom Hopwise design-system tokens alongside [MaterialTheme]. */
+object HopwiseTheme {
+    val spacing: HopwiseSpacing
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalSpacing.current
+}
+
 /**
- * The app theme: the colour schemes above and [HopwiseTypography]. Screens read colours through
- * `MaterialTheme.colorScheme` or the shared components in `ui.common.components`, so changing a
- * value in [Color.kt] restyles the whole app.
+ * The app theme: light/dark color schemes, [HopwiseTypography], [HopwiseShapes], and
+ * [HopwiseSpacing]. Dynamic color is off by default so Hopwise's brand palette stays consistent.
  */
 @Composable
 fun HopwiseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color (Android 12+) is off by default so the brand colours stay consistent.
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -108,5 +116,12 @@ fun HopwiseTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-    MaterialTheme(colorScheme = colorScheme, typography = HopwiseTypography, content = content)
+    CompositionLocalProvider(LocalSpacing provides HopwiseSpacing()) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = HopwiseTypography,
+            shapes = HopwiseShapes,
+            content = content,
+        )
+    }
 }

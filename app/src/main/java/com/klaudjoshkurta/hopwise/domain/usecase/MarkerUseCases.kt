@@ -4,17 +4,12 @@ import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
-import com.klaudjoshkurta.hopwise.domain.repository.LocationRepository
 import com.klaudjoshkurta.hopwise.domain.repository.MarkerRepository
 import java.util.UUID
 import javax.inject.Inject
 
 class ObserveMarkersUseCase @Inject constructor(private val repository: MarkerRepository) {
     operator fun invoke() = repository.markers
-}
-
-class MarkerPositionUseCase @Inject constructor(private val location: LocationRepository) {
-    suspend operator fun invoke() = location.currentLocation()
 }
 
 class AddMarkerUseCase @Inject constructor(private val repository: MarkerRepository) {

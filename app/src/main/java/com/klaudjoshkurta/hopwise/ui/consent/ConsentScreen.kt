@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -42,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.consent.components.ConsentSwitchRow
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /**
  * Asked before anything is collected: on first launch, and again whenever the privacy policy
@@ -58,6 +58,7 @@ fun ConsentScreen(
     val uriHandler = LocalUriHandler.current
     val privacyUrl = stringResource(R.string.privacy_policy_url)
     val colors = MaterialTheme.colorScheme
+    val spacing = HopwiseTheme.spacing
 
     Surface(modifier.fillMaxSize(), color = colors.surface) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
@@ -65,7 +66,7 @@ fun ConsentScreen(
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(horizontal = spacing.xl, vertical = spacing.lg),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -80,21 +81,21 @@ fun ConsentScreen(
                         modifier = Modifier.size(28.dp),
                     )
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(spacing.xl))
                 Text(
                     text = stringResource(R.string.consent_title),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(spacing.sm))
                 Text(
                     text = stringResource(R.string.consent_body),
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(20.dp))
-                val shape = RoundedCornerShape(16.dp)
+                Spacer(Modifier.height(spacing.xl))
+                val shape = MaterialTheme.shapes.medium
                 Column(
                     Modifier
                         .fillMaxWidth()
@@ -115,7 +116,7 @@ fun ConsentScreen(
                         onCheckedChange = { crashReports = it },
                     )
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(spacing.md))
                 Text(
                     text = stringResource(R.string.consent_no_effect),
                     style = MaterialTheme.typography.bodyMedium,
@@ -125,17 +126,17 @@ fun ConsentScreen(
                     Text(stringResource(R.string.consent_privacy_link), style = MaterialTheme.typography.titleSmall)
                 }
             }
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp)) {
+            Column(Modifier.padding(start = spacing.xl, end = spacing.xl, top = spacing.sm, bottom = spacing.md)) {
                 OutlinedButton(
                     onClick = { viewModel.save(usageStatistics, crashReports) },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                 ) {
                     Text(stringResource(R.string.consent_save), style = MaterialTheme.typography.titleMedium)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(spacing.sm))
                 // Same component, colours and size for both: neither answer is nudged.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), modifier = Modifier.fillMaxWidth()) {
                     ConsentChoiceButton(
                         text = stringResource(R.string.consent_reject_all),
                         onClick = { viewModel.save(usageStatistics = false, crashReports = false) },
@@ -156,7 +157,7 @@ fun ConsentScreen(
 private fun ConsentChoiceButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = modifier.height(56.dp),
     ) {
         Text(text, style = MaterialTheme.typography.titleMedium)

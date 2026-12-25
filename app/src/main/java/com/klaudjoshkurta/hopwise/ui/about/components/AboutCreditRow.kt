@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,9 +25,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /** One credit: what is used ([title]), who made it and its licence ([detail]), and an [icon]. */
-data class AboutCredit(@StringRes val title: Int, @StringRes val detail: Int, @DrawableRes val icon: Int)
+data class AboutCredit(@param:StringRes val title: Int, @param:StringRes val detail: Int, @param:DrawableRes val icon: Int)
 
 /** Everything Hopwise credits, in the order the About screen lists them. */
 val AboutCredits: List<AboutCredit> = listOf(
@@ -41,7 +41,7 @@ val AboutCredits: List<AboutCredit> = listOf(
 /** A rounded card holding the [AboutCreditRow]s, with dashed dividers between them. */
 @Composable
 fun AboutCreditsCard(credits: List<AboutCredit>, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = MaterialTheme.shapes.large
     Column(
         modifier
             .fillMaxWidth()
@@ -49,7 +49,7 @@ fun AboutCreditsCard(credits: List<AboutCredit>, modifier: Modifier = Modifier) 
             .background(MaterialTheme.colorScheme.surfaceContainerLow, shape),
     ) {
         credits.forEachIndexed { index, credit ->
-            if (index > 0) DashedDivider(Modifier.padding(start = 56.dp), inset = 16.dp)
+            if (index > 0) DashedDivider(Modifier.padding(start = 56.dp), inset = HopwiseTheme.spacing.lg)
             AboutCreditRow(credit)
         }
     }
@@ -62,18 +62,19 @@ fun AboutCreditsCard(credits: List<AboutCredit>, modifier: Modifier = Modifier) 
 @Composable
 fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
+    val spacing = HopwiseTheme.spacing
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = spacing.lg, vertical = 14.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(40.dp)
-                .background(colors.primaryContainer, RoundedCornerShape(12.dp)),
+                .background(colors.primaryContainer, MaterialTheme.shapes.small),
         ) {
             Icon(
                 painter = painterResource(credit.icon),
@@ -82,7 +83,7 @@ fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier, onClick: 
                 modifier = Modifier.size(20.dp),
             )
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(spacing.lg))
         Column(Modifier.weight(1f)) {
             Text(stringResource(credit.title), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -92,7 +93,7 @@ fun AboutCreditRow(credit: AboutCredit, modifier: Modifier = Modifier, onClick: 
             )
         }
         if (onClick != null) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(spacing.sm))
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,

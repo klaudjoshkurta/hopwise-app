@@ -15,24 +15,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.onboarding.components.OnboardingIntroStep
 import com.klaudjoshkurta.hopwise.ui.onboarding.components.OnboardingLocationStep
 import com.klaudjoshkurta.hopwise.ui.onboarding.components.OnboardingProfileStep
-import com.klaudjoshkurta.hopwise.ui.profile.ProfileViewModel
 
 /**
  * First launch: a short intro, then the location permission (allow or skip), then a local-only
- * profile (name and avatar). Steps slide in from the side they come from; system back returns to
- * the previous step. Uses the same [ProfileViewModel] as "Edit profile", so no onboarding-specific
- * ViewModel is needed.
+ * profile (name and avatar). Backed by its own dedicated [OnboardingViewModel].
  */
 @Composable
 fun OnboardingScreen(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ProfileViewModel = hiltViewModel(),
+    viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var step by rememberSaveable { mutableStateOf(OnboardingStep.Intro) }
     BackHandler(enabled = step != OnboardingStep.Intro) { step = OnboardingStep.entries[step.ordinal - 1] }
     // Whatever the user answers in the system dialog, move on to the profile.
@@ -56,15 +55,15 @@ fun OnboardingScreen(
                     onNext = { step = OnboardingStep.Profile },
                 )
                 OnboardingStep.Profile -> OnboardingProfileStep(
-                    name = viewModel.name,
+                    name = uiState.name,
                     onNameChange = viewModel::onNameChange,
-                    avatarId = viewModel.avatarId,
-                    avatarChoices = viewModel.avatarChoices,
+                    avatarId = uiState.avatarId,
+                    avatarChoices = uiState.avatarChoices,
                     onAvatarSelected = viewModel::onAvatarSelected,
                     onShuffleAvatars = viewModel::onShuffleAvatars,
-                    canFinish = viewModel.canSave,
+                    canFinish = uiState.canFinish,
                     onBack = { step = OnboardingStep.Location },
-                    onFinish = { viewModel.save(onFinished) },
+                    onFinish = { viewModel.finish(onFinished) },
                 )
             }
         }

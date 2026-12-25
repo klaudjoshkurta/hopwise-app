@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,23 +37,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
-import com.klaudjoshkurta.hopwise.ui.common.components.AppButton
-import com.klaudjoshkurta.hopwise.ui.common.components.AppOutlinedButton
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
-import com.klaudjoshkurta.hopwise.ui.common.components.Pill
-import com.klaudjoshkurta.hopwise.ui.marker.MarkerStickerIcon
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseButton
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseIconButton
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseOutlinedButton
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwisePill
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseStickerIcon
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
+import com.klaudjoshkurta.hopwise.ui.theme.StickerCoral
+import com.klaudjoshkurta.hopwise.ui.theme.StickerGreen
+import com.klaudjoshkurta.hopwise.ui.theme.StickerPink
+import com.klaudjoshkurta.hopwise.ui.theme.StickerSkyBlue
+import com.klaudjoshkurta.hopwise.ui.theme.StickerYellow
 import com.klaudjoshkurta.hopwise.utils.distanceText
 import kotlin.math.roundToInt
 
@@ -66,23 +71,23 @@ private data class MarkerWithDistance(
 private data class PlaceStarter(
     @param:StringRes val nameRes: Int,
     val icon: String,
-    val color: Int,
+    val color: Color,
 )
 
 private val placeStarters = listOf(
-    PlaceStarter(R.string.starter_place_home, "house", 0xFF75CCF4.toInt()),
-    PlaceStarter(R.string.starter_place_work, "briefcase", 0xFFFFDF73.toInt()),
-    PlaceStarter(R.string.starter_place_supermarket, "shopping-bag", 0xFF8BE28B.toInt()),
-    PlaceStarter(R.string.starter_place_pharmacy, "pill", 0xFFFFA585.toInt()),
-    PlaceStarter(R.string.starter_place_coffee, "coffee", 0xFFFF8DB8.toInt()),
+    PlaceStarter(R.string.starter_place_home, "house", StickerSkyBlue),
+    PlaceStarter(R.string.starter_place_work, "briefcase", StickerYellow),
+    PlaceStarter(R.string.starter_place_supermarket, "shopping-bag", StickerGreen),
+    PlaceStarter(R.string.starter_place_pharmacy, "pill", StickerCoral),
+    PlaceStarter(R.string.starter_place_coffee, "coffee", StickerPink),
 )
 
 /**
- * The Home sheet in list mode: a pinned header with the Places title, New Todo (`+`) button, and
- * Avatar (menu) button, followed by all saved places sorted nearest first when location is known.
+ * The Home sheet in list mode: a pinned header with the New Todo (`+`) and Avatar (menu) buttons,
+ * followed by all saved places sorted nearest first when location is known.
  */
 @Composable
-fun HomeNearbySheet(
+fun HomePlacesSheet(
     markers: List<SavedMarker>,
     userLocation: GeoPoint?,
     hasLocationPermission: Boolean,
@@ -96,33 +101,27 @@ fun HomeNearbySheet(
     onOpenAppSettings: () -> Unit,
     onOpenMenu: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().fillMaxHeight()
-    ) {
+    val spacing = HopwiseTheme.spacing
+    Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
+                .padding(start = spacing.xl, end = spacing.lg, top = spacing.xs, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Spacer(modifier = Modifier.weight(1f))
-            IconButton(
+            HopwiseIconButton(
+                icon = R.drawable.ic_plus,
+                contentDescription = stringResource(R.string.marker_todos_add),
                 onClick = onAddTodo,
                 colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_plus),
-                    contentDescription = null
-                )
-            }
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                ),
+            )
             HomeAvatarButton(avatarId = avatarId, onClick = onOpenMenu)
         }
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f)
-        ) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
             placesSection(
                 markers = markers,
                 userLocation = userLocation,
@@ -191,20 +190,20 @@ private fun EmptyPlacesContent(
     onUseLocation: () -> Unit,
     onOpenAppSettings: () -> Unit,
 ) {
+    val spacing = HopwiseTheme.spacing
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp, bottom = 20.dp),
+            .padding(top = 6.dp, bottom = spacing.xl),
     ) {
-        // Compact sticker cluster + headline designed to fit cleanly inside the collapsed sheet.
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = spacing.xl),
         ) {
             StickerCluster()
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(spacing.md))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.places_empty_title),
@@ -225,10 +224,9 @@ private fun EmptyPlacesContent(
 
         Spacer(Modifier.height(14.dp))
 
-        // One-tap place starters with pre-filled name, icon, and pastel sticker color.
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = spacing.xl),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             modifier = Modifier.fillMaxWidth(),
         ) {
             items(placeStarters, key = { it.icon }) { starter ->
@@ -236,30 +234,30 @@ private fun EmptyPlacesContent(
                 PlaceStarterChip(
                     name = name,
                     icon = starter.icon,
-                    color = Color(starter.color),
-                    onClick = { onAddStarterPlace(name, starter.icon, starter.color) },
+                    color = starter.color,
+                    onClick = { onAddStarterPlace(name, starter.icon, starter.color.toArgb()) },
                 )
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(spacing.lg))
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = spacing.xl),
         ) {
-            AppButton(
+            HopwiseButton(
                 text = stringResource(R.string.marker_add),
                 onClick = onAddPlace,
                 icon = R.drawable.ic_plus,
             )
             if (!hasLocationPermission) {
-                AppOutlinedButton(
+                HopwiseOutlinedButton(
                     text = stringResource(
-                        if (locationPermanentlyDenied) R.string.nearby_open_settings else R.string.nearby_use_location,
+                        if (locationPermanentlyDenied) R.string.location_open_settings else R.string.location_use_my_location,
                     ),
                     onClick = if (locationPermanentlyDenied) onOpenAppSettings else onUseLocation,
                 )
@@ -274,9 +272,9 @@ private fun StickerCluster(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
         modifier = modifier.width(78.dp).height(44.dp),
     ) {
-        MarkerStickerIcon(
+        HopwiseStickerIcon(
             icon = "star",
-            stickerColor = Color(0xFFFFDF73),
+            stickerColor = StickerYellow,
             iconSize = 18.dp,
             borderWidth = 3.5.dp,
             shadowBlur = 1.5.dp,
@@ -284,9 +282,9 @@ private fun StickerCluster(modifier: Modifier = Modifier) {
                 .offset(x = (-22).dp, y = 2.dp)
                 .graphicsLayer { rotationZ = -12f },
         )
-        MarkerStickerIcon(
+        HopwiseStickerIcon(
             icon = "heart",
-            stickerColor = Color(0xFFFF8DB8),
+            stickerColor = StickerPink,
             iconSize = 18.dp,
             borderWidth = 3.5.dp,
             shadowBlur = 1.5.dp,
@@ -294,9 +292,9 @@ private fun StickerCluster(modifier: Modifier = Modifier) {
                 .offset(x = 22.dp, y = 2.dp)
                 .graphicsLayer { rotationZ = 12f },
         )
-        MarkerStickerIcon(
+        HopwiseStickerIcon(
             icon = "map-pin",
-            stickerColor = Color(0xFF75CCF4),
+            stickerColor = StickerSkyBlue,
             iconSize = 20.dp,
             borderWidth = 4.dp,
             shadowBlur = 2.dp,
@@ -312,6 +310,7 @@ private fun PlaceStarterChip(
     color: Color,
     onClick: () -> Unit,
 ) {
+    val spacing = HopwiseTheme.spacing
     Surface(
         onClick = onClick,
         shape = CircleShape,
@@ -321,9 +320,9 @@ private fun PlaceStarterChip(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 6.dp, end = spacing.md, top = spacing.xs, bottom = spacing.xs),
         ) {
-            MarkerStickerIcon(
+            HopwiseStickerIcon(
                 icon = icon,
                 stickerColor = color,
                 iconSize = 18.dp,
@@ -347,22 +346,23 @@ private fun HomePlaceRow(
     distanceMeters: Int?,
     onClick: () -> Unit,
 ) {
+    val spacing = HopwiseTheme.spacing
     val openCount = marker.todos.count { !it.done }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = 18.dp, end = spacing.lg, top = spacing.md, bottom = spacing.md),
     ) {
-        MarkerStickerIcon(
+        HopwiseStickerIcon(
             icon = marker.icon,
             stickerColor = Color(marker.color),
             iconSize = 24.dp,
             borderWidth = 4.dp,
             shadowBlur = 1.5.dp,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(spacing.md))
         Column(Modifier.weight(1f)) {
             Text(
                 text = marker.name,
@@ -371,13 +371,13 @@ private fun HomePlaceRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(spacing.xs))
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
                 if (distanceMeters != null) {
-                    Pill(text = distanceText(distanceMeters))
+                    HopwisePill(text = distanceText(distanceMeters))
                 }
                 val summary = when {
                     openCount > 0 -> pluralStringResource(R.plurals.marker_open_todos, openCount, openCount)
@@ -393,7 +393,7 @@ private fun HomePlaceRow(
                 )
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(spacing.sm))
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,

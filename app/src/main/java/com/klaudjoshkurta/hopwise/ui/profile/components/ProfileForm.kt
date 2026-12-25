@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalButton
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 private const val AVATARS_PER_ROW = 4
 
@@ -63,6 +63,7 @@ fun ProfileForm(
 ) {
     val focusManager = LocalFocusManager.current
     val container = MaterialTheme.colorScheme.surfaceContainerHigh
+    val spacing = HopwiseTheme.spacing
     Column(modifier) {
         Crossfade(
             targetState = avatarId,
@@ -77,7 +78,7 @@ fun ProfileForm(
                     .padding(6.dp),
             )
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(spacing.xxl))
         TextField(
             value = name,
             onValueChange = onNameChange,
@@ -88,7 +89,7 @@ fun ProfileForm(
                 imeAction = ImeAction.Done,
             ),
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = container,
                 unfocusedContainerColor = container,
@@ -110,24 +111,24 @@ fun ProfileForm(
                 modifier = Modifier.semantics { contentDescription = shuffleDescription },
             ) {
                 Icon(painterResource(R.drawable.ic_shuffle), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(spacing.sm))
                 Text(stringResource(R.string.profile_shuffle))
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(spacing.lg))
         ProfileAvatarPicker(choices = avatarChoices, selectedId = avatarId, onSelect = onAvatarSelected)
     }
 }
 
-/** Avatars in rows of four; the selected one gets a ring. Works as a radio group for TalkBack. */
 @Composable
 private fun ProfileAvatarPicker(choices: List<String>, selectedId: String, onSelect: (String) -> Unit) {
+    val spacing = HopwiseTheme.spacing
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
         modifier = Modifier.selectableGroup(),
     ) {
         choices.chunked(AVATARS_PER_ROW).forEachIndexed { rowIndex, row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                 row.forEachIndexed { index, seed ->
                     val selected = seed == selectedId
                     val number = rowIndex * AVATARS_PER_ROW + index + 1
@@ -149,7 +150,6 @@ private fun ProfileAvatarPicker(choices: List<String>, selectedId: String, onSel
                         ProfileAvatarImage(avatarId = seed, modifier = Modifier.fillMaxSize())
                     }
                 }
-                // Keep the last row's avatars the same size as the others.
                 repeat(AVATARS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }

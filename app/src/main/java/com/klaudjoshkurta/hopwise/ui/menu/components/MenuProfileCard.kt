@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,16 +29,17 @@ import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.UserProfile
 import com.klaudjoshkurta.hopwise.ui.profile.components.ProfileAvatarImage
+import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 
 /**
  * The top of the menu: a tinted card with the user's avatar in a white ring, their name, and an
- * "Edit profile" pill. The whole card opens the profile. [profile] is null while it loads; the
- * avatar then shows its empty disc and the name stays blank.
+ * "Edit profile" pill.
  */
 @Composable
 fun MenuProfileCard(profile: UserProfile?, onEditProfile: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(24.dp)
+    val spacing = HopwiseTheme.spacing
+    val shape = MaterialTheme.shapes.large
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -47,7 +47,7 @@ fun MenuProfileCard(profile: UserProfile?, onEditProfile: () -> Unit, modifier: 
             .clip(shape)
             .background(colors.primaryContainer, shape)
             .clickable(onClick = onEditProfile, role = Role.Button)
-            .padding(20.dp),
+            .padding(spacing.xl),
     ) {
         ProfileAvatarImage(
             avatarId = profile?.avatarId,
@@ -56,7 +56,7 @@ fun MenuProfileCard(profile: UserProfile?, onEditProfile: () -> Unit, modifier: 
                 .background(colors.surface, CircleShape)
                 .padding(3.dp),
         )
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(spacing.lg))
         Column(Modifier.weight(1f)) {
             Text(
                 text = profile?.name.orEmpty(),
@@ -67,12 +67,12 @@ fun MenuProfileCard(profile: UserProfile?, onEditProfile: () -> Unit, modifier: 
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(spacing.sm))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .background(colors.surface, CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = spacing.md, vertical = 6.dp),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_pencil),
