@@ -23,12 +23,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseStickerIcon
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
+import com.klaudjoshkurta.hopwise.ui.theme.StickerCoral
+import com.klaudjoshkurta.hopwise.ui.theme.StickerSkyBlue
+import com.klaudjoshkurta.hopwise.ui.theme.StickerWhite
+import com.klaudjoshkurta.hopwise.ui.theme.StickerYellow
 
-/** Which palette colour a menu icon sits on. */
+/** Which sticker backing colour a menu icon uses. */
 enum class MenuItemTint { Yellow, Blue, Coral, Neutral }
 
 /** A rounded card that groups [MenuItem]s; put a [MenuDivider] between them. */
@@ -44,7 +50,7 @@ fun MenuGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     )
 }
 
-/** An icon on a soft coloured square, a title with a one-line subtitle, and a chevron. */
+/** A die-cut sticker icon, a title with a short subtitle, and a chevron. */
 @Composable
 fun MenuItem(
     @DrawableRes icon: Int,
@@ -56,11 +62,11 @@ fun MenuItem(
 ) {
     val colors = MaterialTheme.colorScheme
     val spacing = HopwiseTheme.spacing
-    val (container, content) = when (tint) {
-        MenuItemTint.Yellow -> colors.secondaryContainer to colors.onSecondaryContainer
-        MenuItemTint.Blue -> colors.primaryContainer to colors.onPrimaryContainer
-        MenuItemTint.Coral -> colors.tertiaryContainer to colors.onTertiaryContainer
-        MenuItemTint.Neutral -> colors.surfaceContainerHighest to colors.onSurfaceVariant
+    val stickerColor = when (tint) {
+        MenuItemTint.Yellow -> StickerYellow
+        MenuItemTint.Blue -> StickerSkyBlue
+        MenuItemTint.Coral -> StickerCoral
+        MenuItemTint.Neutral -> StickerWhite
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -72,11 +78,15 @@ fun MenuItem(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(48.dp)
-                .background(container, MaterialTheme.shapes.medium),
+            modifier = Modifier.size(48.dp),
         ) {
-            Icon(painter = painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
+            HopwiseStickerIcon(
+                iconRes = icon,
+                stickerColor = stickerColor,
+                iconSize = 26.dp,
+                borderWidth = 4.5.dp,
+                shadowBlur = 2.dp,
+            )
         }
         Spacer(Modifier.width(spacing.lg))
         Column(Modifier.weight(1f)) {
@@ -103,4 +113,36 @@ fun MenuItem(
 @Composable
 fun MenuDivider(modifier: Modifier = Modifier) {
     DashedDivider(modifier.padding(start = 64.dp), inset = HopwiseTheme.spacing.lg)
+}
+
+@Preview(name = "Menu Group Light")
+@Composable
+private fun MenuGroupLightPreview() {
+    HopwiseTheme(darkTheme = false) {
+        MenuGroup(Modifier.padding(16.dp)) {
+            MenuItem(R.drawable.ic_list_todo, "Todos", "Unassigned tasks and checklists", MenuItemTint.Yellow, {})
+            MenuDivider()
+            MenuItem(R.drawable.ic_lightbulb, "Tips & Tricks", "Learn how Hopwise works", MenuItemTint.Coral, {})
+            MenuDivider()
+            MenuItem(R.drawable.ic_settings, "Settings", "Theme, language and privacy", MenuItemTint.Blue, {})
+            MenuDivider()
+            MenuItem(R.drawable.ic_info, "About", "Version and open-source credits", MenuItemTint.Neutral, {})
+        }
+    }
+}
+
+@Preview(name = "Menu Group Dark")
+@Composable
+private fun MenuGroupDarkPreview() {
+    HopwiseTheme(darkTheme = true) {
+        MenuGroup(Modifier.padding(16.dp)) {
+            MenuItem(R.drawable.ic_list_todo, "Todos", "Unassigned tasks and checklists", MenuItemTint.Yellow, {})
+            MenuDivider()
+            MenuItem(R.drawable.ic_lightbulb, "Tips & Tricks", "Learn how Hopwise works", MenuItemTint.Coral, {})
+            MenuDivider()
+            MenuItem(R.drawable.ic_settings, "Settings", "Theme, language and privacy", MenuItemTint.Blue, {})
+            MenuDivider()
+            MenuItem(R.drawable.ic_info, "About", "Version and open-source credits", MenuItemTint.Neutral, {})
+        }
+    }
 }

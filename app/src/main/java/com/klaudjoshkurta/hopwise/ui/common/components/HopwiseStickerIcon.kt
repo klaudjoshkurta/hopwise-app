@@ -1,5 +1,6 @@
 package com.klaudjoshkurta.hopwise.ui.common.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -18,7 +19,7 @@ import com.klaudjoshkurta.hopwise.ui.theme.StickerSkyBlue
 
 /**
  * Shared design-system die-cut sticker icon used on map markers, place rows, chips, onboarding,
- * and About headers.
+ * menu rows, and About headers.
  */
 @Composable
 fun HopwiseStickerIcon(
@@ -32,6 +33,28 @@ fun HopwiseStickerIcon(
 ) {
     MarkerStickerIcon(
         icon = icon,
+        stickerColor = stickerColor,
+        iconSize = iconSize,
+        borderWidth = borderWidth,
+        shadowBlur = shadowBlur,
+        modifier = modifier,
+        strokeColor = strokeColor,
+    )
+}
+
+/** Die-cut sticker overload for any local Lucide vector drawable resource. */
+@Composable
+fun HopwiseStickerIcon(
+    @DrawableRes iconRes: Int,
+    stickerColor: Color,
+    iconSize: Dp,
+    borderWidth: Dp,
+    modifier: Modifier = Modifier,
+    shadowBlur: Dp = 0.dp,
+    strokeColor: Color = InkBlack,
+) {
+    MarkerStickerIcon(
+        iconRes = iconRes,
         stickerColor = stickerColor,
         iconSize = iconSize,
         borderWidth = borderWidth,

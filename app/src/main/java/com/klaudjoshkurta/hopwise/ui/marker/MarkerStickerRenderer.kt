@@ -83,8 +83,7 @@ internal fun MarkerStickerIcon(
     val borderPx = with(density) { borderWidth.toPx().coerceAtLeast(1f) }
     val shadowPx = with(density) { shadowBlur.toPx().coerceAtLeast(0f) }
     val marginPx = stickerMarginPx(borderPx, shadowPx)
-    val canvasPx = iconPx + marginPx * 2
-    val canvasDp = with(density) { canvasPx.toDp() }
+    val canvasDp = with(density) { (iconPx + marginPx * 2).toDp() }
 
     val localRes = localMarkerIcons[icon] ?: if (icon !in markerIcons) R.drawable.ic_marker_map_pin else null
     val cacheKey = StickerCacheKey(
@@ -115,6 +114,67 @@ internal fun MarkerStickerIcon(
         loaded
     }
 
+    StickerCanvas(
+        layers = layers,
+        canvasDp = canvasDp,
+        stickerColor = stickerColor,
+        strokeColor = strokeColor,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Renders a local drawable [iconRes] as a die-cut sticker using the same outline-dilation renderer
+ * as map markers.
+ */
+@Composable
+internal fun MarkerStickerIcon(
+    @DrawableRes iconRes: Int,
+    stickerColor: Color,
+    iconSize: Dp,
+    borderWidth: Dp,
+    shadowBlur: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    strokeColor: Color = InkBlack,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val iconPx = with(density) { iconSize.roundToPx().coerceAtLeast(1) }
+    val borderPx = with(density) { borderWidth.toPx().coerceAtLeast(1f) }
+    val shadowPx = with(density) { shadowBlur.toPx().coerceAtLeast(0f) }
+    val marginPx = stickerMarginPx(borderPx, shadowPx)
+    val canvasDp = with(density) { (iconPx + marginPx * 2).toDp() }
+
+    val cacheKey = StickerCacheKey(
+        icon = "res:$iconRes",
+        iconPx = iconPx,
+        borderPx = borderPx.roundToInt(),
+        shadowPx = shadowPx.roundToInt(),
+    )
+
+    val layers: StickerLayers? = remember(cacheKey, iconRes) {
+        stickerCache.get(cacheKey) ?: renderLocalIconBitmap(context, iconRes, iconPx)
+            ?.let { buildStickerLayers(it, borderPx, shadowPx) }
+            ?.also { stickerCache.put(cacheKey, it) }
+    }
+
+    StickerCanvas(
+        layers = layers,
+        canvasDp = canvasDp,
+        stickerColor = stickerColor,
+        strokeColor = strokeColor,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun StickerCanvas(
+    layers: StickerLayers?,
+    canvasDp: Dp,
+    stickerColor: Color,
+    strokeColor: Color,
+    modifier: Modifier = Modifier,
+) {
     Canvas(modifier.size(canvasDp)) {
         val ready = layers ?: return@Canvas
         ready.shadow?.let { drawImage(it) }

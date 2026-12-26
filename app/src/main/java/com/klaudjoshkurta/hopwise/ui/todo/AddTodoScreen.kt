@@ -18,11 +18,14 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -44,8 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseLargeTopBar
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwisePrimaryButton
-import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseTopBar
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.marker.PlaceSearchSection
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
@@ -55,6 +59,7 @@ import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
  * Focuses the todo text field on open, with a location attachment row directly below (existing
  * saved places sorted nearest first, plus General, Here, and Search place) and optional notes.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTodoScreen(
     markerId: String?,
@@ -124,11 +129,15 @@ fun AddTodoScreen(
         }
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            HopwiseTopBar(
+            HopwiseLargeTopBar(
                 title = stringResource(R.string.marker_todos_add_title),
+                scrollBehavior = scrollBehavior,
                 onBack = onBack,
                 backEnabled = !uiState.saving,
             )

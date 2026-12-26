@@ -48,7 +48,6 @@ fun MenuScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             HopwiseTopBar(
-                title = stringResource(R.string.cd_menu),
                 onBack = onBack,
             )
         },

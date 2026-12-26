@@ -16,11 +16,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,8 +48,8 @@ import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseLargeTopBar
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseStickerIcon
-import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseTopBar
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.marker.PlaceSearchSection
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
@@ -56,6 +60,7 @@ import kotlin.math.roundToInt
  * Dedicated full-screen page to assign a saved place or a newly pinned location to a general
  * (location-less) todo.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssignTodoLocationScreen(
     todoId: String,
@@ -91,12 +96,15 @@ fun AssignTodoLocationScreen(
         }
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            HopwiseTopBar(
+            HopwiseLargeTopBar(
                 title = stringResource(R.string.assign_location_title),
+                scrollBehavior = scrollBehavior,
                 onBack = onBack,
                 backEnabled = !uiState.assigning,
             )

@@ -14,12 +14,16 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import com.klaudjoshkurta.hopwise.R
-import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseTopBar
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseLargeTopBar
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
 import com.klaudjoshkurta.hopwise.ui.tips.components.TutorialBadgePill
 import com.klaudjoshkurta.hopwise.ui.tips.components.TutorialGifMedia
@@ -39,6 +43,7 @@ import com.klaudjoshkurta.hopwise.ui.tips.components.rememberTutorialGifImageLoa
  * Dedicated Tips & Tricks screen reachable from Menu, presenting the same animated GIF guides
  * shown during onboarding so users can revisit how Hopwise works anytime.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TipsTricksScreen(
     onBack: () -> Unit,
@@ -46,14 +51,16 @@ fun TipsTricksScreen(
 ) {
     val spacing = HopwiseTheme.spacing
     val gifImageLoader = rememberTutorialGifImageLoader()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            HopwiseTopBar(
+            HopwiseLargeTopBar(
                 title = stringResource(R.string.nav_tips_tricks),
+                scrollBehavior = scrollBehavior,
                 onBack = onBack,
             )
         },

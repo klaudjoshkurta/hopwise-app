@@ -17,9 +17,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -40,8 +44,8 @@ import com.klaudjoshkurta.hopwise.domain.model.DEFAULT_MARKER_COLOR
 import com.klaudjoshkurta.hopwise.domain.model.DataResult
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
 import com.klaudjoshkurta.hopwise.ui.common.LocationPermissionStatus
+import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseLargeTopBar
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwisePrimaryButton
-import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseTopBar
 import com.klaudjoshkurta.hopwise.ui.common.openAppSettings
 import com.klaudjoshkurta.hopwise.ui.common.rememberLocationPermissionState
 import com.klaudjoshkurta.hopwise.ui.theme.HopwiseTheme
@@ -49,6 +53,7 @@ import kotlinx.coroutines.flow.flowOf
 
 private enum class AddMarkerStep { Name, Appearance }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddMarkerScreen(
     onBack: () -> Unit,
@@ -138,11 +143,15 @@ fun AddMarkerScreen(
     val canContinue = name.isNotBlank()
     val canSave = canContinue && point != null && (hasExplicitPoint || granted) && !uiState.saving
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            HopwiseTopBar(
+            HopwiseLargeTopBar(
                 title = stringResource(if (isEditing) R.string.marker_edit else R.string.marker_add),
+                scrollBehavior = scrollBehavior,
                 onBack = handleBack,
                 backEnabled = !uiState.saving,
             )

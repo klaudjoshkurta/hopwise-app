@@ -3,6 +3,7 @@ package com.klaudjoshkurta.hopwise.ui.home.components
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,10 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
@@ -55,8 +61,9 @@ internal fun MarkerTodoRow(
     onAssignLocation: (() -> Unit)? = null,
 ) {
     val spacing = HopwiseTheme.spacing
-    val inkColor = MaterialTheme.colorScheme.primary
-    val checkColor = MaterialTheme.colorScheme.onPrimary
+    val colors = MaterialTheme.colorScheme
+    val inkColor = colors.primary
+    val checkColor = colors.onPrimary
     val target = if (todo.done) 1f else 0f
     val fill by animateFloatAsState(target, MaterialTheme.motionScheme.fastEffectsSpec(), label = "Box fill")
     val tick by animateFloatAsState(target, MaterialTheme.motionScheme.slowEffectsSpec(), label = "Check mark")
@@ -120,29 +127,81 @@ internal fun MarkerTodoRow(
                 Text(
                     text = todo.notes,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 1f - 0.45f * fill),
+                    color = colors.onSurfaceVariant.copy(alpha = 1f - 0.45f * fill),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
         if (onAssignLocation != null) {
-            IconButton(onClick = onAssignLocation, modifier = Modifier.size(36.dp)) {
+            var menuExpanded by remember(todo.id) { mutableStateOf(false) }
+            Box {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more_vertical),
+                        contentDescription = stringResource(R.string.cd_more_actions),
+                        tint = colors.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                    shape = MaterialTheme.shapes.large,
+                    containerColor = colors.surfaceContainerHigh,
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.assign_location_title)) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_marker_map_pin),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onAssignLocation()
+                        },
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        color = colors.outlineVariant,
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.marker_delete_confirm),
+                                color = colors.error,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_trash),
+                                contentDescription = null,
+                                tint = colors.error,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onDelete()
+                        },
+                    )
+                }
+            }
+        } else {
+            IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_marker_map_pin),
-                    contentDescription = stringResource(R.string.cd_assign_location),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    painter = painterResource(R.drawable.ic_trash),
+                    contentDescription = stringResource(R.string.cd_delete_todo),
+                    tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }
-        }
-        IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_x),
-                contentDescription = stringResource(R.string.cd_delete_todo),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
         }
     }
 }
@@ -173,5 +232,27 @@ private class InkPath(path: Path, width: Float) {
         segment.reset()
         measure.getSegment(0f, measure.length * progress, segment, true)
         scope.drawPath(segment, color, style = pen)
+    }
+}
+
+@Preview(name = "Todo Rows Light")
+@Composable
+private fun MarkerTodoRowLightPreview() {
+    HopwiseTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column {
+                MarkerTodoRow(
+                    todo = MarkerTodo(id = "1", title = "Buy birthday card", notes = "For Maya's dinner on Friday"),
+                    onToggle = {},
+                    onDelete = {},
+                    onAssignLocation = {},
+                )
+                MarkerTodoRow(
+                    todo = MarkerTodo(id = "2", title = "Espresso beans", done = true),
+                    onToggle = {},
+                    onDelete = {},
+                )
+            }
+        }
     }
 }
