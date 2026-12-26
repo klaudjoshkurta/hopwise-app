@@ -4,6 +4,7 @@
     <string name="cd_back">Πίσω</string>
     <string name="cd_menu">Μενού</string>
     <string name="cd_close">Κλείσιμο</string>
+    <string name="cd_more_actions">Περισσότερες ενέργειες</string>
 
     <!-- Onboarding and profile -->
     <string name="onboarding_intro_title">Καλώς ήρθατε στο Hopwise</string>
@@ -213,6 +214,8 @@
     <!-- Arrival Reminders & Prominent Disclosure -->
     <string name="reminder_toggle_title">Υπενθύμιση κατά την άφιξη</string>
     <string name="reminder_toggle_subtitle">Ειδοποίηση εντός %1$d μ. όταν υπάρχουν ανοιχτές εργασίες</string>
+    <string name="reminder_menu_subtitle">Εντός %1$d μ.</string>
+    <string name="reminder_active_badge">%1$d μ.</string>
     <string name="reminder_precise_title">Απαιτείται ακριβής τοποθεσία</string>
     <string name="reminder_precise_body">Οι υπενθυμίσεις άφιξης χρειάζονται Ακριβή τοποθεσία για να γνωρίζουν πότε φτάνετε σε ένα αποθηκευμένο μέρος. Ενεργοποιήστε την Ακριβή τοποθεσία για να τις ενεργοποιήσετε.</string>
     <string name="reminder_disclosure_title">Άδεια τοποθεσίας στο παρασκήνιο;</string>

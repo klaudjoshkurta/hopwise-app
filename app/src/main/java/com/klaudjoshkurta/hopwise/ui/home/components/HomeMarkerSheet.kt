@@ -1,10 +1,10 @@
 package com.klaudjoshkurta.hopwise.ui.home.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,26 +33,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klaudjoshkurta.hopwise.R
 import com.klaudjoshkurta.hopwise.domain.model.GeoPoint
+import com.klaudjoshkurta.hopwise.domain.model.MarkerTodo
 import com.klaudjoshkurta.hopwise.domain.model.SavedMarker
 import com.klaudjoshkurta.hopwise.ui.common.components.DashedDivider
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseButton
-import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseChip
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseDialog
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwiseEmptyState
 import com.klaudjoshkurta.hopwise.ui.common.components.HopwisePill
@@ -62,10 +66,10 @@ import kotlin.math.roundToInt
 
 /**
  * Details and location-based todos for a tapped [SavedMarker] inside the Home bottom sheet.
- * Shows the marker's sticker icon, name, distance/coordinates, quick actions (directions, edit,
- * delete), arrival reminder toggle (reflecting real runtime permission state), and todos.
+ * Keeps the sheet focused on the place identity and its checklist, tucking secondary place actions
+ * (directions, arrival reminder, edit, delete) into a header overflow dropdown while keeping Add
+ * todo directly accessible.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeMarkerSheet(
     marker: SavedMarker,
@@ -85,54 +89,27 @@ fun HomeMarkerSheet(
     var confirmDelete by rememberSaveable(marker.id) { mutableStateOf(false) }
     val markerPoint = GeoPoint(marker.latitude, marker.longitude)
     val distanceMeters = userLocation?.distanceTo(markerPoint)?.roundToInt()
-    val doneCount = marker.todos.count { it.done }
 
     Column(modifier.fillMaxSize()) {
         MarkerSheetHeader(
             marker = marker,
             distanceMeters = distanceMeters,
-            doneCount = doneCount,
+            reminderActive = reminderEffectivelyActive,
+            onDirections = { onDirections(markerPoint) },
+            onToggleReminder = onToggleReminder,
+            onEdit = onEdit,
+            onRequestDelete = { confirmDelete = true },
             onClose = onClose,
         )
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = spacing.xl, end = spacing.lg, bottom = 14.dp),
-        ) {
-            HopwiseChip(
-                icon = R.drawable.ic_directions,
-                label = stringResource(R.string.place_directions),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                onClick = { onDirections(markerPoint) },
-            )
-            HopwiseChip(
-                icon = R.drawable.ic_pencil,
-                label = stringResource(R.string.marker_edit_action),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                onClick = onEdit,
-            )
-            HopwiseChip(
-                icon = R.drawable.ic_trash,
-                label = stringResource(R.string.marker_delete_confirm),
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                onClick = { confirmDelete = true },
-            )
-        }
-
-        ArrivalReminderRow(
-            checked = reminderEffectivelyActive,
-            radiusMeters = marker.radiusMeters,
-            onToggle = onToggleReminder,
+        DashedDivider(
+            inset = spacing.xl,
+            modifier = Modifier.padding(top = spacing.xs, bottom = spacing.md),
         )
 
         if (marker.todos.isEmpty()) {
             HopwiseEmptyState(
+                icon = R.drawable.ic_list_todo,
                 title = stringResource(R.string.marker_todos_empty_title),
                 message = stringResource(R.string.marker_todos_empty_body),
                 action = {
@@ -161,7 +138,11 @@ fun HomeMarkerSheet(
                     onClick = onAddTodo,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                 ) {
-                    Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_plus),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.marker_todos_add))
                 }
@@ -205,20 +186,25 @@ fun HomeMarkerSheet(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarkerSheetHeader(
     marker: SavedMarker,
     distanceMeters: Int?,
-    doneCount: Int,
+    reminderActive: Boolean,
+    onDirections: () -> Unit,
+    onToggleReminder: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onRequestDelete: () -> Unit,
     onClose: () -> Unit,
 ) {
     val spacing = HopwiseTheme.spacing
+    var menuExpanded by remember(marker.id) { mutableStateOf(false) }
+
     Row(
         verticalAlignment = Alignment.Top,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 18.dp, end = spacing.lg, top = spacing.sm, bottom = 10.dp),
+            .padding(start = 18.dp, end = spacing.lg, top = spacing.sm, bottom = spacing.sm),
     ) {
         HopwiseStickerIcon(
             icon = marker.icon,
@@ -227,7 +213,7 @@ private fun MarkerSheetHeader(
             borderWidth = 4.5.dp,
             shadowBlur = 2.dp,
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(top = 2.dp)) {
             Text(
                 text = marker.name,
@@ -246,82 +232,167 @@ private fun MarkerSheetHeader(
                     text = distanceMeters?.let { distanceText(it) }
                         ?: "%.4f, %.4f".format(Locale.ROOT, marker.latitude, marker.longitude),
                 )
-                if (marker.todos.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.marker_todos_progress, doneCount, marker.todos.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                    )
+                if (reminderActive) {
+                    ReminderActivePill(radiusMeters = marker.radiusMeters)
                 }
             }
         }
         Spacer(Modifier.width(spacing.sm))
-        MarkerSheetHeaderAction(
-            icon = R.drawable.ic_x,
-            contentDescription = stringResource(R.string.cd_close),
-            onClick = onClose,
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Box {
+                MarkerSheetHeaderAction(
+                    icon = R.drawable.ic_more_vertical,
+                    contentDescription = stringResource(R.string.cd_more_actions),
+                    onClick = { menuExpanded = true },
+                )
+                MarkerActionsDropdownMenu(
+                    expanded = menuExpanded,
+                    reminderActive = reminderActive,
+                    radiusMeters = marker.radiusMeters,
+                    onDismiss = { menuExpanded = false },
+                    onDirections = {
+                        menuExpanded = false
+                        onDirections()
+                    },
+                    onToggleReminder = { onToggleReminder(!reminderActive) },
+                    onEdit = {
+                        menuExpanded = false
+                        onEdit()
+                    },
+                    onDelete = {
+                        menuExpanded = false
+                        onRequestDelete()
+                    },
+                )
+            }
+            MarkerSheetHeaderAction(
+                icon = R.drawable.ic_x,
+                contentDescription = stringResource(R.string.cd_close),
+                onClick = onClose,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MarkerActionsDropdownMenu(
+    expanded: Boolean,
+    reminderActive: Boolean,
+    radiusMeters: Int,
+    onDismiss: () -> Unit,
+    onDirections: () -> Unit,
+    onToggleReminder: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.large,
+        containerColor = colors.surfaceContainerHigh,
+    ) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.place_directions)) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_directions),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            onClick = onDirections,
+        )
+        DropdownMenuItem(
+            text = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.reminder_toggle_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.reminder_menu_subtitle, radiusMeters),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_bell),
+                    contentDescription = null,
+                    tint = if (reminderActive) colors.primary else colors.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            trailingIcon = {
+                Switch(
+                    checked = reminderActive,
+                    onCheckedChange = null,
+                    modifier = Modifier.scale(0.8f),
+                )
+            },
+            onClick = onToggleReminder,
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.marker_edit_action)) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_pencil),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            onClick = onEdit,
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp),
+            color = colors.outlineVariant,
+        )
+        DropdownMenuItem(
+            text = {
+                Text(
+                    text = stringResource(R.string.marker_delete_confirm),
+                    color = colors.error,
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_trash),
+                    contentDescription = null,
+                    tint = colors.error,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            onClick = onDelete,
         )
     }
 }
 
 @Composable
-private fun ArrivalReminderRow(
-    checked: Boolean,
+private fun ReminderActivePill(
     radiusMeters: Int,
-    onToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val spacing = HopwiseTheme.spacing
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = spacing.xl)
-            .padding(bottom = 14.dp),
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+            .padding(horizontal = 7.dp, vertical = 2.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = checked,
-                    role = Role.Switch,
-                    onValueChange = onToggle,
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_bell),
-                contentDescription = null,
-                tint = if (checked) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(spacing.md))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.reminder_toggle_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.reminder_toggle_subtitle, radiusMeters),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.width(spacing.md))
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-            )
-        }
+        Icon(
+            painter = painterResource(R.drawable.ic_bell),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(12.dp),
+        )
+        Text(
+            text = stringResource(R.string.reminder_active_badge, radiusMeters),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            maxLines = 1,
+        )
     }
 }
 
@@ -345,6 +416,74 @@ private fun MarkerSheetHeaderAction(
                 contentDescription = contentDescription,
                 tint = tint,
                 modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+@Preview(name = "Marker Sheet With Todos Light")
+@Composable
+private fun HomeMarkerSheetLightPreview() {
+    HopwiseTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            HomeMarkerSheet(
+                marker = SavedMarker(
+                    id = "1",
+                    name = "Coffee Shop",
+                    latitude = 51.5125,
+                    longitude = -0.1245,
+                    icon = "coffee",
+                    color = 0xFFFFD84D.toInt(),
+                    remindOnArrival = true,
+                    radiusMeters = 250,
+                    todos = listOf(
+                        MarkerTodo(id = "t1", title = "Oat milk", notes = "Barista edition", done = false),
+                        MarkerTodo(id = "t2", title = "Espresso beans", notes = "", done = true),
+                        MarkerTodo(id = "t3", title = "Croissants", notes = "", done = false),
+                    ),
+                ),
+                userLocation = GeoPoint(51.5119, -0.1245),
+                reminderEffectivelyActive = true,
+                onClose = {},
+                onDirections = {},
+                onEdit = {},
+                onDelete = {},
+                onAddTodo = {},
+                onToggleTodo = {},
+                onDeleteTodo = {},
+                onToggleReminder = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Marker Sheet Empty Dark")
+@Composable
+private fun HomeMarkerSheetEmptyDarkPreview() {
+    HopwiseTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            HomeMarkerSheet(
+                marker = SavedMarker(
+                    id = "2",
+                    name = "Corner Bakery",
+                    latitude = 51.5125,
+                    longitude = -0.1245,
+                    icon = "cake",
+                    color = 0xFFFF8F70.toInt(),
+                    remindOnArrival = false,
+                    radiusMeters = 250,
+                    todos = emptyList(),
+                ),
+                userLocation = GeoPoint(51.5119, -0.1245),
+                reminderEffectivelyActive = false,
+                onClose = {},
+                onDirections = {},
+                onEdit = {},
+                onDelete = {},
+                onAddTodo = {},
+                onToggleTodo = {},
+                onDeleteTodo = {},
+                onToggleReminder = {},
             )
         }
     }

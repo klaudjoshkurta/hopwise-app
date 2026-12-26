@@ -5,6 +5,7 @@
     <string name="cd_back">Back</string>
     <string name="cd_menu">Menu</string>
     <string name="cd_close">Close</string>
+    <string name="cd_more_actions">More actions</string>
 
     <!-- Onboarding and profile -->
     <string name="onboarding_intro_title">Welcome to Hopwise</string>
@@ -220,6 +221,8 @@
     <!-- Arrival Reminders & Prominent Disclosure -->
     <string name="reminder_toggle_title">Remind on arrival</string>
     <string name="reminder_toggle_subtitle">Notify within %1$d m when open todos exist</string>
+    <string name="reminder_menu_subtitle">Within %1$d m</string>
+    <string name="reminder_active_badge">%1$d m</string>
     <string name="reminder_precise_title">Precise location needed</string>
     <string name="reminder_precise_body">Arrival reminders need Precise location to know when you reach a saved place. Enable Precise location to turn reminders on.</string>
     <string name="reminder_disclosure_title">Allow background location?</string>
